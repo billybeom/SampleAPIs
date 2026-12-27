@@ -45,11 +45,14 @@ info:
 
 servers:
   - url: http://localhost:8000
-    description: 로컬 개발 서버
+    description: 로컬 개발 서버 (local)
+    x-internal: true
   - url: https://salary-api.apps.your-cluster.example.com
-    description: OpenShift 배포 (Route)
+    description: OpenShift 운영 배포 (production, Route)
+    x-internal: false
   - url: https://salary-api.your-cluster.example.com
-    description: Kubernetes 배포 (Ingress)
+    description: Kubernetes 운영 배포 (production, Ingress)
+    x-internal: false
 
 tags:
   - name: Health
@@ -93,6 +96,8 @@ paths:
                 docs: /docs
                 redoc: /redoc
                 openapi: /openapi.json
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   /health:
     get:
@@ -112,6 +117,8 @@ paths:
                 status: ok
                 timestamp: "2024-11-15T09:00:00.000Z"
                 keycloak_issuer: "http://localhost:8080/realms/corp"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   # ── Authentication ───────────────────────────────────────────────────────────
   /auth/me:
@@ -173,6 +180,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "503":
           $ref: "#/components/responses/KeycloakUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   /auth/config:
     get:
@@ -195,6 +204,8 @@ paths:
                 keycloak_jwks_url: "http://localhost:8080/realms/corp/protocol/openid-connect/certs"
                 keycloak_audience: salary-api
                 token_header_name: Authorization
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   /auth/jwks-status:
     get:
@@ -228,6 +239,8 @@ paths:
                     status: error
                     jwks_url: "http://localhost:8080/realms/corp/protocol/openid-connect/certs"
                     detail: "Unable to reach Keycloak JWKS endpoint. Check KEYCLOAK_URL and KEYCLOAK_REALM."
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   /auth/jwks-refresh:
     post:
@@ -261,6 +274,8 @@ paths:
                   value:
                     status: error
                     detail: "Unable to reach Keycloak JWKS endpoint."
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   # ── Salary ───────────────────────────────────────────────────────────────────
   /salaries/me:
@@ -321,6 +336,8 @@ paths:
                 detail: No salary record found for this user
         "503":
           $ref: "#/components/responses/KeycloakUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   /salaries:
     get:
@@ -450,6 +467,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "503":
           $ref: "#/components/responses/KeycloakUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   /salaries/{salaryId}:
     parameters:
@@ -520,6 +539,8 @@ paths:
           $ref: "#/components/responses/SalaryNotFound"
         "503":
           $ref: "#/components/responses/KeycloakUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
     patch:
       tags: [Salary]
@@ -613,6 +634,8 @@ paths:
           $ref: "#/components/responses/SalaryNotFound"
         "503":
           $ref: "#/components/responses/KeycloakUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
     delete:
       tags: [Salary]
@@ -671,6 +694,8 @@ paths:
           $ref: "#/components/responses/SalaryNotFound"
         "503":
           $ref: "#/components/responses/KeycloakUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Components
@@ -685,6 +710,7 @@ components:
       bearerFormat: JWT
       description: |
         Keycloak에서 발급한 JWT Bearer 토큰입니다.
+        RFC8725 권고에 따라 서명 알고리즘을 RS256으로 고정하고 `iss`, `aud`, `exp`를 확인합니다.
 
         **토큰 발급 방법 (Keycloak Password Grant):**
         ```
@@ -723,16 +749,19 @@ components:
       properties:
         id:
           type: string
+          maxLength: 64
           description: 연봉 레코드 고유 ID
           example: s001
           readOnly: true
         employee_id:
           type: string
+          maxLength: 64
           description: Keycloak sub 클레임 (사용자 고유 ID)
           example: sub-alice-0001
           readOnly: true
         employee_name:
           type: string
+          maxLength: 255
           description: 직원 이름
           example: Alice Kim
         team:
@@ -744,11 +773,15 @@ components:
           example: engineering
         base_salary:
           type: integer
+          format: int64
+          maximum: 1000000000000
           description: 기본급 (KRW, 원 단위)
           minimum: 0
           example: 72000000
         bonus:
           type: integer
+          format: int64
+          maximum: 1000000000000
           description: 보너스 (KRW, 원 단위)
           minimum: 0
           example: 5000000
@@ -762,6 +795,7 @@ components:
           example: KRW
         effective_date:
           type: string
+          maxLength: 10
           format: date
           description: 적용 기준일 (YYYY-MM-DD)
           example: "2024-01-01"
@@ -782,16 +816,21 @@ components:
       properties:
         base_salary:
           type: integer
+          format: int64
+          maximum: 1000000000000
           description: 기본급 (KRW)
           minimum: 0
           example: 78000000
         bonus:
           type: integer
+          format: int64
+          maximum: 1000000000000
           description: 보너스 (KRW)
           minimum: 0
           example: 7000000
         effective_date:
           type: string
+          maxLength: 10
           format: date
           description: 적용 기준일 (YYYY-MM-DD)
           example: "2025-01-01"
@@ -804,10 +843,14 @@ components:
       properties:
         total:
           type: integer
+          format: int32
+          minimum: 0
+          maximum: 2147483647
           description: 반환된 레코드 수 (역할에 따라 다름)
           example: 3
         data:
           type: array
+          maxItems: 1000
           items:
             $ref: "#/components/schemas/SalaryRecord"
 
@@ -821,9 +864,11 @@ components:
       properties:
         message:
           type: string
+          maxLength: 1000
           example: Salary record updated successfully
         updated_by:
           type: string
+          maxLength: 255
           description: 수정한 사용자명
           example: dave
         updated_by_role:
@@ -846,9 +891,11 @@ components:
       properties:
         message:
           type: string
+          maxLength: 1000
           example: Salary record deleted successfully (employee offboarded)
         deleted_by:
           type: string
+          maxLength: 255
           description: 삭제한 사용자명 (항상 hr_system)
           example: hr_system
         deleted_record:
@@ -864,20 +911,24 @@ components:
       properties:
         id:
           type: string
+          maxLength: 64
           description: Keycloak sub 클레임
           example: sub-alice-0001
         username:
           type: string
+          maxLength: 255
           description: Keycloak preferred_username 클레임
           example: alice
         email:
           type: string
+          maxLength: 254
           format: email
           nullable: true
           description: Keycloak email 클레임
           example: alice@corp.com
         full_name:
           type: string
+          maxLength: 255
           nullable: true
           description: Keycloak name 클레임
           example: Alice Kim
@@ -892,6 +943,7 @@ components:
           example: employee
         team:
           type: string
+          maxLength: 255
           nullable: true
           description: Keycloak department User Attribute
           example: engineering
@@ -907,20 +959,24 @@ components:
       properties:
         keycloak_issuer:
           type: string
+          maxLength: 2048
           format: uri
           description: Keycloak Realm Issuer URL
           example: "http://localhost:8080/realms/corp"
         keycloak_jwks_url:
           type: string
+          maxLength: 2048
           format: uri
           description: Keycloak JWKS 엔드포인트 URL
           example: "http://localhost:8080/realms/corp/protocol/openid-connect/certs"
         keycloak_audience:
           type: string
+          maxLength: 255
           description: JWT aud 클레임 검증값 (= Keycloak Client ID)
           example: salary-api
         token_header_name:
           type: string
+          maxLength: 255
           description: 토큰을 전달하는 HTTP 헤더 이름
           example: Authorization
 
@@ -939,22 +995,29 @@ components:
           example: ok
         jwks_url:
           type: string
+          maxLength: 2048
           format: uri
           example: "http://localhost:8080/realms/corp/protocol/openid-connect/certs"
         key_count:
           type: integer
+          format: int32
+          minimum: 0
+          maximum: 2147483647
           description: 조회된 공개키 수
           example: 2
         key_ids:
           type: array
+          maxItems: 100
           description: 조회된 공개키의 kid 목록
           items:
             type: string
+            maxLength: 255
           example:
             - abc123keyid
             - def456keyid
         detail:
           type: string
+          maxLength: 1000
           description: 에러 발생 시 상세 메시지
           example: "Unable to reach Keycloak JWKS endpoint."
 
@@ -971,16 +1034,22 @@ components:
           example: refreshed
         key_count:
           type: integer
+          format: int32
+          minimum: 0
+          maximum: 2147483647
           example: 2
         key_ids:
           type: array
+          maxItems: 100
           items:
             type: string
+            maxLength: 255
           example:
             - ghi789newkeyid
             - def456keyid
         detail:
           type: string
+          maxLength: 1000
           description: 에러 시 상세 메시지
 
     HealthResponse:
@@ -995,10 +1064,12 @@ components:
           example: ok
         timestamp:
           type: string
+          maxLength: 40
           format: date-time
           example: "2024-11-15T09:00:00.000Z"
         keycloak_issuer:
           type: string
+          maxLength: 2048
           format: uri
           example: "http://localhost:8080/realms/corp"
 
@@ -1007,25 +1078,32 @@ components:
       properties:
         name:
           type: string
+          maxLength: 255
           example: Salary Management API
         version:
           type: string
+          maxLength: 20
           example: "2.0.0"
         auth_mode:
           type: string
+          maxLength: 255
           example: "Keycloak External IdP (JWKS)"
         keycloak_issuer:
           type: string
+          maxLength: 2048
           format: uri
           example: "http://localhost:8080/realms/corp"
         docs:
           type: string
+          maxLength: 255
           example: /docs
         redoc:
           type: string
+          maxLength: 255
           example: /redoc
         openapi:
           type: string
+          maxLength: 255
           example: /openapi.json
 
     ErrorDetail:
@@ -1037,7 +1115,9 @@ components:
         detail:
           oneOf:
             - type: string
+              maxLength: 1000
             - type: array
+              maxItems: 100
               items:
                 $ref: "#/components/schemas/ValidationError"
           example: Salary record not found
@@ -1052,16 +1132,20 @@ components:
       properties:
         loc:
           type: array
+          maxItems: 100
           items:
             type: string
+            maxLength: 255
           description: 오류 위치 (필드 경로)
           example: ["body", "base_salary"]
         msg:
           type: string
+          maxLength: 1000
           description: 오류 메시지
           example: "Input should be a valid integer"
         type:
           type: string
+          maxLength: 255
           description: 오류 타입
           example: int_type
 
@@ -1075,6 +1159,7 @@ components:
       description: 연봉 레코드 고유 ID
       schema:
         type: string
+        maxLength: 64
       examples:
         alice:
           value: s001
@@ -1089,6 +1174,15 @@ components:
   # ── Responses ─────────────────────────────────────────────────────────────────
   responses:
 
+    InternalServerError:
+      description: 서버 내부 오류
+      content:
+        text/plain:
+          schema:
+            type: string
+            maxLength: 1000
+          example: Internal Server Error
+
     Unauthorized:
       description: |
         인증 실패. 다음 중 하나:
@@ -1102,6 +1196,7 @@ components:
         WWW-Authenticate:
           schema:
             type: string
+            maxLength: 255
             example: Bearer
       content:
         application/json:

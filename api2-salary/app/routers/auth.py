@@ -10,18 +10,19 @@ Auth router: Keycloak 연동 진단/정보 엔드포인트.
   POST /auth/jwks-refresh → JWKS 캐시 강제 갱신 (키 롤오버 시 사용)
 """
 
-import os
-from fastapi import APIRouter, Depends, HTTPException, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth.security import (
-    get_current_user,
-    fetch_jwks,
-    invalidate_jwks_cache,
+    KEYCLOAK_AUDIENCE,
     KEYCLOAK_ISSUER,
     KEYCLOAK_JWKS_URL,
-    KEYCLOAK_AUDIENCE,
     TOKEN_HEADER_NAME,
+    fetch_jwks,
+    get_current_user,
+    invalidate_jwks_cache,
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -62,7 +63,7 @@ Keycloak 토큰 → 이 API의 사용자 객체 변환 규칙:
 - `department` (Keycloak User Attribute) → `team`
 """,
 )
-async def get_me(current_user: dict = Depends(get_current_user)):
+async def get_me(current_user: Annotated[dict, Depends(get_current_user)]):
     return UserInfo(
         id=current_user["id"],
         username=current_user["username"],

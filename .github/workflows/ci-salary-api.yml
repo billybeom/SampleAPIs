@@ -22,11 +22,13 @@ on:
     branches: [main, develop]
     paths:
       - "api2-salary/**"
+      - ".spectral-owasp.yaml"
       - ".github/workflows/ci-salary-api.yml"
   pull_request:
     branches: [main]
     paths:
       - "api2-salary/**"
+      - ".spectral-owasp.yaml"
 
 env:
   REGISTRY: ghcr.io
@@ -114,7 +116,7 @@ jobs:
       - name: Lint OpenAPI spec
         run: |
           spectral lint api2-salary/openapi.yaml \
-            --ruleset https://unpkg.com/@stoplight/spectral-owasp-ruleset/dist/ruleset.mjs \
+            --ruleset .spectral-owasp.yaml \
             --fail-severity warn
 
   # ── 4. Docker Build Test ───────────────────────────────────────────────────

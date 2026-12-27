@@ -73,9 +73,8 @@ if [ ! -f "${ENV_DIR}/${APP_NAME}.env" ]; then
   chmod 640 "${ENV_DIR}/${APP_NAME}.env"
   echo "  환경변수 파일 생성: ${ENV_DIR}/${APP_NAME}.env"
   echo ""
-  echo "  ⚠️  JWT_SECRET_KEY 를 반드시 변경하세요:"
+  echo "  ⚠️  KEYCLOAK_URL과 KEYCLOAK_REALM을 실제 Keycloak 환경에 맞게 변경하세요:"
   echo "     sudo vi ${ENV_DIR}/${APP_NAME}.env"
-  echo "     JWT_SECRET_KEY=\$(openssl rand -hex 32)"
   echo ""
 else
   echo "  환경변수 파일 이미 존재 (덮어쓰지 않음): ${ENV_DIR}/${APP_NAME}.env"

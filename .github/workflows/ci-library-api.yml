@@ -22,11 +22,13 @@ on:
     branches: [main, develop]
     paths:
       - "api1-library/**"
+      - ".spectral-owasp.yaml"
       - ".github/workflows/ci-library-api.yml"
   pull_request:
     branches: [main]
     paths:
       - "api1-library/**"
+      - ".spectral-owasp.yaml"
 
 env:
   IMAGE_NAME: library-api
@@ -78,10 +80,9 @@ jobs:
 
       - name: Lint OpenAPI spec
         run: |
-          spectral lint openapi.yaml \
-            --ruleset https://unpkg.com/@stoplight/spectral-owasp-ruleset/dist/ruleset.mjs \
+          spectral lint api1-library/openapi.yaml \
+            --ruleset .spectral-owasp.yaml \
             --fail-severity warn
-        working-directory: api1-library
 
   # ── 3. Docker Build Test ───────────────────────────────────────────────────
   docker-build:

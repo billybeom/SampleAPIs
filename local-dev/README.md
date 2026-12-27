@@ -116,7 +116,7 @@ CAROL_TOKEN=$(curl -sf \
   -d "grant_type=password&client_id=postman-client&username=carol&password=carol1234" \
   | jq -r '.access_token')
 
-curl -H "Authorization: Bearer $CAROL_TOKEN" http://localhost:8001/salaries/team
+curl -H "Authorization: Bearer $CAROL_TOKEN" http://localhost:8001/salaries
 
 # hr-system: 전체 연봉 목록 조회
 HR_TOKEN=$(curl -sf \

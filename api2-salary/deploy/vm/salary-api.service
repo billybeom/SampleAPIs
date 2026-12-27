@@ -19,7 +19,7 @@ User=svcapi
 Group=svcapi
 WorkingDirectory=/opt/sample-apis/api2-salary
 
-# 환경변수 파일 (JWT_SECRET_KEY 등 민감 정보 포함)
+# 환경변수 파일 (Keycloak 연동 설정)
 EnvironmentFile=/etc/sample-apis/salary-api.env
 
 # Python 가상환경의 uvicorn 실행

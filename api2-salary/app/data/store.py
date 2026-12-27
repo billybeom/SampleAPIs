@@ -15,8 +15,6 @@ Roles:
   - hr_system : 전체 조회/수정/삭제 가능
 """
 
-from typing import Optional
-
 # ── 직원 프로필 (Keycloak sub 기반, 인증 정보 없음) ──────────────────────────
 # employee_id: Keycloak User ID (sub 클레임)
 # Keycloak 실제 환경에서는 아래 ID를 Keycloak에서 생성된 UUID로 교체하세요.
@@ -64,10 +62,10 @@ EMPLOYEE_PROFILES: list[dict] = [
 SALARIES: list[dict] = [
     {
         "id": "s001",
-        "employee_id": "sub-alice-0001",   # Keycloak sub
+        "employee_id": "sub-alice-0001",  # Keycloak sub
         "employee_name": "Alice Kim",
         "team": "engineering",
-        "base_salary": 72_000_000,          # KRW
+        "base_salary": 72_000_000,  # KRW
         "bonus": 5_000_000,
         "currency": "KRW",
         "effective_date": "2024-01-01",
@@ -122,11 +120,12 @@ SALARIES: list[dict] = [
 
 # ── Helper accessors ──────────────────────────────────────────────────────────
 
-def get_salary_by_id(salary_id: str) -> Optional[dict]:
+
+def get_salary_by_id(salary_id: str) -> dict | None:
     return next((s for s in SALARIES if s["id"] == salary_id), None)
 
 
-def get_salary_by_employee(employee_id: str) -> Optional[dict]:
+def get_salary_by_employee(employee_id: str) -> dict | None:
     """Keycloak sub 클레임으로 연봉 레코드 조회"""
     return next((s for s in SALARIES if s["employee_id"] == employee_id), None)
 

@@ -1,0 +1,37 @@
+# OWASP API Security 규칙셋: CI의 API 1, API 2 명세 검사에 사용
+# 샘플 API의 설계와 맞지 않는 규칙만 아래에서 끄고, 나머지는 그대로 적용한다.
+extends:
+  - "https://unpkg.com/@stoplight/spectral-owasp-ruleset@2.0.1/dist/ruleset.mjs"
+
+rules:
+  # 호출 한도는 백엔드가 아니라 API Connect의 Plan이 적용한다.
+  "owasp:api4:2023-rate-limit": off
+  "owasp:api4:2023-rate-limit-responses-429": off
+  # 이름, 설명처럼 자유롭게 입력하는 문자열이 많다. 길이는 string-limit 규칙으로 제한한다.
+  "owasp:api4:2023-string-restricted": off
+  # 입력을 검사하지 않는 작업에는 400 응답이 없다.
+  "owasp:api8:2023-define-error-validation": off
+  # 로컬 개발 서버는 http를 사용한다.
+  "owasp:api8:2023-no-server-http": off
+  # CORS 헤더는 서버와 게이트웨이가 공통으로 붙이므로 응답마다 적지 않는다.
+  "owasp:api8:2023-define-cors-origin": off
+
+overrides:
+  # API 1은 인증 없이 쓰는 공개 샘플이다.
+  - files:
+      - "api1-library/openapi.yaml"
+    rules:
+      "owasp:api2:2023-read-restricted": off
+      "owasp:api2:2023-write-restricted": off
+      "owasp:api8:2023-define-error-responses-401": off
+  # API 2에서 인증 없이 여는 상태 확인용 엔드포인트
+  - files:
+      - "api2-salary/openapi.yaml#/paths/~1"
+      - "api2-salary/openapi.yaml#/paths/~1health"
+      - "api2-salary/openapi.yaml#/paths/~1auth~1config"
+      - "api2-salary/openapi.yaml#/paths/~1auth~1jwks-status"
+      - "api2-salary/openapi.yaml#/paths/~1auth~1jwks-refresh"
+    rules:
+      "owasp:api2:2023-read-restricted": off
+      "owasp:api2:2023-write-restricted": off
+      "owasp:api8:2023-define-error-responses-401": off

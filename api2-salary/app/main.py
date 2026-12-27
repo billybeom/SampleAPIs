@@ -3,13 +3,12 @@ Salary Management API — entry point.
 """
 
 import logging
-import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.auth.security import KEYCLOAK_ISSUER, KEYCLOAK_AUDIENCE, TOKEN_HEADER_NAME
-from app.routers import auth, salaries, obo
+from app.auth.security import KEYCLOAK_AUDIENCE, KEYCLOAK_ISSUER, TOKEN_HEADER_NAME
+from app.routers import auth, obo, salaries
 
 logging.basicConfig(level=logging.INFO)
 
@@ -136,6 +135,7 @@ async def root():
 @app.get("/health", tags=["Health"])
 async def health():
     from datetime import datetime, timezone
+
     return {
         "status": "ok",
         "timestamp": datetime.now(timezone.utc).isoformat(),

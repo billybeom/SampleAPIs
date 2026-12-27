@@ -26,16 +26,12 @@ Keycloak JWT 클레임 매핑:
   └───────────┴────────┴────────┴────────┘
 """
 
-import os
 import logging
-from functools import lru_cache
-from typing import Optional
+import os
 
 import httpx
-from fastapi import Depends, HTTPException, Request, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt, jwk
-from jose.utils import base64url_decode
+from fastapi import HTTPException, Request, status
+from jose import JWTError, jwt
 
 logger = logging.getLogger(__name__)
 
@@ -48,17 +44,17 @@ logger = logging.getLogger(__name__)
 #   TOKEN_HEADER_NAME : API Connect가 전달하는 토큰 헤더 이름
 #                       (기본값: Authorization, 커스텀 시 X-Forwarded-Access-Token 등)
 
-KEYCLOAK_URL   = os.environ.get("KEYCLOAK_URL",   "http://localhost:8080")
+KEYCLOAK_URL = os.environ.get("KEYCLOAK_URL", "http://localhost:8080")
 KEYCLOAK_REALM = os.environ.get("KEYCLOAK_REALM", "corp")
 KEYCLOAK_AUDIENCE = os.environ.get("KEYCLOAK_AUDIENCE", "salary-api")
 TOKEN_HEADER_NAME = os.environ.get("TOKEN_HEADER_NAME", "Authorization")
 
 # Keycloak OIDC 엔드포인트 (자동 구성)
-KEYCLOAK_ISSUER  = f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}"
+KEYCLOAK_ISSUER = f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}"
 KEYCLOAK_JWKS_URL = f"{KEYCLOAK_ISSUER}/protocol/openid-connect/certs"
 
 # ── JWKS 캐시 (프로세스 내 캐싱, 재시작 시 갱신) ─────────────────────────────
-_jwks_cache: Optional[dict] = None
+_jwks_cache: dict | None = None
 
 
 async def fetch_jwks() -> dict:
@@ -71,15 +67,17 @@ async def fetch_jwks() -> dict:
             resp = await client.get(KEYCLOAK_JWKS_URL)
             resp.raise_for_status()
             _jwks_cache = resp.json()
-            logger.info(f"JWKS fetched from {KEYCLOAK_JWKS_URL}: "
-                        f"{len(_jwks_cache.get('keys', []))} key(s)")
+            logger.info(
+                f"JWKS fetched from {KEYCLOAK_JWKS_URL}: "
+                f"{len(_jwks_cache.get('keys', []))} key(s)"
+            )
             return _jwks_cache
     except httpx.HTTPError as e:
         logger.error(f"Failed to fetch JWKS from {KEYCLOAK_JWKS_URL}: {e}")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Unable to reach Keycloak JWKS endpoint. "
-                   f"Check KEYCLOAK_URL and KEYCLOAK_REALM. ({e})",
+            f"Check KEYCLOAK_URL and KEYCLOAK_REALM. ({e})",
         )
 
 
@@ -91,6 +89,7 @@ def invalidate_jwks_cache():
 
 # ── 토큰 추출 헬퍼 ────────────────────────────────────────────────────────────
 
+
 def extract_token_from_request(request: Request) -> str:
     """
     요청 헤더에서 Bearer 토큰을 추출합니다.
@@ -101,8 +100,9 @@ def extract_token_from_request(request: Request) -> str:
       - 커스텀(X-Forwarded-Access-Token): API Connect가 원본 토큰을
         커스텀 헤더로 별도 전달하는 경우
     """
-    header_value = request.headers.get(TOKEN_HEADER_NAME) or \
-                   request.headers.get("Authorization")
+    header_value = request.headers.get(TOKEN_HEADER_NAME) or request.headers.get(
+        "Authorization"
+    )
 
     if not header_value:
         raise HTTPException(
@@ -126,6 +126,7 @@ def extract_token_from_request(request: Request) -> str:
 
 
 # ── Keycloak 토큰 검증 ────────────────────────────────────────────────────────
+
 
 async def verify_keycloak_token(token: str) -> dict:
     """
@@ -155,7 +156,7 @@ async def verify_keycloak_token(token: str) -> dict:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail=f"No matching public key found for kid='{kid}'. "
-                       "Token may have been issued by a different Keycloak realm.",
+                "Token may have been issued by a different Keycloak realm.",
             )
 
         payload = jwt.decode(
@@ -178,6 +179,7 @@ async def verify_keycloak_token(token: str) -> dict:
 
 
 # ── Keycloak 클레임 → 애플리케이션 사용자 객체 변환 ──────────────────────────
+
 
 def claims_to_user(payload: dict) -> dict:
     """
@@ -204,9 +206,7 @@ def claims_to_user(payload: dict) -> dict:
     # realm_access.roles 또는 resource_access.<client>.roles 에서 역할 추출
     realm_roles: list = payload.get("realm_access", {}).get("roles", [])
     client_roles: list = (
-        payload.get("resource_access", {})
-               .get(KEYCLOAK_AUDIENCE, {})
-               .get("roles", [])
+        payload.get("resource_access", {}).get(KEYCLOAK_AUDIENCE, {}).get("roles", [])
     )
     all_roles = set(realm_roles + client_roles)
 
@@ -221,8 +221,8 @@ def claims_to_user(payload: dict) -> dict:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"No valid role found in token. "
-                   f"Expected one of: employee, manager, hr_system. "
-                   f"Found roles: {list(all_roles)}",
+            f"Expected one of: employee, manager, hr_system. "
+            f"Found roles: {list(all_roles)}",
         )
 
     return {
@@ -231,12 +231,13 @@ def claims_to_user(payload: dict) -> dict:
         "email": payload.get("email"),
         "full_name": payload.get("name"),
         "role": role,
-        "team": payload.get("department"),   # Keycloak custom attribute
-        "raw_claims": payload,                # 원본 클레임 (디버깅용)
+        "team": payload.get("department"),  # Keycloak custom attribute
+        "raw_claims": payload,  # 원본 클레임 (디버깅용)
     }
 
 
 # ── FastAPI Dependency: 현재 인증된 사용자 가져오기 ──────────────────────────
+
 
 async def get_current_user(request: Request) -> dict:
     """
@@ -249,6 +250,7 @@ async def get_current_user(request: Request) -> dict:
 
 
 # ── 역할 기반 권한 검사 ───────────────────────────────────────────────────────
+
 
 def assert_can_read_salary(current_user: dict, salary_record: dict) -> None:
     """hr_system: 모두 / manager: 같은 팀 / employee: 본인만"""

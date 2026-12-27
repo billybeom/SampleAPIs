@@ -42,19 +42,19 @@ Keycloak 설정 요구사항:
   OBO_CLIENT_SECRET  : OBO 요청 시 사용할 클라이언트 Secret
 """
 
-import os
 import logging
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel
-from typing import Optional
+import os
+from typing import Annotated
 
 import httpx
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel
 
 from app.auth.security import (
-    get_current_user,
-    KEYCLOAK_ISSUER,
     KEYCLOAK_AUDIENCE,
+    KEYCLOAK_ISSUER,
     extract_token_from_request,
+    get_current_user,
 )
 
 logger = logging.getLogger(__name__)
@@ -62,28 +62,31 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/obo", tags=["OBO — On-Behalf-Of"])
 
 # ── OBO 설정 ─────────────────────────────────────────────────────────────────
-OBO_CLIENT_ID     = os.environ.get("OBO_CLIENT_ID",     KEYCLOAK_AUDIENCE)
+OBO_CLIENT_ID = os.environ.get("OBO_CLIENT_ID", KEYCLOAK_AUDIENCE)
 OBO_CLIENT_SECRET = os.environ.get("OBO_CLIENT_SECRET", "salary-api-secret")
 KEYCLOAK_TOKEN_URL = f"{KEYCLOAK_ISSUER}/protocol/openid-connect/token"
 
 
 # ── Pydantic 모델 ─────────────────────────────────────────────────────────────
 
+
 class OboRequest(BaseModel):
     target_audience: str
-    scope: Optional[str] = "openid profile email"
+    scope: str | None = "openid profile email"
+
 
 class OboResponse(BaseModel):
     access_token: str
     token_type: str
     expires_in: int
-    scope: Optional[str] = None
+    scope: str | None = None
     original_user: str
     original_role: str
     target_audience: str
 
 
 # ── 엔드포인트 ────────────────────────────────────────────────────────────────
+
 
 @router.post(
     "/token",
@@ -122,7 +125,7 @@ curl -X POST /obo/token \\
 async def obo_token_exchange(
     body: OboRequest,
     request: Request,
-    current_user: dict = Depends(get_current_user),
+    current_user: Annotated[dict, Depends(get_current_user)],
 ):
     """
     현재 사용자 토큰 → 타겟 서비스용 OBO 토큰 교환.
@@ -133,14 +136,14 @@ async def obo_token_exchange(
 
     # Keycloak Token Exchange 요청
     exchange_data = {
-        "grant_type":              "urn:ietf:params:oauth:grant-type:token-exchange",
-        "client_id":               OBO_CLIENT_ID,
-        "client_secret":           OBO_CLIENT_SECRET,
-        "subject_token":           subject_token,
-        "subject_token_type":      "urn:ietf:params:oauth:token-type:access_token",
-        "requested_token_type":    "urn:ietf:params:oauth:token-type:access_token",
-        "audience":                body.target_audience,
-        "scope":                   body.scope or "openid profile email",
+        "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+        "client_id": OBO_CLIENT_ID,
+        "client_secret": OBO_CLIENT_SECRET,
+        "subject_token": subject_token,
+        "subject_token_type": "urn:ietf:params:oauth:token-type:access_token",
+        "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+        "audience": body.target_audience,
+        "scope": body.scope or "openid profile email",
     }
 
     try:
@@ -158,7 +161,11 @@ async def obo_token_exchange(
         )
 
     if resp.status_code != 200:
-        error_body = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else resp.text
+        error_body = (
+            resp.json()
+            if resp.headers.get("content-type", "").startswith("application/json")
+            else resp.text
+        )
         logger.warning(
             f"OBO exchange failed: status={resp.status_code}, "
             f"user={current_user['username']}, target={body.target_audience}, "
@@ -184,13 +191,13 @@ async def obo_token_exchange(
     )
 
     return OboResponse(
-        access_token  = token_data["access_token"],
-        token_type    = token_data.get("token_type", "Bearer"),
-        expires_in    = token_data.get("expires_in", 3600),
-        scope         = token_data.get("scope"),
-        original_user = current_user["username"],
-        original_role = current_user["role"],
-        target_audience = body.target_audience,
+        access_token=token_data["access_token"],
+        token_type=token_data.get("token_type", "Bearer"),
+        expires_in=token_data.get("expires_in", 3600),
+        scope=token_data.get("scope"),
+        original_user=current_user["username"],
+        original_role=current_user["role"],
+        target_audience=body.target_audience,
     )
 
 
@@ -208,12 +215,11 @@ async def obo_info():
         "this_service_audience": KEYCLOAK_AUDIENCE,
         "rfc": "https://datatracker.ietf.org/doc/html/rfc8693",
         "keycloak_docs": (
-            "https://www.keycloak.org/docs/latest/securing_apps/"
-            "#_token-exchange"
+            "https://www.keycloak.org/docs/latest/securing_apps/#_token-exchange"
         ),
         "usage": {
             "step1": "POST /obo/token with Authorization: Bearer <user_token>",
-            "step2": "body: {\"target_audience\": \"<target-service-client-id>\"}",
+            "step2": 'body: {"target_audience": "<target-service-client-id>"}',
             "step3": "Use returned access_token to call target service",
         },
         "required_keycloak_setup": [
