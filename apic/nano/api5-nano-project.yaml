@@ -1,12 +1,12 @@
 # =============================================================================
-# IBM API Studio 프로젝트 — DataPower Nano Gateway
+# IBM API Studio 프로젝트: DataPower Nano Gateway
 # API 5: OData 4.0 Product Catalog API (포트 3003)
 #
 # API 명세(api5-nano.yaml)와 게이트웨이 정책을 연결한다. $ref는 namespace:name:version 형식이다.
 # API Studio에서 두 파일을 함께 가져온 뒤 Catalog에 게시한다. 방법은 README.md를 참고한다.
 # =============================================================================
 
-# ── API 정의 — 명세, CORS, 정책 흐름을 하나로 묶는다
+# ── API 정의: 명세, CORS, 정책 흐름을 하나로 묶는다
 kind: API
 apiVersion: api.ibm.com/v1
 metadata:
@@ -23,7 +23,7 @@ spec:
   policy-sequence:
     - $ref: odata:policy-sequence:1.0.0
 ---
-# ── 정책 흐름 — 위에서 아래로 실행한다
+# ── 정책 흐름: 위에서 아래로 실행한다
 kind: FreeFlowPolicySequence
 apiVersion: api.ibm.com/v1
 metadata:
@@ -39,7 +39,7 @@ spec:
     - $ref: odata:enforce-rate-limit:1.0.0
     - $ref: odata:call-backend:1.0.0
 ---
-# ── CORS — API의 spec.cors에서 참조한다
+# ── CORS: API의 spec.cors에서 참조한다
 kind: cors
 apiVersion: api.ibm.com/v1
 metadata:
@@ -59,7 +59,7 @@ spec:
       allowHeaders: [Content-Type, OData-MaxVersion, X-Request-ID]
       maxAge: 3600
 ---
-# ── 호출 한도 — 분당 200회, 초과하면 429를 반환한다
+# ── 호출 한도: 분당 200회, 초과하면 429를 반환한다
 kind: RateLimit
 apiVersion: api.ibm.com/v1
 metadata:
@@ -100,7 +100,7 @@ spec:
       spec:
         exceedAction: return429
 ---
-# ── 요청 헤더 추가 — 클라이언트가 보낸 X-Request-ID는 따로 설정하지 않는다
+# ── 요청 헤더 추가: 클라이언트가 보낸 X-Request-ID는 따로 설정하지 않는다
 kind: Set
 apiVersion: api.ibm.com/v1
 metadata:
@@ -137,7 +137,7 @@ spec:
     messageName: request
   valueType: plain
 ---
-# ── 백엔드 호출 — verb를 생략하면 클라이언트의 HTTP 메서드를 그대로 쓴다
+# ── 백엔드 호출: verb를 생략하면 클라이언트의 HTTP 메서드를 그대로 쓴다
 kind: Invoke
 apiVersion: apim.ibm.com/v1
 metadata:
@@ -191,7 +191,7 @@ spec:
     messageName: request
   valueType: plain
 ---
-# ── 오류 처리 — 백엔드에 연결하지 못하면 503을 반환한다
+# ── 오류 처리: 백엔드에 연결하지 못하면 503을 반환한다
 kind: try
 apiVersion: api.ibm.com/v1
 metadata:

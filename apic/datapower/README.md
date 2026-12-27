@@ -1,4 +1,4 @@
-# IBM API Connect — DataPower API Gateway 배포 가이드
+# IBM API Connect DataPower API Gateway 배포 가이드
 
 이 폴더에는 `api1` ~ `api5` 를 **IBM API Connect 12.1.1.5의 DataPower API Gateway**에 등록·배포하는 YAML 파일이 있습니다.
 
@@ -42,7 +42,7 @@ api1, api2, api3는 Swagger 2.0 파일과 OpenAPI 3.0 파일이 따로 있습니
 
 ## 등록 방법
 
-### 방법 1 — IBM API Studio (UI)
+### 방법 1: IBM API Studio (UI)
 1. API Manager에서 **API Studio**를 엽니다.
 2. 홈의 **Quick start** → **Import** → **Import API**를 선택하고 YAML 파일을 올립니다.
 3. Product와 Plan을 만들고 API를 추가합니다. 호출 한도는 Plan에 설정합니다.
@@ -50,7 +50,7 @@ api1, api2, api3는 Swagger 2.0 파일과 OpenAPI 3.0 파일이 따로 있습니
 
 > 이전 버전의 **Develop** 화면은 12.1.1.3부터 기능 플래그 뒤로 옮겨졌고 기본값은 꺼짐입니다. 지원 종료 예정(deprecated)이므로 새 작업은 API Studio에서 하세요.
 
-### 방법 2 — apic CLI
+### 방법 2: apic CLI
 ```bash
 # 1. API 초안 등록
 apic draft-apis:create api1-datapower-oas3.0.yaml \

@@ -1,10 +1,10 @@
 # =============================================================================
-# IBM API Connect — DataPower API Gateway
+# IBM API Connect DataPower API Gateway
 # API 4: GraphQL Product API (Apollo Server v4 + Express, 포트 4000)
 #
 # Assembly 정책 흐름:
 #   1. Plan 한도          : 분당 100회 제한 (assembly가 아니라 Plan에 설정)
-#   2. set-variable       : Content-Type 강제 및 식별 헤더 주입
+#   2. set-variable       : Content-Type 강제와 식별 헤더 주입
 #   3. gatewayscript      : GraphQL 쿼리 깊이/복잡도 사전 검증 (DataPower 전용)
 #   4. invoke             : 백엔드 GraphQL 서버 호출
 #
@@ -19,7 +19,7 @@ swagger: "2.0"
 info:
   title: GraphQL Product API
   description: |
-    GraphQL 기반 제품 카탈로그 API — DataPower API Gateway 샘플
+    GraphQL 기반 제품 카탈로그 API: DataPower API Gateway 샘플
     백엔드: http://graphql-api:4000
     엔드포인트: POST /graphql (단일 엔드포인트)
     Apollo Sandbox: http://graphql-api:4000 (인트로스펙션 항상 활성)
@@ -66,7 +66,7 @@ x-ibm-configuration:
               value: application/json
               type: string
 
-      # ── 3단계: GatewayScript — GraphQL 쿼리 깊이 검증 ─────────────────
+      # ── 3단계: GatewayScript (GraphQL 쿼리 깊이 검증) ─────────────────
       # DataPower API Gateway 전용: GatewayScript로 쿼리 복잡도 사전 필터링
       - gatewayscript:
           version: 2.0.0
@@ -209,7 +209,7 @@ openapi: "3.0.3"
 info:
   title: GraphQL Product API
   description: |
-    GraphQL 기반 제품 카탈로그 API — DataPower API Gateway 샘플
+    GraphQL 기반 제품 카탈로그 API: DataPower API Gateway 샘플
     백엔드: http://graphql-api:4000
   version: "1.0.0"
   x-ibm-name: graphql-product-api-dp-oas3

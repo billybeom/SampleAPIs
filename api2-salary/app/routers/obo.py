@@ -7,9 +7,9 @@ On-Behalf-Of (OBO) Token Exchange 엔드포인트
 
 OBO 흐름 설명:
   서비스 A가 사용자의 권한을 "대신해서(on behalf of)" 서비스 B를 호출해야 할 때,
-  서비스 A는 사용자의 토큰을 Keycloak에게 제시하여 서비스 B용 새 토큰을 교환합니다.
+  서비스 A는 사용자의 토큰을 Keycloak에 제시하고 서비스 B용 새 토큰으로 교환합니다.
 
-  이 패턴은 IBM API Connect에서 마이크로서비스 간 호출 시 권한을 전파하는 데 사용됩니다.
+  IBM API Connect에서 마이크로서비스끼리 호출할 때 권한을 전파하는 데 이 패턴을 씁니다.
 
 흐름도:
   [Client]
@@ -171,7 +171,7 @@ async def obo_token_exchange(
                 "keycloak_error": error_body,
                 "hint": (
                     "Keycloak Token Exchange가 활성화되어 있는지 확인하세요. "
-                    "KC_FEATURES=token-exchange 환경변수 설정 및 "
+                    "KC_FEATURES=token-exchange 환경변수 설정과 "
                     "salary-api 클라이언트의 token-exchange 권한을 확인하세요."
                 ),
             },
@@ -196,7 +196,7 @@ async def obo_token_exchange(
 
 @router.get(
     "/info",
-    summary="OBO 설정 및 사용 가이드",
+    summary="OBO 설정과 사용 가이드",
     description="이 서비스의 OBO Token Exchange 설정 정보를 반환합니다.",
 )
 async def obo_info():

@@ -29,7 +29,7 @@ ExecStart=/usr/bin/node src/index.js
 Restart=on-failure
 RestartSec=5s
 
-# 로깅 — journald로 수집 (journalctl -u tours-api -f)
+# 로깅: journald로 수집 (journalctl -u tours-api -f)
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=tours-api

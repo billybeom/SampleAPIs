@@ -1,12 +1,12 @@
 # =============================================================================
-# IBM API Studio 프로젝트 — DataPower Nano Gateway
+# IBM API Studio 프로젝트: DataPower Nano Gateway
 # API 4: GraphQL Product API (Apollo Server v4, 포트 4000)
 #
 # API 명세(api4-nano.yaml)와 게이트웨이 정책을 연결한다. $ref는 namespace:name:version 형식이다.
 # API Studio에서 두 파일을 함께 가져온 뒤 Catalog에 게시한다. 방법은 README.md를 참고한다.
 # =============================================================================
 
-# ── API 정의 — 명세, CORS, 정책 흐름을 하나로 묶는다
+# ── API 정의: 명세, CORS, 정책 흐름을 하나로 묶는다
 kind: API
 apiVersion: api.ibm.com/v1
 metadata:
@@ -23,7 +23,7 @@ spec:
   policy-sequence:
     - $ref: graphql:policy-sequence:1.0.0
 ---
-# ── 정책 흐름 — 위에서 아래로 실행한다
+# ── 정책 흐름: 위에서 아래로 실행한다
 kind: FreeFlowPolicySequence
 apiVersion: api.ibm.com/v1
 metadata:
@@ -42,7 +42,7 @@ spec:
     - $ref: graphql:check-query-depth:1.0.0
     - $ref: graphql:call-backend:1.0.0
 ---
-# ── CORS — API의 spec.cors에서 참조한다
+# ── CORS: API의 spec.cors에서 참조한다
 kind: cors
 apiVersion: api.ibm.com/v1
 metadata:
@@ -62,7 +62,7 @@ spec:
       allowHeaders: [Content-Type, X-Request-ID]
       maxAge: 3600
 ---
-# ── 호출 한도 — 분당 100회, 초과하면 429를 반환한다
+# ── 호출 한도: 분당 100회, 초과하면 429를 반환한다
 kind: RateLimit
 apiVersion: api.ibm.com/v1
 metadata:
@@ -103,7 +103,7 @@ spec:
       spec:
         exceedAction: return429
 ---
-# ── 요청 헤더 추가 — 클라이언트가 보낸 X-Request-ID는 따로 설정하지 않는다
+# ── 요청 헤더 추가: 클라이언트가 보낸 X-Request-ID는 따로 설정하지 않는다
 kind: Set
 apiVersion: api.ibm.com/v1
 metadata:
@@ -140,7 +140,7 @@ spec:
     messageName: request
   valueType: plain
 ---
-# ── GraphQL 쿼리 깊이 검증 — 본문을 파싱하고 LuaScript로 깊이를 잰 뒤, 5를 넘으면 400을 반환한다
+# ── GraphQL 쿼리 깊이 검증: 본문을 파싱하고 LuaScript로 깊이를 잰 뒤, 5를 넘으면 400을 반환한다
 kind: parse
 apiVersion: api.ibm.com/v1
 metadata:
@@ -234,7 +234,7 @@ spec:
         timeout: 30
         followRedirects: true
 ---
-# ── Circuit Breaker — 10초 동안 5번 실패하면 회로를 열고 30초 뒤 다시 시도한다
+# ── Circuit Breaker: 10초 동안 5번 실패하면 회로를 열고 30초 뒤 다시 시도한다
 kind: EnforceCircuitBreaker
 apiVersion: api.ibm.com/v1
 metadata:
@@ -273,7 +273,7 @@ spec:
       messageType: plain
       status: 503
 ---
-# ── 오류 처리 — 백엔드에 연결하지 못하면 503을 반환한다
+# ── 오류 처리: 백엔드에 연결하지 못하면 503을 반환한다
 kind: try
 apiVersion: api.ibm.com/v1
 metadata:

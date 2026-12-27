@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# install.sh — OData Product Catalog API (api5-odata) Linux VM 설치 스크립트
+# install.sh: OData Product Catalog API (api5-odata) Linux VM 설치 스크립트
 # 대상 OS : RHEL 8/9, Rocky Linux 8/9, Ubuntu 22.04 LTS
 # 실행 권한: sudo 또는 root
 # =============================================================================

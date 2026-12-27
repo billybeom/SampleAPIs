@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# install.sh — Salary Management API (api2-salary) Linux VM 설치 스크립트
+# install.sh: Salary Management API (api2-salary) Linux VM 설치 스크립트
 # 대상 OS : RHEL 8/9, Rocky Linux 8/9, Ubuntu 22.04 LTS
 # 실행 권한: sudo 또는 root
 # =============================================================================
@@ -57,7 +57,7 @@ mkdir -p "${APP_DIR}"
 cp -r "${REPO_ROOT}/app"              "${APP_DIR}/"
 cp    "${REPO_ROOT}/requirements.txt" "${APP_DIR}/"
 
-echo "▶ [4/7] Python 가상환경 생성 및 의존성 설치"
+echo "▶ [4/7] Python 가상환경 생성과 의존성 설치"
 "${PYTHON_BIN}" -m venv "${APP_DIR}/venv"
 "${APP_DIR}/venv/bin/pip" install --upgrade pip --quiet
 "${APP_DIR}/venv/bin/pip" install -r "${APP_DIR}/requirements.txt" --quiet

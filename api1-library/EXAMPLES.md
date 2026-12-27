@@ -1,24 +1,24 @@
-# 📚 Library Management API — 상세 사용 예시
+# 📚 Library Management API: 상세 사용 예시
 
-> 서버가 `http://localhost:3000` 에서 실행 중인 것을 전제합니다.  
-> `jq` 가 설치되어 있으면 응답을 예쁘게 출력할 수 있습니다.
+> 서버가 `http://localhost:3000` 에서 실행 중이어야 합니다.  
+> `jq` 가 설치되어 있으면 응답을 보기 좋게 정렬해 출력합니다.
 
 ---
 
 ## 목차
 
 1. [Health / API Info](#1-health--api-info)
-2. [도서 목록 조회 — 다양한 필터 조합](#2-도서-목록-조회--다양한-필터-조합)
+2. [도서 목록 조회: 다양한 필터 조합](#2-도서-목록-조회-다양한-필터-조합)
 3. [도서 단건 조회](#3-도서-단건-조회)
 4. [도서 등록](#4-도서-등록)
 5. [도서 전체 수정 (PUT)](#5-도서-전체-수정-put)
-6. [도서 부분 수정 (PATCH) — 재고 조정](#6-도서-부분-수정-patch--재고-조정)
+6. [도서 부분 수정 (PATCH): 재고 조정](#6-도서-부분-수정-patch-재고-조정)
 7. [도서 삭제](#7-도서-삭제)
 8. [대출 목록 조회](#8-대출-목록-조회)
 9. [도서 대출 신청](#9-도서-대출-신청)
 10. [도서 반납](#10-도서-반납)
 11. [에러 케이스 모음](#11-에러-케이스-모음)
-12. [연속 시나리오 — 도서 등록부터 반납까지](#12-연속-시나리오--도서-등록부터-반납까지)
+12. [연속 시나리오: 도서 등록부터 반납까지](#12-연속-시나리오-도서-등록부터-반납까지)
 
 ---
 
@@ -37,7 +37,7 @@ curl http://localhost:3000/health
 }
 ```
 
-### API 정보 및 엔드포인트 목록 확인
+### API 정보와 엔드포인트 목록 확인
 
 ```bash
 curl http://localhost:3000/
@@ -69,7 +69,7 @@ curl http://localhost:3000/
 
 ---
 
-## 2. 도서 목록 조회 — 다양한 필터 조합
+## 2. 도서 목록 조회: 다양한 필터 조합
 
 ### 2-1. 전체 목록 (기본)
 
@@ -138,7 +138,7 @@ curl http://localhost:3000/books
 }
 ```
 
-### 2-2. 장르 필터 — Technology 도서만
+### 2-2. 장르 필터: Technology 도서만
 
 ```bash
 curl "http://localhost:3000/books?genre=Technology"
@@ -226,7 +226,7 @@ curl "http://localhost:3000/books?author=Martin"
 }
 ```
 
-### 2-6. 페이징 — 페이지당 2건씩, 2페이지
+### 2-6. 페이징: 페이지당 2건씩, 2페이지
 
 ```bash
 curl "http://localhost:3000/books?limit=2&page=2"
@@ -245,7 +245,7 @@ curl "http://localhost:3000/books?limit=2&page=2"
 }
 ```
 
-### 2-7. 복합 조건 — Technology 장르, 대출가능, 페이지 1건씩
+### 2-7. 복합 조건: Technology 장르, 대출가능, 페이지 1건씩
 
 ```bash
 curl "http://localhost:3000/books?genre=Technology&available=true&limit=1&page=1"
@@ -425,7 +425,7 @@ curl -X PUT http://localhost:3000/books/b001 \
 
 ---
 
-## 6. 도서 부분 수정 (PATCH) — 재고 조정
+## 6. 도서 부분 수정 (PATCH): 재고 조정
 
 ### 6-1. 재고만 증가
 
@@ -747,7 +747,7 @@ curl -X PATCH http://localhost:3000/loans/l001/return
 }
 ```
 
-> 반납 후 해당 도서의 `stock` 이 1 증가하고 `available` 이 `true` 로 변경됩니다.
+> 반납하면 그 도서의 `stock` 이 1 늘고 `available` 이 `true` 로 바뀝니다.
 
 ### 10-2. 반납 후 도서 상태 확인
 
@@ -768,7 +768,7 @@ curl http://localhost:3000/books/b003
 
 ## 11. 에러 케이스 모음
 
-### 11-1. 존재하지 않는 도서 조회 → 404
+### 11-1. 없는 도서 조회 → 404
 
 ```bash
 curl http://localhost:3000/books/b999
@@ -909,9 +909,9 @@ curl http://localhost:3000/nonexistent
 
 ---
 
-## 12. 연속 시나리오 — 도서 등록부터 반납까지
+## 12. 연속 시나리오: 도서 등록부터 반납까지
 
-아래는 전체 라이프사이클을 순서대로 실행하는 시나리오입니다.
+도서 등록부터 반납까지 전체 과정을 순서대로 실행합니다.
 
 ```bash
 BASE=http://localhost:3000
@@ -954,7 +954,7 @@ echo "대출 ID: $LOAN1_ID"
 
 # ── Step 4: 두 번째 대출 (재고 1 남음) ───────────────────────────────────────
 echo ""
-echo "=== Step 4: 두 번째 대출 (김민지, 7일) — 재고 1 남음 ==="
+echo "=== Step 4: 두 번째 대출 (김민지, 7일), 재고 1 남음 ==="
 LOAN2=$(curl -s -X POST ${BASE}/loans \
   -H "Content-Type: application/json" \
   -d "{
@@ -1015,7 +1015,7 @@ resp = requests.get(f"{BASE}/books", params={"genre": "Technology", "available":
 books = resp.json()
 print(f"총 {books['total']}권 조회됨")
 for b in books["data"]:
-    print(f"  [{b['id']}] {b['title']} — 재고: {b['stock']}")
+    print(f"  [{b['id']}] {b['title']}, 재고: {b['stock']}")
 
 # 도서 등록
 new_book = requests.post(f"{BASE}/books", json={
@@ -1026,7 +1026,7 @@ new_book = requests.post(f"{BASE}/books", json={
     "publishedYear": 2017,
     "stock": 3,
 }).json()
-print(f"\n등록 완료: {new_book['id']} — {new_book['title']}")
+print(f"\n등록 완료: {new_book['id']}, {new_book['title']}")
 
 # 대출 신청
 loan = requests.post(f"{BASE}/loans", json={
@@ -1035,11 +1035,11 @@ loan = requests.post(f"{BASE}/loans", json={
     "borrowerEmail": "test@example.com",
     "daysToLoan": 14,
 }).json()
-print(f"대출 완료: {loan['loan']['id']} — 반납 예정일 {loan['loan']['dueDate']}")
+print(f"대출 완료: {loan['loan']['id']}, 반납 예정일 {loan['loan']['dueDate']}")
 
 # 반납
 ret = requests.patch(f"{BASE}/loans/{loan['loan']['id']}/return").json()
-print(f"반납 완료: {ret['loan']['status']} — {ret['loan']['returnDate']}")
+print(f"반납 완료: {ret['loan']['status']}, {ret['loan']['returnDate']}")
 ```
 
 ---

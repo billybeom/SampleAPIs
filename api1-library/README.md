@@ -1,7 +1,7 @@
-# 📚 API 1 — Library Management API
+# 📚 API 1: Library Management API
 
 > **IBM API Connect 등록용 샘플 REST API**  
-> Node.js + Express 기반의 직관적인 도서관 관리 API
+> Node.js + Express로 만든 간단한 도서관 관리 API
 
 ---
 
@@ -12,7 +12,7 @@
 | 런타임 | Node.js 18+ |
 | 프레임워크 | Express 4 |
 | 포트 | 3000 (기본값) |
-| 인증 | 없음 (공개 API 시연용) |
+| 인증 | 없음 (공개 API 예시) |
 | 데이터 저장 | In-memory (재시작 시 초기화) |
 
 ---
@@ -27,7 +27,7 @@ npm start
 npm run dev
 ```
 
-서버가 시작되면 `http://localhost:3000` 에서 API Info를 확인할 수 있습니다.
+서버가 시작되면 `http://localhost:3000` 에서 API 정보를 볼 수 있습니다.
 
 ---
 
@@ -67,7 +67,7 @@ npm run dev
 
 ## 요청/응답 예시
 
-> 📖 **더 많은 예시는 [EXAMPLES.md](EXAMPLES.md) 를 참고하세요.**
+> 📖 **더 많은 예시는 [EXAMPLES.md](EXAMPLES.md) 에 있습니다.**
 > curl · Python requests · JavaScript fetch · 연속 시나리오 · 에러 케이스 모음 포함
 
 ### 도서 목록 조회
@@ -138,8 +138,8 @@ curl -X PATCH http://localhost:3000/loans/l001/return
 1. `GET /` 또는 `GET /health` 로 API 연결 확인
 2. API Studio 홈 → **Quick start** → **Create** → **API**에서 `openapi.yaml`를 올리면 바로 등록할 수 있습니다. 게이트웨이 정책까지 포함된 파일은 [`apic/`](../apic/README.md) 폴더에 있습니다.
 3. 백엔드 URL을 `http://<호스트>:3000`으로 지정 (포트는 환경변수 `PORT`로 변경 가능)
-4. OpenAPI 스펙을 코드에서 자동 생성해야 한다면 `swagger-jsdoc` 패키지 추가
-5. 인증이 필요한 경우 `X-IBM-Client-Id` 헤더를 미들웨어에서 검증하도록 확장 가능
+4. OpenAPI 스펙을 코드에서 자동으로 만들려면 `swagger-jsdoc` 패키지 추가
+5. 인증이 필요하면 미들웨어에서 `X-IBM-Client-Id` 헤더를 검증하도록 확장 가능
 
 ---
 
@@ -148,21 +148,21 @@ curl -X PATCH http://localhost:3000/loans/l001/return
 ### 배포 시나리오 선택
 
 ```
-시나리오 A — OpenShift 배포 (IBM API Connect on OCP)
-  API Connect가 OpenShift 위에 구성된 경우.
+시나리오 A: OpenShift 배포 (IBM API Connect on OCP)
+  API Connect를 OpenShift에 설치한 경우.
   API 서버도 동일한 OCP 클러스터 또는 별도 네임스페이스에 배포합니다.
 
-시나리오 B — Kubernetes 배포 (표준 K8s 클러스터)
+시나리오 B: Kubernetes 배포 (표준 K8s 클러스터)
   EKS, GKE, AKS, 온프레미스 Kubernetes 등 표준 K8s 환경에 배포합니다.
 
-시나리오 C — Linux VM 배포 (IBM API Connect OVA)
-  IBM API Connect가 OVA 형태의 별도 VM으로 구성된 경우.
+시나리오 C: Linux VM 배포 (IBM API Connect OVA)
+  IBM API Connect를 OVA로 별도 VM에 설치한 경우.
   API 서버는 별도 Linux VM에 systemd 서비스로 배포합니다.
 ```
 
 ---
 
-### 시나리오 A — OpenShift 배포
+### 시나리오 A: OpenShift 배포
 
 #### 사전 요건
 - `oc` CLI 로그인 완료
@@ -239,10 +239,10 @@ openshift/
 
 ---
 
-### 시나리오 B — Kubernetes 배포
+### 시나리오 B: Kubernetes 배포
 
 #### 사전 요건
-- `kubectl` CLI 설치 및 클러스터 연결 완료
+- `kubectl` CLI 설치와 클러스터 연결 완료
 - Container Registry 접근 권한 (Docker Hub, GHCR, ECR 등)
 - nginx Ingress Controller 설치 (HTTP 외부 노출 시)
 - `sample-apis` 네임스페이스 생성
@@ -331,7 +331,7 @@ curl http://localhost:3000/health
 
 #### 7. Ingress host 설정
 
-[`kubernetes/ingress.yaml`](kubernetes/ingress.yaml) 의 `host:` 값을 실제 도메인으로 변경하세요:
+[`kubernetes/ingress.yaml`](kubernetes/ingress.yaml) 의 `host:` 값을 실제 도메인으로 바꾸세요:
 
 ```yaml
 # 변경 전
@@ -340,7 +340,7 @@ host: library-api.your-cluster.example.com
 host: library-api.k8s.corp.com
 ```
 
-도메인 없이 테스트 시 `/etc/hosts` 에 Ingress IP를 등록하세요:
+도메인 없이 테스트하려면 `/etc/hosts` 에 Ingress IP를 등록하세요:
 
 ```bash
 # Ingress 외부 IP 확인
@@ -368,7 +368,7 @@ kubernetes/
 
 ---
 
-### 시나리오 C — Linux VM 배포
+### 시나리오 C: Linux VM 배포
 
 #### 사전 요건
 - RHEL 8/9, Rocky Linux 8/9, Ubuntu 22.04 LTS
@@ -391,12 +391,12 @@ chmod +x deploy/vm/install.sh
 sudo ./deploy/vm/install.sh
 ```
 
-설치 스크립트가 자동으로 수행하는 작업:
+설치 스크립트가 하는 일:
 1. Node.js 20 LTS 설치 (없는 경우)
 2. `svcapi` 서비스 계정 생성
 3. `/opt/sample-apis/api1-library` 에 애플리케이션 배포
 4. `/etc/sample-apis/library-api.env` 환경변수 파일 생성
-5. systemd 서비스 등록 및 자동 시작 설정
+5. systemd 서비스 등록과 자동 시작 설정
 
 #### 3. 수동 설치 (스크립트 없이)
 
@@ -461,7 +461,7 @@ IBM API Connect (OVA VM)에서 이 API를 등록할 때 Backend URL:
 http://<VM_IP>:3000
 ```
 
-> **TIP:** API Connect와 동일 네트워크 세그먼트에 있는 경우 VM의 내부 IP를 사용하세요.
+> **TIP:** API Connect와 같은 네트워크 세그먼트에 있다면 VM의 내부 IP를 사용하세요.
 > 방화벽/보안그룹에서 API Connect VM → 이 VM의 3000 포트 허용이 필요합니다.
 
 #### VM 배포 파일 구조

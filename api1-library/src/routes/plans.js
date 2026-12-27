@@ -1,20 +1,20 @@
-// Plan 라우터 — api1-library
+// Plan 라우터: api1-library
 // Plan CRUD + 배포 흐름 (draft → review → published / rejected)
 //
 // 엔드포인트 목록:
-//   GET    /plans                  — 목록 조회 (productId, status, freeOnly 필터)
-//   GET    /plans/:id              — 단건 조회
-//   POST   /plans                  — Plan 생성 (draft 상태, productId 필수)
-//   PUT    /plans/:id              — Plan 전체 수정 (draft/rejected 만)
-//   PATCH  /plans/:id              — Plan 부분 수정 (draft/rejected 만)
-//   DELETE /plans/:id              — Plan 삭제 (draft/rejected 만)
+//   GET    /plans                    목록 조회 (productId, status, freeOnly 필터)
+//   GET    /plans/:id                단건 조회
+//   POST   /plans                    Plan 생성 (draft 상태, productId 필수)
+//   PUT    /plans/:id                Plan 전체 수정 (draft/rejected 만)
+//   PATCH  /plans/:id                Plan 부분 수정 (draft/rejected 만)
+//   DELETE /plans/:id                Plan 삭제 (draft/rejected 만)
 //
 // 배포 흐름:
-//   POST   /plans/:id/submit       — 검토 요청 (draft → review)
-//   POST   /plans/:id/publish      — 게시/배포  (review → published)
-//   POST   /plans/:id/reject       — 거절       (review → rejected)
-//   POST   /plans/:id/deprecate    — 사용 중단  (published → deprecated)
-//   POST   /plans/:id/resubmit     — 재제출     (rejected → draft)
+//   POST   /plans/:id/submit         검토 요청 (draft → review)
+//   POST   /plans/:id/publish        게시/배포  (review → published)
+//   POST   /plans/:id/reject         거절       (review → rejected)
+//   POST   /plans/:id/deprecate      사용 중단  (published → deprecated)
+//   POST   /plans/:id/resubmit       재제출     (rejected → draft)
 
 "use strict";
 
@@ -42,7 +42,7 @@ function validatePrice(price) {
   return null;
 }
 
-// ── GET /plans — 목록 조회 ────────────────────────────────────────────────────
+// ── GET /plans: 목록 조회 ─────────────────────────────────────────────────────
 router.get("/", (req, res) => {
   const { productId, status, freeOnly, page = 1, limit = 10 } = req.query;
   let result = [...catalog.getPlans()];
@@ -62,7 +62,7 @@ router.get("/", (req, res) => {
   res.json({ total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) || 1, data });
 });
 
-// ── GET /plans/:id — 단건 조회 ────────────────────────────────────────────────
+// ── GET /plans/:id: 단건 조회 ─────────────────────────────────────────────────
 router.get("/:id", (req, res) => {
   const plan = catalog.getPlanById(req.params.id);
   if (!plan) {
@@ -73,7 +73,7 @@ router.get("/:id", (req, res) => {
   res.json({ ...plan, product: product || null });
 });
 
-// ── POST /plans — Plan 생성 ───────────────────────────────────────────────────
+// ── POST /plans: Plan 생성 ────────────────────────────────────────────────────
 router.post("/", (req, res) => {
   const {
     productId,
@@ -96,7 +96,7 @@ router.post("/", (req, res) => {
 
   // name URL-safe 유효성 검사
   if (!/^[a-z0-9-]+$/.test(name)) {
-    return res.status(400).json({ error: "name은 영문 소문자, 숫자, 하이픈(-)만 포함된 URL-safe 형식이어야 합니다." });
+    return res.status(400).json({ error: "name은 영문 소문자, 숫자, 하이픈(-)만 쓰는 URL-safe 형식이어야 합니다." });
   }
 
   // 연결 Product 존재 여부 확인
@@ -123,7 +123,7 @@ router.post("/", (req, res) => {
   const existingPlans = catalog.getPlansByProduct(productId);
   if (existingPlans.find((p) => p.name === name)) {
     return res.status(409).json({
-      error: `Product '${productId}' 내에 '${name}' 이름의 Plan이 이미 존재합니다.`,
+      error: `Product '${productId}' 내에 '${name}' 이름의 Plan이 이미 있습니다.`,
     });
   }
 
@@ -142,7 +142,7 @@ router.post("/", (req, res) => {
   res.status(201).json(plan);
 });
 
-// ── PUT /plans/:id — Plan 전체 수정 ──────────────────────────────────────────
+// ── PUT /plans/:id: Plan 전체 수정 ───────────────────────────────────────────
 router.put("/:id", (req, res) => {
   const plan = catalog.getPlanById(req.params.id);
   if (!plan) {
@@ -151,7 +151,7 @@ router.put("/:id", (req, res) => {
 
   if (plan.status !== "draft" && plan.status !== "rejected") {
     return res.status(409).json({
-      error: `'${plan.status}' 상태의 Plan은 수정할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 수정이 가능합니다.`,
+      error: `'${plan.status}' 상태의 Plan은 수정할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 수정할 수 있습니다.`,
       status: plan.status,
     });
   }
@@ -183,7 +183,7 @@ router.put("/:id", (req, res) => {
   res.json(updated);
 });
 
-// ── PATCH /plans/:id — Plan 부분 수정 ────────────────────────────────────────
+// ── PATCH /plans/:id: Plan 부분 수정 ─────────────────────────────────────────
 router.patch("/:id", (req, res) => {
   const plan = catalog.getPlanById(req.params.id);
   if (!plan) {
@@ -225,7 +225,7 @@ router.patch("/:id", (req, res) => {
   res.json(updated);
 });
 
-// ── DELETE /plans/:id — Plan 삭제 ─────────────────────────────────────────────
+// ── DELETE /plans/:id: Plan 삭제 ──────────────────────────────────────────────
 router.delete("/:id", (req, res) => {
   const plan = catalog.getPlanById(req.params.id);
   if (!plan) {
@@ -234,7 +234,7 @@ router.delete("/:id", (req, res) => {
 
   if (plan.status !== "draft" && plan.status !== "rejected") {
     return res.status(409).json({
-      error: `'${plan.status}' 상태의 Plan은 삭제할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 삭제가 가능합니다.`,
+      error: `'${plan.status}' 상태의 Plan은 삭제할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 삭제할 수 있습니다.`,
       status: plan.status,
     });
   }
@@ -243,7 +243,7 @@ router.delete("/:id", (req, res) => {
   res.json({ message: "Plan이 삭제되었습니다.", deletedPlan: plan });
 });
 
-// ── POST /plans/:id/submit — 검토 요청 (draft → review) ──────────────────────
+// ── POST /plans/:id/submit: 검토 요청 (draft → review) ───────────────────────
 router.post("/:id/submit", (req, res) => {
   const result = catalog.transitionPlanStatus(req.params.id, "review");
   if (!result.ok) {
@@ -251,10 +251,10 @@ router.post("/:id/submit", (req, res) => {
     return res.status(code).json({ error: result.reason });
   }
   const plan = catalog.getPlanById(req.params.id);
-  res.json({ message: "Plan 검토 요청이 제출되었습니다.", plan });
+  res.json({ message: "Plan 검토를 요청했습니다.", plan });
 });
 
-// ── POST /plans/:id/publish — 게시/배포 (review → published) ─────────────────
+// ── POST /plans/:id/publish: 게시/배포 (review → published) ──────────────────
 router.post("/:id/publish", (req, res) => {
   const result = catalog.transitionPlanStatus(req.params.id, "published");
   if (!result.ok) {
@@ -262,14 +262,14 @@ router.post("/:id/publish", (req, res) => {
     return res.status(code).json({ error: result.reason });
   }
   const plan = catalog.getPlanById(req.params.id);
-  res.json({ message: `Plan '${req.params.id}'가 성공적으로 게시(PUBLISHED)되었습니다.`, plan });
+  res.json({ message: `Plan '${req.params.id}'가 게시(PUBLISHED)되었습니다.`, plan });
 });
 
-// ── POST /plans/:id/reject — 거절 (review → rejected) ────────────────────────
+// ── POST /plans/:id/reject: 거절 (review → rejected) ─────────────────────────
 router.post("/:id/reject", (req, res) => {
   const { reason } = req.body;
   if (!reason || !reason.trim()) {
-    return res.status(400).json({ error: "거절 사유(reason)는 필수 입력 항목입니다." });
+    return res.status(400).json({ error: "거절 사유(reason)를 입력해야 합니다." });
   }
   const result = catalog.transitionPlanStatus(req.params.id, "rejected");
   if (!result.ok) {
@@ -280,7 +280,7 @@ router.post("/:id/reject", (req, res) => {
   res.json({ message: "Plan 검토가 거절되었습니다.", plan });
 });
 
-// ── POST /plans/:id/deprecate — 사용 중단 (published → deprecated) ────────────
+// ── POST /plans/:id/deprecate: 사용 중단 (published → deprecated) ─────────────
 router.post("/:id/deprecate", (req, res) => {
   const result = catalog.transitionPlanStatus(req.params.id, "deprecated");
   if (!result.ok) {
@@ -288,10 +288,10 @@ router.post("/:id/deprecate", (req, res) => {
     return res.status(code).json({ error: result.reason });
   }
   const plan = catalog.getPlanById(req.params.id);
-  res.json({ message: `Plan '${req.params.id}'가 사용 중단(DEPRECATED) 처리되었습니다.`, plan });
+  res.json({ message: `Plan '${req.params.id}'가 사용 중단(DEPRECATED) 상태로 바뀌었습니다.`, plan });
 });
 
-// ── POST /plans/:id/resubmit — 재제출 (rejected → draft) ─────────────────────
+// ── POST /plans/:id/resubmit: 재제출 (rejected → draft) ──────────────────────
 router.post("/:id/resubmit", (req, res) => {
   const result = catalog.transitionPlanStatus(req.params.id, "draft");
   if (!result.ok) {
@@ -299,7 +299,7 @@ router.post("/:id/resubmit", (req, res) => {
     return res.status(code).json({ error: result.reason });
   }
   const plan = catalog.getPlanById(req.params.id);
-  res.json({ message: "Plan이 초안(DRAFT) 상태로 재설정되었습니다. 수정 후 재제출하세요.", plan });
+  res.json({ message: "Plan이 초안(DRAFT) 상태로 돌아갔습니다. 수정한 뒤 다시 제출하세요.", plan });
 });
 
 module.exports = router;

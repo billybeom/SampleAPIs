@@ -1,6 +1,6 @@
 # 로컬 개발 환경 가이드
 
-Keycloak + Salary API + Library API를 **한 번의 명령으로** 로컬에서 실행합니다.
+Keycloak + Salary API + Library API를 명령 한 번으로 로컬에서 실행합니다.
 
 ## 사전 요구사항
 
@@ -22,7 +22,7 @@ cd local-dev
 # 2. 전체 서비스 기동 (첫 실행 시 이미지 빌드 포함)
 docker compose up --build
 
-# 3. 다른 터미널에서 — Keycloak 초기화 + store.py UUID 자동 업데이트
+# 3. 다른 터미널에서 Keycloak 초기화 + store.py UUID 자동 업데이트
 chmod +x init-keycloak.sh
 ./init-keycloak.sh
 
@@ -103,13 +103,13 @@ TOKEN=$(curl -sf \
   -d "grant_type=password&client_id=postman-client&username=alice&password=alice1234" \
   | jq -r '.access_token')
 
-# alice — 본인 연봉 조회
+# alice: 본인 연봉 조회
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8001/salaries/me
 
-# alice — 토큰 정보 확인
+# alice: 토큰 정보 확인
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8001/auth/me
 
-# carol(manager) — 팀 전체 연봉 조회
+# carol(manager): 팀 전체 연봉 조회
 CAROL_TOKEN=$(curl -sf \
   -X POST http://localhost:8080/realms/corp/protocol/openid-connect/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
@@ -118,7 +118,7 @@ CAROL_TOKEN=$(curl -sf \
 
 curl -H "Authorization: Bearer $CAROL_TOKEN" http://localhost:8001/salaries/team
 
-# hr-system — 전체 연봉 목록 조회
+# hr-system: 전체 연봉 목록 조회
 HR_TOKEN=$(curl -sf \
   -X POST http://localhost:8080/realms/corp/protocol/openid-connect/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
@@ -127,7 +127,7 @@ HR_TOKEN=$(curl -sf \
 
 curl -H "Authorization: Bearer $HR_TOKEN" http://localhost:8001/salaries
 
-# Library API — 도서 목록 조회 (인증 불필요)
+# Library API: 도서 목록 조회 (인증 불필요)
 curl http://localhost:3000/books
 ```
 
@@ -163,13 +163,13 @@ local-dev/
 
 ### `postman-client` (Public Client)
 
-개발/테스트용 퍼블릭 클라이언트. 비밀번호 없이 바로 토큰 발급 가능.
+개발/테스트용 퍼블릭 클라이언트입니다. 비밀번호 없이 바로 토큰을 발급받을 수 있습니다.
 
 ---
 
 ## JWT 클레임 예시
 
-alice 토큰을 디코딩하면 다음과 같은 페이로드를 확인할 수 있습니다:
+alice의 토큰을 디코딩하면 페이로드가 다음과 같습니다:
 
 ```json
 {
@@ -195,7 +195,7 @@ alice 토큰을 디코딩하면 다음과 같은 페이로드를 확인할 수 �
 
 ---
 
-## 중지 및 초기화
+## 중지와 초기화
 
 ```bash
 # 서비스 중지 (데이터 유지)

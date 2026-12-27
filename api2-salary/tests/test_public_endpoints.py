@@ -46,7 +46,7 @@ class TestAuthConfig:
         assert issuer.endswith("/realms/corp")
 
     def test_jwks_status_returns_status_field(self, client):
-        """Keycloak 없는 환경 — status 필드가 존재"""
+        """Keycloak 없는 환경: status 필드가 존재"""
         from app.auth.security import invalidate_jwks_cache
         invalidate_jwks_cache()
         resp = client.get("/auth/jwks-status")

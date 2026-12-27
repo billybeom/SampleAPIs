@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — DataPower API Gateway
+# IBM API Connect DataPower API Gateway
 # API 2: Salary Management API (Keycloak OAuth2 + RBAC)
 # Specification: Swagger 2.0
 # =============================================================================
@@ -8,7 +8,7 @@ swagger: "2.0"
 info:
   title: Salary Management API
   description: |
-    연봉 관리 API — Keycloak OAuth2/OIDC + DataPower API Gateway RBAC 샘플
+    연봉 관리 API: Keycloak OAuth2/OIDC + DataPower API Gateway RBAC 샘플
     백엔드: http://salary-api:8001
     역할: employee / manager / hr_system
   version: "2.0.0"
@@ -60,7 +60,7 @@ x-ibm-configuration:
           parse-settings-reference:
             default: apic-default-parsesettings
 
-      # ── 3단계: OAuth 토큰 검증 (방법 A — security scheme에서 설정) ──────
+      # ── 3단계: OAuth 토큰 검증 (방법 A, security scheme에서 설정) ──────
       # Keycloak 토큰을 게이트웨이에서 검증하려면 assembly 정책 대신 security scheme을 사용한다.
       #   1. API Manager에 Third-party OAuth Provider(예: keycloak-corp)를 등록한다.
       #   2. securityDefinitions의 keycloak-oauth2에 x-ibm-oauth-provider: keycloak-corp 를 추가한다.

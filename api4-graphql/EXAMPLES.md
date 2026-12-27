@@ -1,7 +1,7 @@
-# Tours GraphQL API — Examples (EXAMPLES.md)
+# Tours GraphQL API: Examples (EXAMPLES.md)
 
-IBM API Connect 샘플 GraphQL API (`api4-graphql`)의 실제 사용 예시입니다.  
-서버를 먼저 기동한 후 아래 예시를 실행하세요.
+IBM API Connect 샘플 GraphQL API(`api4-graphql`)를 사용하는 예시입니다.  
+서버를 먼저 띄운 뒤 아래 예시를 실행하세요.
 
 ```bash
 cd api4-graphql
@@ -26,8 +26,8 @@ npm start
 
 ## 1. Apollo Sandbox (브라우저)
 
-서버 기동 후 브라우저에서 `http://localhost:4000/graphql` 접속 →  
-Apollo Sandbox가 자동으로 열립니다. 스키마 탐색, 쿼리 자동완성, 실행까지 모두 가능합니다.
+서버를 띄우고 브라우저에서 `http://localhost:4000/graphql` 에 접속하면  
+Apollo Sandbox가 자동으로 열립니다. 여기서 스키마를 살펴보고, 자동완성으로 쿼리를 작성해 실행할 수 있습니다.
 
 ---
 
@@ -121,7 +121,7 @@ curl -s -X POST http://localhost:4000/graphql \
 
 ---
 
-### 3-3. 고객 상세 + 예약 목록 (한 번의 쿼리로 모두 조회!)
+### 3-3. 고객 상세 + 예약 목록 (한 번의 쿼리로 모두 조회)
 
 ```graphql
 query GetCustomerWithBookings {
@@ -159,7 +159,7 @@ query GetCustomerWithBookings {
 }
 ```
 
-> **GraphQL의 강점**: REST라면 `GET /customers/alice` → `GET /bookings?customerId=alice` → 각 예약마다 `GET /cruises/{id}` 를 여러 번 호출해야 하지만, GraphQL은 이 모든 데이터를 **한 번의 요청**으로 가져옵니다.
+> **GraphQL의 강점**: REST라면 `GET /customers/alice` → `GET /bookings?customerId=alice` → 예약마다 `GET /cruises/{id}` 순으로 여러 번 호출해야 하지만, GraphQL은 이 데이터를 **한 번의 요청**으로 가져옵니다.
 
 **curl:**
 ```bash
@@ -471,7 +471,7 @@ query BookingsPage2 {
 
 ## 6. 에러 케이스
 
-### 존재하지 않는 크루즈로 예약
+### 없는 크루즈로 예약
 
 ```graphql
 mutation {

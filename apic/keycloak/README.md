@@ -1,6 +1,6 @@
 # Keycloak IdP 연동 구성
 
-IBM API Connect 12.1.1.5 + Keycloak 21.x 연동을 위한 YAML 정책 파일 모음입니다.
+IBM API Connect 12.1.1.5 + Keycloak 21.x 연동에 필요한 YAML 정책 파일 모음입니다.
 
 ---
 
@@ -8,9 +8,9 @@ IBM API Connect 12.1.1.5 + Keycloak 21.x 연동을 위한 YAML 정책 파일 모
 
 | 파일 | 목적 |
 |------|------|
-| [`keycloak-idp-dev.yaml`](keycloak-idp-dev.yaml) | 개발 환경 — OIDC User Registry + Third-Party OAuth Provider |
-| [`keycloak-idp-staging.yaml`](keycloak-idp-staging.yaml) | 스테이징 환경 — OIDC User Registry + Third-Party OAuth Provider |
-| [`keycloak-idp-prod.yaml`](keycloak-idp-prod.yaml) | 운영 환경 — OIDC User Registry + Third-Party OAuth Provider |
+| [`keycloak-idp-dev.yaml`](keycloak-idp-dev.yaml) | 개발 환경: OIDC User Registry + Third-Party OAuth Provider |
+| [`keycloak-idp-staging.yaml`](keycloak-idp-staging.yaml) | 스테이징 환경: OIDC User Registry + Third-Party OAuth Provider |
+| [`keycloak-idp-prod.yaml`](keycloak-idp-prod.yaml) | 운영 환경: OIDC User Registry + Third-Party OAuth Provider |
 | [`keycloak-oauth-policy.yaml`](keycloak-oauth-policy.yaml) | DataPower Assembly 정책 패턴 (JWT 검증, OAuth2 인트로스펙션) |
 | [`keycloak-rbac-policy.yaml`](keycloak-rbac-policy.yaml) | DataPower RBAC 역할 검증 GatewayScript 정책 |
 | [`keycloak-setup-guide.md`](keycloak-setup-guide.md) | Keycloak Admin Console 단계별 설정 가이드 |
@@ -55,7 +55,7 @@ IBM API Connect 12.1.1.5
 
 [`keycloak-oauth-policy.yaml`](keycloak-oauth-policy.yaml)에 4가지 패턴이 정의되어 있습니다:
 
-### Pattern A — JWT 로컬 검증 (고성능)
+### Pattern A: JWT 로컬 검증 (고성능)
 - `invoke`로 Keycloak JWKS(공개키)를 가져와 캐시하고, `jwt-validate`가 그 키로 서명을 직접 검증
 - 요청마다 Keycloak을 호출하지 않으므로 지연이 가장 짧음
 - 토큰 폐기 즉시 반영 불가 (TTL 내 유효)
@@ -65,7 +65,7 @@ IBM API Connect 12.1.1.5
 invoke (JWKS 조회) → jwt-validate → set-variable (헤더 매핑) → invoke
 ```
 
-### Pattern B — OAuth2 인트로스펙션 (실시간)
+### Pattern B: OAuth2 인트로스펙션 (실시간)
 - API의 security scheme에 `x-ibm-oauth-provider`를 지정하면 DataPower가 assembly 실행 전에 Keycloak 인트로스펙션 엔드포인트를 호출
 - 결과는 `oauth.third_party.response.*` 변수에 저장
 - 토큰 폐기 즉각 반영
@@ -75,14 +75,14 @@ invoke (JWKS 조회) → jwt-validate → set-variable (헤더 매핑) → invok
 [security scheme: 인트로스펙션] → parse → set-variable → invoke
 ```
 
-### Pattern C — GatewayScript RBAC 검증
+### Pattern C: GatewayScript RBAC 검증
 - Pattern A 또는 B 이후 역할 검사 추가
 - Keycloak `realm_access.roles` + `resource_access.<client>.roles` 병합
 - **적합**: api2-salary (employee/manager/hr_system), api1-library, api3-tours
 
-### Pattern D — 전체 통합 흐름
+### Pattern D: 전체 통합 흐름
 - Pattern A + Pattern C 조합
-- api2-salary 수준의 완전한 Keycloak 연동 흐름
+- api2-salary 수준의 전체 Keycloak 연동 흐름
 - assembly 섹션에 그대로 복사 적용 가능
 
 > 네 패턴 모두 호출 한도 정책을 넣지 않습니다. API를 담은 Plan의 한도가 자동으로 적용됩니다.
@@ -122,7 +122,7 @@ hr_system (최고 권한)
 [`keycloak-setup-guide.md`](keycloak-setup-guide.md) 참조:
 1. Realm 생성 (`dev-corp` / `staging-corp` / `corp`)
 2. Client `apic-{env}` 생성 (Confidential, Service Accounts 활성화)
-3. 역할 생성 및 사용자 할당
+3. 역할 생성과 사용자 할당
 4. Client Secret 복사 → Kubernetes Secret 저장
 
 ### 2. API Manager 등록
@@ -168,7 +168,7 @@ API YAML (`apic/datapower/api2-datapower-oas3.0.yaml` 등)의 `x-ibm-configurati
 
 ## 관련 파일
 
-- [`../datapower/`](../datapower/) — DataPower 배포 YAML (api1~api5, Swagger 2.0 + OAS 3.0)
-- [`../webmethods/`](../webmethods/) — webMethods 배포 YAML
-- [`../nano/`](../nano/) — Nano Gateway 배포 YAML (OAS 3.0 전용). Nano는 이 폴더의 assembly 정책 대신 JWT Provider와 `ExtractIdentity` → `Authenticate` → `Authorize` 정책을 사용
-- [`../../api2-salary/`](../../api2-salary/) — Keycloak JWKS 검증 FastAPI 백엔드 소스
+- [`../datapower/`](../datapower/): DataPower 배포 YAML (api1~api5, Swagger 2.0 + OAS 3.0)
+- [`../webmethods/`](../webmethods/): webMethods 배포 YAML
+- [`../nano/`](../nano/): Nano Gateway 배포 YAML (OAS 3.0 전용). Nano는 이 폴더의 assembly 정책 대신 JWT Provider와 `ExtractIdentity` → `Authenticate` → `Authorize` 정책을 사용
+- [`../../api2-salary/`](../../api2-salary/): Keycloak JWKS 검증 FastAPI 백엔드 소스

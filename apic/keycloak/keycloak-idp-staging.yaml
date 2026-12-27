@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect 12.1.1.5 — Keycloak 3rd Party IdP 연동 구성 (스테이징 환경)
+# IBM API Connect 12.1.1.5: Keycloak 3rd Party IdP 연동 구성 (스테이징 환경)
 #
 # 파일 목적:
 #   - OIDC User Registry: API Manager UI 로그인에 Keycloak 계정 사용
@@ -17,12 +17,12 @@
 #   - 전용 Keycloak Realm: staging-corp
 #
 # 적용 방법 (자세한 설명은 keycloak-setup-guide.md 8-3 참고):
-#   1. 아래 두 문서(User Registry, OAuth Provider)를 각각 파일로 나누고 시크릿 변수를 치환한다.
+#   1. 아래 두 문서(User Registry, OAuth Provider)를 각각 파일로 나누고 시크릿 변수를 치환합니다.
 #   2. apic user-registries:create --server mgmt.staging.example.com --org admin user-registry.yaml
 #      apic oauth-providers:create --server mgmt.staging.example.com --org admin oauth-provider.yaml
 #
-# 필드 이름은 API Connect 버전에 따라 다를 수 있다. 적용하기 전에 UI로 하나를 먼저 등록하고
-# apic oauth-providers:get, apic user-registries:get 출력과 비교한다.
+# 필드 이름은 API Connect 버전에 따라 다를 수 있습니다. 적용하기 전에 UI로 하나를 먼저 등록하고
+# apic oauth-providers:get, apic user-registries:get 출력과 비교하세요.
 # =============================================================================
 
 ---
@@ -82,7 +82,7 @@ authorization_url: "https://keycloak.staging.example.com/realms/staging-corp/pro
 token_url:         "https://keycloak.staging.example.com/realms/staging-corp/protocol/openid-connect/token"
 introspect_url:    "https://keycloak.staging.example.com/realms/staging-corp/protocol/openid-connect/token/introspect"
 
-# 스테이징: TTL 60초 캐시 — Keycloak 부하 감소 + 거의 실시간 반영
+# 스테이징: TTL 60초 캐시 (Keycloak 부하 감소 + 거의 실시간 반영)
 introspect_cache_type: time-to-live
 introspect_cache_ttl: 60
 
@@ -97,7 +97,7 @@ grant_types:
 
 scopes:
   openid:
-    description: "OpenID Connect 기본 스코프 — 사용자 식별"
+    description: "OpenID Connect 기본 스코프 (사용자 식별)"
   profile:
     description: "사용자 프로필 정보"
   email:

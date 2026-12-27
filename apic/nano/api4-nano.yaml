@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — DataPower Nano Gateway
+# IBM API Connect DataPower Nano Gateway
 # API 4: GraphQL Product API (Apollo Server v4, 포트 4000)
 # Specification: OpenAPI 3.0 (OAS 3.0.3)
 #
@@ -11,7 +11,7 @@ openapi: "3.0.3"
 info:
   title: GraphQL Product API
   description: |
-    GraphQL 기반 제품 카탈로그 API — Nano Gateway 샘플
+    GraphQL 기반 제품 카탈로그 API: Nano Gateway 샘플
     백엔드: http://graphql-api:4000
     단일 엔드포인트: POST /graphql
   version: "1.0.0"

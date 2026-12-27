@@ -1,7 +1,7 @@
-# 💰 API 2 — Salary Management API
+# 💰 API 2: Salary Management API
 
 > **IBM API Connect 등록용 샘플 REST API**  
-> Python + FastAPI · 외부 IdP **Keycloak** OIDC 연동 · RBAC 역할 기반 권한 관리
+> Python + FastAPI · 외부 IdP **Keycloak** OIDC 연동 · 역할 기반 권한 관리(RBAC)
 
 ---
 
@@ -12,7 +12,7 @@
 | 런타임 | Python 3.11+ |
 | 프레임워크 | FastAPI + Uvicorn |
 | 포트 | 8000 (기본값) |
-| 인증 방식 | Keycloak 외부 IdP — OIDC / JWKS 검증 (RS256) |
+| 인증 방식 | Keycloak 외부 IdP: OIDC / JWKS 검증 (RS256) |
 | 권한 모델 | RBAC (employee / manager / hr_system) |
 | 데이터 저장 | In-memory (재시작 시 초기화) |
 | API 문서 | `/docs` (Swagger UI 자동 제공), `/redoc` |
@@ -65,8 +65,8 @@
 | 권한 판단 | Salary API | `realm_access.roles` 클레임 기반 RBAC |
 
 > **왜 재검증을 하는가?**  
-> API Connect를 통과했더라도, 백엔드 API가 토큰을 독립적으로 검증함으로써  
-> API Connect 우회 시도, 토큰 위조, 키 롤오버 대응이 가능합니다. (Defense in Depth)
+> API Connect를 통과한 요청이라도 백엔드 API가 토큰을 한 번 더 검증하므로  
+> API Connect 우회 시도, 토큰 위조, 키 롤오버에 대응할 수 있습니다. (Defense in Depth)
 
 ---
 
@@ -84,7 +84,7 @@
 
 ### 유즈케이스 예시
 - **Alice (사원)** → 자신의 연봉만 조회 가능. 다른 사람 조회 시 `403 Forbidden`
-- **Dave (engineering 팀장)** → engineering 팀 전체 연봉 조회 및 수정 가능. marketing 팀 접근 시 `403`
+- **Dave (engineering 팀장)** → engineering 팀 전체 연봉 조회와 수정 가능. marketing 팀 접근 시 `403`
 - **hr_system** → 전 사원 조회/수정/삭제 가능. 퇴사 처리 시 `DELETE /salaries/:id` 호출
 
 ---
@@ -94,7 +94,7 @@
 ```bash
 cd api2-salary
 
-# 가상환경 생성 및 의존성 설치
+# 가상환경 생성과 의존성 설치
 python -m venv venv
 source venv/bin/activate      # Windows: venv\Scripts\activate
 pip install -r requirements.txt
@@ -140,7 +140,7 @@ Keycloak Admin Console → Create Realm
 Realm: corp → Clients → Create client
   Client ID:         salary-api
   Client Protocol:   openid-connect
-  Access Type:       confidential  (또는 public — 테스트 시)
+  Access Type:       confidential  (또는 public, 테스트 시)
   Valid Redirect URIs: *
 ```
 
@@ -203,12 +203,12 @@ SALARIES = [
 
 ---
 
-## 인증 흐름 — curl 예시
+## 인증 흐름: curl 예시
 
-> 📖 **더 많은 예시는 [EXAMPLES.md](EXAMPLES.md) 를 참고하세요.**
+> 📖 **더 많은 예시는 [EXAMPLES.md](EXAMPLES.md) 에 있습니다.**
 > 토큰 발급 · 역할별 조회/수정/삭제 · 403/401/503 에러 케이스 · 연속 시나리오 · Python/JS · Postman 설정 포함
 
-### Step 1 — Keycloak에서 Access Token 발급
+### Step 1: Keycloak에서 Access Token 발급
 
 ```bash
 # Password Grant (테스트/개발용)
@@ -225,7 +225,7 @@ TOKEN=$(curl -s -X POST \
 echo "Token: ${TOKEN:0:50}..."
 ```
 
-### Step 2 — 토큰 정보 확인 (Salary API)
+### Step 2: 토큰 정보 확인 (Salary API)
 
 ```bash
 # Keycloak 토큰으로 /auth/me 호출 → 역할/팀 정보 반환
@@ -244,14 +244,14 @@ curl http://localhost:8000/auth/me \
 }
 ```
 
-### Step 3 — 본인 연봉 조회
+### Step 3: 본인 연봉 조회
 
 ```bash
 curl http://localhost:8000/salaries/me \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-### Step 4 — 권한 없는 접근 시도 (403 예시)
+### Step 4: 권한 없는 접근 시도 (403 예시)
 
 ```bash
 # alice(employee)가 다른 사람 레코드 조회 시도
@@ -260,7 +260,7 @@ curl http://localhost:8000/salaries/s002 \
 # → 403 Forbidden: "You do not have permission to view this salary record."
 ```
 
-### Step 5 — 팀장 권한으로 팀 전체 조회 (dave)
+### Step 5: 팀장 권한으로 팀 전체 조회 (dave)
 
 ```bash
 TOKEN_DAVE=$(curl -s -X POST \
@@ -272,7 +272,7 @@ curl http://localhost:8000/salaries \
   -H "Authorization: Bearer $TOKEN_DAVE"
 ```
 
-### Step 6 — hr_system 으로 퇴사 처리 (삭제)
+### Step 6: hr_system 으로 퇴사 처리 (삭제)
 
 ```bash
 TOKEN_HR=$(curl -s -X POST \
@@ -317,9 +317,9 @@ curl -X DELETE http://localhost:8000/salaries/s001 \
 curl http://localhost:8000/openapi.json -o salary-api-openapi.json
 ```
 
-추출한 파일이나 저장소의 `openapi.yaml`을 IBM API Connect 12.1.1.5의 API Studio에서 가져올 수 있습니다 (**Quick start** → **Create** → **API**). 게이트웨이 정책까지 포함된 파일은 [`apic/`](../apic/README.md) 폴더에 있습니다.
+추출한 파일이나 저장소의 `openapi.yaml`은 IBM API Connect 12.1.1.5의 API Studio에서 가져오면 됩니다 (**Quick start** → **Create** → **API**). 게이트웨이 정책까지 포함된 파일은 [`apic/`](../apic/README.md) 폴더에 있습니다.
 
-### API Connect — Keycloak OAuth2 Provider 설정
+### API Connect: Keycloak OAuth2 Provider 설정
 
 #### 시나리오: API Connect가 Keycloak 토큰을 백엔드로 그대로 전달
 
@@ -342,7 +342,7 @@ API Connect Assembly 구성:
 API Connect Assembly에서 Set-Variable 정책으로 토큰을 별도 헤더에 복사:
 
 ```yaml
-# API Connect Assembly — Set-Variable 정책 예시
+# API Connect Assembly: Set-Variable 정책 예시
 - set-variable:
     version: 2.0.0
     actions:
@@ -372,14 +372,14 @@ TOKEN_HEADER_NAME=X-Forwarded-Access-Token
 ### 배포 시나리오 선택
 
 ```
-시나리오 A — OpenShift 배포 (IBM API Connect on OCP)
-시나리오 B — Kubernetes 배포 (표준 K8s 클러스터)
-시나리오 C — Linux VM 배포 (IBM API Connect OVA)
+시나리오 A: OpenShift 배포 (IBM API Connect on OCP)
+시나리오 B: Kubernetes 배포 (표준 K8s 클러스터)
+시나리오 C: Linux VM 배포 (IBM API Connect OVA)
 ```
 
 ---
 
-### 시나리오 A — OpenShift 배포
+### 시나리오 A: OpenShift 배포
 
 #### 사전 요건
 - `oc` CLI 로그인 완료
@@ -460,10 +460,10 @@ openshift/
 
 ---
 
-### 시나리오 B — Kubernetes 배포
+### 시나리오 B: Kubernetes 배포
 
 #### 사전 요건
-- `kubectl` CLI 설치 및 클러스터 연결 완료
+- `kubectl` CLI 설치와 클러스터 연결 완료
 - Container Registry 접근 권한 (Docker Hub, GHCR, ECR 등)
 - nginx Ingress Controller 설치 (HTTP 외부 노출 시)
 - Keycloak이 K8s 내부 또는 외부에서 접근 가능한 상태
@@ -545,7 +545,7 @@ curl http://localhost:8000/auth/jwks-status
 
 #### 7. Ingress host 설정
 
-[`kubernetes/ingress.yaml`](kubernetes/ingress.yaml) 의 `host:` 값을 실제 도메인으로 변경하세요:
+[`kubernetes/ingress.yaml`](kubernetes/ingress.yaml) 의 `host:` 값을 실제 도메인으로 바꾸세요:
 
 ```yaml
 host: salary-api.k8s.corp.com
@@ -561,7 +561,7 @@ echo "${INGRESS_IP}  salary-api.your-cluster.example.com" | sudo tee -a /etc/hos
 
 #### 8. Keycloak 연결 확인 (K8s 내부 Keycloak 사용 시)
 
-Keycloak이 같은 클러스터 내에 있다면 Service DNS를 사용하세요:
+Keycloak이 같은 클러스터에 있다면 Service DNS를 사용하세요:
 
 ```bash
 # kubernetes/configmap.yaml 수정
@@ -591,7 +591,7 @@ kubernetes/
 
 ---
 
-### 시나리오 C — Linux VM 배포
+### 시나리오 C: Linux VM 배포
 
 #### 사전 요건
 - RHEL 8/9, Rocky Linux 8/9, Ubuntu 22.04 LTS

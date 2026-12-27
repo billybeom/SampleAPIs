@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — webMethods API Gateway
+# IBM API Connect webMethods API Gateway
 # API 5: OData 4.0 Product Catalog API (포트 3003)
 # Specification: Swagger 2.0
 #
@@ -11,7 +11,7 @@ swagger: "2.0"
 info:
   title: OData 4.0 Product Catalog API
   description: |
-    OData 4.0 프로토콜 기반 제품 카탈로그 API — webMethods API Gateway 샘플
+    OData 4.0 프로토콜 기반 제품 카탈로그 API: webMethods API Gateway 샘플
     백엔드: http://odata-api:3003
     OData 쿼리: $filter, $select, $orderby, $top, $skip, $count, $expand
   version: "1.0.0"

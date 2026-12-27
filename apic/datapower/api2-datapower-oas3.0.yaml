@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — DataPower API Gateway
+# IBM API Connect DataPower API Gateway
 # API 2: Salary Management API (Keycloak OAuth2 + RBAC)
 # Specification: OpenAPI 3.0 (OAS 3.0.3)
 # =============================================================================
@@ -8,7 +8,7 @@ openapi: "3.0.3"
 info:
   title: Salary Management API
   description: |
-    연봉 관리 API — Keycloak OAuth2/OIDC + DataPower API Gateway RBAC 샘플
+    연봉 관리 API: Keycloak OAuth2/OIDC + DataPower API Gateway RBAC 샘플
     역할: employee / manager / hr_system
   version: "2.0.0"
   x-ibm-name: salary-management-api-dp-oas3

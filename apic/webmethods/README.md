@@ -1,4 +1,4 @@
-# IBM API Connect — webMethods API Gateway 배포 가이드
+# IBM API Connect webMethods API Gateway 배포 가이드
 
 이 폴더에는 `api1` ~ `api5` 를 **IBM API Connect 12.1.1.5의 webMethods API Gateway**에 등록·배포하는 YAML 파일이 있습니다.
 

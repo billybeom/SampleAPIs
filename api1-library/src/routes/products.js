@@ -1,20 +1,20 @@
-// Product 라우터 — api1-library
+// Product 라우터: api1-library
 // Product CRUD + 배포 흐름 (draft → review → published / rejected)
 //
 // 엔드포인트 목록:
-//   GET    /products              — 목록 조회 (status, visibility, category 필터)
-//   GET    /products/:id          — 단건 조회
-//   POST   /products              — Product 생성 (draft 상태)
-//   PUT    /products/:id          — Product 전체 수정 (draft/rejected 만)
-//   PATCH  /products/:id          — Product 부분 수정 (draft/rejected 만)
-//   DELETE /products/:id          — Product 삭제 (draft/rejected 만)
+//   GET    /products                목록 조회 (status, visibility, category 필터)
+//   GET    /products/:id            단건 조회
+//   POST   /products                Product 생성 (draft 상태)
+//   PUT    /products/:id            Product 전체 수정 (draft/rejected 만)
+//   PATCH  /products/:id            Product 부분 수정 (draft/rejected 만)
+//   DELETE /products/:id            Product 삭제 (draft/rejected 만)
 //
 // 배포 흐름:
-//   POST   /products/:id/submit   — 검토 요청 (draft → review)
-//   POST   /products/:id/publish  — 게시/배포  (review → published)
-//   POST   /products/:id/reject   — 거절       (review → rejected)
+//   POST   /products/:id/submit     검토 요청 (draft → review)
+//   POST   /products/:id/publish    게시/배포  (review → published)
+//   POST   /products/:id/reject     거절       (review → rejected)
 //   POST   /products/:id/deprecate— 사용 중단  (published → deprecated)
-//   POST   /products/:id/resubmit — 재제출     (rejected → draft)
+//   POST   /products/:id/resubmit   재제출     (rejected → draft)
 
 "use strict";
 
@@ -34,7 +34,7 @@ function validateRateLimit(rl) {
   return null;
 }
 
-// ── GET /products — 목록 조회 ─────────────────────────────────────────────────
+// ── GET /products: 목록 조회 ──────────────────────────────────────────────────
 router.get("/", (req, res) => {
   const { status, visibility, category, nameSearch, page = 1, limit = 10 } = req.query;
   let result = [...catalog.getProducts()];
@@ -68,7 +68,7 @@ router.get("/", (req, res) => {
   res.json({ total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) || 1, data });
 });
 
-// ── GET /products/:id — 단건 조회 ─────────────────────────────────────────────
+// ── GET /products/:id: 단건 조회 ──────────────────────────────────────────────
 router.get("/:id", (req, res) => {
   const product = catalog.getProductById(req.params.id);
   if (!product) {
@@ -78,7 +78,7 @@ router.get("/:id", (req, res) => {
   res.json({ ...product, plans, planCount: plans.length });
 });
 
-// ── POST /products — Product 생성 ────────────────────────────────────────────
+// ── POST /products: Product 생성 ─────────────────────────────────────────────
 router.post("/", (req, res) => {
   const { name, title, description, version, visibility, categories } = req.body;
 
@@ -89,13 +89,13 @@ router.post("/", (req, res) => {
 
   // name URL-safe 유효성 검사
   if (!/^[a-z0-9-]+$%.test(name) && !/^[a-z0-9-]+$/.test(name)) {
-    return res.status(400).json({ error: "name은 영문 소문자, 숫자, 하이픈(-)만 포함된 URL-safe 형식이어야 합니다." });
+    return res.status(400).json({ error: "name은 영문 소문자, 숫자, 하이픈(-)만 쓰는 URL-safe 형식이어야 합니다." });
   }
 
   // name 유일성 검사
   const duplicate = catalog.getProducts().find((p) => p.name === name);
   if (duplicate) {
-    return res.status(409).json({ error: `'${name}' 이름의 Product가 이미 존재합니다.`, id: duplicate.id });
+    return res.status(409).json({ error: `'${name}' 이름의 Product가 이미 있습니다.`, id: duplicate.id });
   }
 
   const VALID_VISIBILITY = ["public", "authenticated", "custom"];
@@ -116,7 +116,7 @@ router.post("/", (req, res) => {
   res.status(201).json(product);
 });
 
-// ── PUT /products/:id — Product 전체 수정 ────────────────────────────────────
+// ── PUT /products/:id: Product 전체 수정 ─────────────────────────────────────
 router.put("/:id", (req, res) => {
   const product = catalog.getProductById(req.params.id);
   if (!product) {
@@ -125,7 +125,7 @@ router.put("/:id", (req, res) => {
 
   if (product.status !== "draft" && product.status !== "rejected") {
     return res.status(409).json({
-      error: `'${product.status}' 상태의 Product는 수정할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 수정이 가능합니다.`,
+      error: `'${product.status}' 상태의 Product는 수정할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 수정할 수 있습니다.`,
       status: product.status,
     });
   }
@@ -151,7 +151,7 @@ router.put("/:id", (req, res) => {
   res.json(updated);
 });
 
-// ── PATCH /products/:id — Product 부분 수정 ──────────────────────────────────
+// ── PATCH /products/:id: Product 부분 수정 ───────────────────────────────────
 router.patch("/:id", (req, res) => {
   const product = catalog.getProductById(req.params.id);
   if (!product) {
@@ -184,7 +184,7 @@ router.patch("/:id", (req, res) => {
   res.json(updated);
 });
 
-// ── DELETE /products/:id — Product 삭제 ───────────────────────────────────────
+// ── DELETE /products/:id: Product 삭제 ────────────────────────────────────────
 router.delete("/:id", (req, res) => {
   const product = catalog.getProductById(req.params.id);
   if (!product) {
@@ -193,7 +193,7 @@ router.delete("/:id", (req, res) => {
 
   if (product.status !== "draft" && product.status !== "rejected") {
     return res.status(409).json({
-      error: `'${product.status}' 상태의 Product는 삭제할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 삭제가 가능합니다.`,
+      error: `'${product.status}' 상태의 Product는 삭제할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 삭제할 수 있습니다.`,
       status: product.status,
     });
   }
@@ -210,7 +210,7 @@ router.delete("/:id", (req, res) => {
   });
 });
 
-// ── POST /products/:id/submit — 검토 요청 (draft → review) ───────────────────
+// ── POST /products/:id/submit: 검토 요청 (draft → review) ────────────────────
 router.post("/:id/submit", (req, res) => {
   const { note } = req.body;
   const result = catalog.transitionProductStatus(req.params.id, "review", note);
@@ -219,10 +219,10 @@ router.post("/:id/submit", (req, res) => {
     return res.status(code).json({ error: result.reason });
   }
   const product = catalog.getProductById(req.params.id);
-  res.json({ message: "검토 요청이 제출되었습니다.", product });
+  res.json({ message: "검토를 요청했습니다.", product });
 });
 
-// ── POST /products/:id/publish — 게시/배포 (review → published) ──────────────
+// ── POST /products/:id/publish: 게시/배포 (review → published) ───────────────
 router.post("/:id/publish", (req, res) => {
   const result = catalog.transitionProductStatus(req.params.id, "published");
   if (!result.ok) {
@@ -230,14 +230,14 @@ router.post("/:id/publish", (req, res) => {
     return res.status(code).json({ error: result.reason });
   }
   const product = catalog.getProductById(req.params.id);
-  res.json({ message: `Product '${req.params.id}'가 성공적으로 게시(PUBLISHED)되었습니다.`, product });
+  res.json({ message: `Product '${req.params.id}'가 게시(PUBLISHED)되었습니다.`, product });
 });
 
-// ── POST /products/:id/reject — 거절 (review → rejected) ─────────────────────
+// ── POST /products/:id/reject: 거절 (review → rejected) ──────────────────────
 router.post("/:id/reject", (req, res) => {
   const { reason } = req.body;
   if (!reason || !reason.trim()) {
-    return res.status(400).json({ error: "거절 사유(reason)는 필수 입력 항목입니다." });
+    return res.status(400).json({ error: "거절 사유(reason)를 입력해야 합니다." });
   }
   const result = catalog.transitionProductStatus(req.params.id, "rejected", reason);
   if (!result.ok) {
@@ -248,7 +248,7 @@ router.post("/:id/reject", (req, res) => {
   res.json({ message: "Product 검토가 거절되었습니다.", product });
 });
 
-// ── POST /products/:id/deprecate — 사용 중단 (published → deprecated) ────────
+// ── POST /products/:id/deprecate: 사용 중단 (published → deprecated) ─────────
 router.post("/:id/deprecate", (req, res) => {
   const result = catalog.transitionProductStatus(req.params.id, "deprecated");
   if (!result.ok) {
@@ -256,10 +256,10 @@ router.post("/:id/deprecate", (req, res) => {
     return res.status(code).json({ error: result.reason });
   }
   const product = catalog.getProductById(req.params.id);
-  res.json({ message: `Product '${req.params.id}'가 사용 중단(DEPRECATED) 처리되었습니다.`, product });
+  res.json({ message: `Product '${req.params.id}'가 사용 중단(DEPRECATED) 상태로 바뀌었습니다.`, product });
 });
 
-// ── POST /products/:id/resubmit — 재제출 (rejected → draft) ──────────────────
+// ── POST /products/:id/resubmit: 재제출 (rejected → draft) ───────────────────
 router.post("/:id/resubmit", (req, res) => {
   const result = catalog.transitionProductStatus(req.params.id, "draft");
   if (!result.ok) {
@@ -267,7 +267,7 @@ router.post("/:id/resubmit", (req, res) => {
     return res.status(code).json({ error: result.reason });
   }
   const product = catalog.getProductById(req.params.id);
-  res.json({ message: "Product가 초안(DRAFT) 상태로 재설정되었습니다. 수정 후 재제출하세요.", product });
+  res.json({ message: "Product가 초안(DRAFT) 상태로 돌아갔습니다. 수정한 뒤 다시 제출하세요.", product });
 });
 
 module.exports = router;

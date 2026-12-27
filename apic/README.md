@@ -1,7 +1,7 @@
-# IBM API Connect — Gateway 배포 가이드
+# IBM API Connect Gateway 배포 가이드
 
 이 폴더는 `api1` ~ `api5` 5개 샘플 API를 **IBM API Connect**의 각 Gateway 유형에 등록·배포하는 YAML 파일 모음입니다.  
-각 Gateway의 정책 설정 방식과 Swagger 2.0 / OpenAPI 3.0 명세 방식을 비교하는 것이 주요 목적입니다.
+각 Gateway의 정책 설정 방식과 Swagger 2.0 / OpenAPI 3.0 명세 방식을 비교할 수 있게 만들었습니다.
 
 **기준 버전: IBM API Connect 12.1.1.5** (2026년 12월 17일 출시)
 
@@ -30,7 +30,7 @@
 
 ```
 apic/
-├── README.md                     ← 이 파일 (전체 가이드 및 비교 자료)
+├── README.md                     ← 이 파일 (전체 가이드와 비교 자료)
 │
 ├── datapower/                    ← DataPower API Gateway 배포 파일
 │   ├── README.md
@@ -111,34 +111,34 @@ apic/
 ## Gateway별 프로토콜 지원 현황 (GraphQL & OData)
 
 ### 1. GraphQL API 지원 현황
-- **IBM DataPower API Gateway (적극 권장)**:
-  - GraphQL SDL을 직접 임포트하여 프록시 생성 가능.
+- **IBM DataPower API Gateway (권장)**:
+  - GraphQL SDL을 바로 임포트해 프록시 생성 가능.
   - 전용 정책 제공: `graphql-execute`(서브쿼리 분할 실행), `graphql-introspect`(로컬 인트로스펙션), `graphql-cost-analysis`(쿼리 비용 분석), `validate`(SDL 기반 페이로드 검증).
-  - 필드/타입 비용 기반의 정밀한 Rate Limiting 및 엔터프라이즈 보안 지원.
+  - 필드/타입 비용을 기준으로 한 세밀한 Rate Limiting과 엔터프라이즈 보안 지원.
 - **webMethods API Gateway**:
   - GraphQL SDL 파일 또는 URL 직접 임포트 지원 (GraphQL v16.2 준수).
-  - Query, Mutation 오퍼레이션 및 스키마 검증 지원 (Subscription 미지원).
+  - Query/Mutation 오퍼레이션과 스키마 검증 지원 (Subscription 미지원).
 - **DataPower Nano Gateway**:
-  - GraphQL SDL 직접 임포트 및 전용 정책 미지원 (OpenAPI 3.0 REST 전용).
-  - `/graphql` 엔드포인트를 일반 REST POST/GET Pass-through로 구성하여 백엔드로 단순 중계 가능.
+  - GraphQL SDL 직접 임포트와 전용 정책 미지원 (OpenAPI 3.0 REST 전용).
+  - `/graphql` 엔드포인트를 일반 REST POST/GET Pass-through로 구성해 백엔드로 그대로 중계 가능.
 
 ### 2. OData 4.0 API 지원 현황
 - **webMethods API Gateway (네이티브 권장)**:
   - OData V2 및 V4 1급(First-class) 지원.
-  - `GET /$metadata` 또는 EDMX XML을 직접 임포트하여 EntitySet, Singleton, Navigation Property 구조를 자동으로 시각화 및 정책 매핑.
+  - `GET /$metadata` 또는 EDMX XML을 바로 임포트하면 EntitySet, Singleton, Navigation Property 구조를 자동으로 보여 주고 정책과 연결.
 - **IBM DataPower API Gateway**:
-  - OData 엔드포인트를 기술한 `openapi.yaml`을 통해 REST API 프록시로 등록 및 관리.
-  - OData 시스템 쿼리 파라미터(`$filter`, `$select` 등)를 완벽하게 유효성 검증 및 GatewayScript/XSLT로 제어 가능.
+  - OData 엔드포인트를 적은 `openapi.yaml`로 REST API 프록시를 등록하고 관리.
+  - OData 시스템 쿼리 파라미터(`$filter`, `$select` 등)의 유효성을 검증하고 GatewayScript/XSLT로 제어 가능.
 - **DataPower Nano Gateway**:
-  - `openapi.yaml` (OpenAPI 3.0) 기반의 초경량 REST 프록시로 등록하여 고성능 저지연 라우팅 제공.
+  - `openapi.yaml` (OpenAPI 3.0) 명세로 경량 REST 프록시를 등록해 지연이 짧은 고성능 라우팅 제공.
 
 ---
 
-## Gateway별 Assembly 정책 비교 — 상세
+## Gateway별 Assembly 정책 비교: 상세
 
-아래는 핵심만 추린 예시입니다. 전체 내용은 각 폴더의 파일을 참고하세요.
+주요 부분만 추린 예시입니다. 전체 내용은 각 폴더의 파일에 있습니다.
 
-### 인증 없는 API (api1, api3, api5) — 기본 프록시 패턴
+### 인증 없는 API (api1, api3, api5): 기본 프록시 패턴
 
 ```yaml
 # ── DataPower API Gateway ── 호출 한도는 Plan에서 자동 적용 ──────────
@@ -196,7 +196,7 @@ spec:
 ### Keycloak 연동 구성 (`keycloak/` 폴더)
 
 `keycloak/` 폴더는 DataPower API Gateway에서 Keycloak을 3rd Party IdP로 사용할 때
-필요한 모든 YAML 정책 파일과 설정 가이드를 포함합니다.
+필요한 YAML 정책 파일과 설정 가이드가 모두 있습니다.
 
 | 파일 | 내용 |
 |------|------|
@@ -209,7 +209,7 @@ spec:
 
 ---
 
-### OAuth2 인증 API (api2) — Keycloak 연동 패턴
+### OAuth2 인증 API (api2): Keycloak 연동 패턴
 
 ```yaml
 # ── DataPower API Gateway ── security scheme에서 OAuth Provider 지정 ──
@@ -343,7 +343,7 @@ components:
 
 세 Gateway 모두 **IBM API Studio**에서 가져와 게시합니다. API Studio는 API Manager에서 열거나 데스크톱 앱으로 설치해 사용합니다.
 
-### DataPower — API Studio
+### DataPower: API Studio
 
 1. API Studio 홈 → **Quick start** → **Import** → **Import API**
 2. YAML 파일 업로드  
@@ -351,7 +351,7 @@ components:
 3. Product와 Plan을 만들고 API 추가 (호출 한도는 Plan에 설정)
 4. **Publish** → Catalog와 게이트웨이 선택
 
-### webMethods / Nano — API Studio
+### webMethods / Nano: API Studio
 
 1. API Studio 홈 → **Quick start** → **Import** → **Project with existing files**
 2. 명세 파일과 `*-project.yaml` 파일을 함께 업로드
@@ -360,7 +360,7 @@ components:
 
 webMethods API Gateway는 API Manager를 거치지 않고 바로 배포할 수도 있습니다. 방법은 [`webmethods/README.md`](webmethods/README.md)를 참고하세요.
 
-### DataPower — apic CLI
+### DataPower: apic CLI
 
 ```bash
 # 최초 1회: 라이선스 동의
@@ -420,10 +420,10 @@ API Manager → **Manage** → 카탈로그 → **Catalog settings** → **Prope
 ## 빠른 테스트
 
 ```bash
-# api1 — 도서 목록 조회
+# api1: 도서 목록 조회
 curl https://gateway.example.com/my-org/sandbox/library/v1/books
 
-# api2 — Keycloak 토큰 발급 후 연봉 조회
+# api2: Keycloak 토큰 발급 후 연봉 조회
 TOKEN=$(curl -sf \
   -X POST http://keycloak:8080/realms/corp/protocol/openid-connect/token \
   -d "grant_type=password&client_id=postman-client&username=alice&password=alice1234" \
@@ -432,15 +432,15 @@ TOKEN=$(curl -sf \
 curl -H "Authorization: Bearer $TOKEN" \
   https://gateway.example.com/my-org/sandbox/salary/v2/salaries/me
 
-# api3 — 크루즈 목록 조회
+# api3: 크루즈 목록 조회
 curl https://gateway.example.com/my-org/sandbox/tours/v1/cruises
 
-# api4 — GraphQL 쿼리
+# api4: GraphQL 쿼리
 curl -X POST https://gateway.example.com/my-org/sandbox/graphql/v1/graphql \
   -H "Content-Type: application/json" \
   -d '{"query": "{ products { items { productID title } } }"}'
 
-# api5 — OData 제품 목록 (필터 + 정렬)
+# api5: OData 제품 목록 (필터 + 정렬)
 curl "https://gateway.example.com/my-org/sandbox/odata/v1/Products?\$filter=categoryId%20eq%201&\$orderby=price%20asc"
 ```
 

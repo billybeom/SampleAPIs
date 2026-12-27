@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — webMethods API Gateway
+# IBM API Connect webMethods API Gateway
 # API 2: Salary Management API (Keycloak OAuth2 + RBAC)
 # Specification: Swagger 2.0
 #
@@ -11,7 +11,7 @@ swagger: "2.0"
 info:
   title: Salary Management API
   description: |
-    연봉 관리 API — Keycloak OAuth2/OIDC + webMethods API Gateway RBAC 샘플
+    연봉 관리 API: Keycloak OAuth2/OIDC + webMethods API Gateway RBAC 샘플
     백엔드: http://salary-api:8001
     역할: employee / manager / hr_system
   version: "2.0.0"
@@ -28,7 +28,7 @@ produces:
 securityDefinitions:
   keycloak-oauth2:
     type: oauth2
-    description: Keycloak OAuth 2.0 (corp realm) — webMethods identify-and-authorize 연동
+    description: Keycloak OAuth 2.0 (corp realm), webMethods identify-and-authorize 연동
     flow: application
     tokenUrl: https://keycloak.example.com/realms/corp/protocol/openid-connect/token
     scopes:

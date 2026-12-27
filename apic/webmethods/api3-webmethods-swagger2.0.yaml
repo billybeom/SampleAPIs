@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — webMethods API Gateway
+# IBM API Connect webMethods API Gateway
 # API 3: Tours Management API (여행 상품/고객/예약 관리)
 # Specification: Swagger 2.0
 #
@@ -11,7 +11,7 @@ swagger: "2.0"
 info:
   title: Tours Management API
   description: |
-    여행 상품(크루즈) / 고객 / 예약 관리 REST API — webMethods API Gateway 샘플
+    여행 상품(크루즈) / 고객 / 예약 관리 REST API: webMethods API Gateway 샘플
     백엔드: http://tours-api:3002
     주의: /customers/:id 의 id는 emailAddress 입니다.
   version: "1.0.0"

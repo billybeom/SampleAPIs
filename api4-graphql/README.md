@@ -1,7 +1,7 @@
 # Tours GraphQL API (`api4-graphql`)
 
 IBM API Connect 등록용 샘플 GraphQL API입니다.  
-**Apollo Server v4 + Express** 기반으로 구현되었으며, 크루즈 여행사 예약 관리 도메인을 다룹니다.
+**Apollo Server v4 + Express**로 구현했으며, 크루즈 여행사의 예약 관리를 다룹니다.
 
 ---
 
@@ -159,7 +159,7 @@ bash deploy/vm/install.sh
 # 2. 애플리케이션 배포
 bash deploy/vm/deploy.sh
 
-# 3. systemd 서비스 등록 및 기동
+# 3. systemd 서비스 등록과 기동
 bash deploy/vm/service.sh
 ```
 
@@ -210,7 +210,7 @@ API Connect에 OAuth Provider를 등록하고 security scheme에 연결하면 �
 
 ## 스키마 레퍼런스 & GraphQL SDL 명세서
 
-이 API의 핵심 명세는 GraphQL Schema Definition Language(SDL)로 정의되어 있습니다.
+이 API의 명세는 GraphQL Schema Definition Language(SDL)로 정의되어 있습니다.
 
 - **SDL 명세서 파일 경로**: [`src/schema/schema.graphql`](./src/schema/schema.graphql)
 - **전체 스키마 상세 문서**: [SCHEMA.md](./SCHEMA.md)
@@ -226,7 +226,7 @@ API Connect에 OAuth Provider를 등록하고 security scheme에 연결하면 �
    - `Product`, `Plan`, `RateLimitPolicy`, `PlanPrice`
    - `CatalogStatus` (DRAFT, REVIEW, PUBLISHED, REJECTED, DEPRECATED), `ProductVisibility`, `RateLimitUnit`
 4. **Root Operations**:
-   - **Query**: `cruises`, `cruise`, `customers`, `customer`, `bookings`, `booking`, `products`, `product`, `plans`, `plan` (다중 필터 및 `PaginationInput` 지원)
+   - **Query**: `cruises`, `cruise`, `customers`, `customer`, `bookings`, `booking`, `products`, `product`, `plans`, `plan` (다중 필터와 `PaginationInput` 지원)
    - **Mutation**:
      - 고객 관리: `createCustomer`, `updateCustomer`, `deleteCustomer`
      - 예약 관리: `createBooking`, `updateBooking`, `deleteBooking`

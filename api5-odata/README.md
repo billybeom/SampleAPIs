@@ -1,7 +1,7 @@
-# 🛍️ API 5 — OData 4.0 Product Catalog API
+# 🛍️ API 5: OData 4.0 Product Catalog API
 
 > **IBM API Connect 등록용 샘플 OData 4.0 API**  
-> Node.js + Express 기반의 제품 카탈로그 API — OData 핵심 쿼리 옵션 시연
+> Node.js + Express로 만든 제품 카탈로그 API. OData의 주요 쿼리 옵션을 보여 줍니다.
 
 ---
 
@@ -12,7 +12,7 @@
 | 런타임 | Node.js 18+ |
 | 프레임워크 | Express 4 |
 | 포트 | 3003 (기본값) |
-| 인증 | 없음 (공개 API 시연용) |
+| 인증 | 없음 (공개 API 예시) |
 | 데이터 저장 | In-memory (재시작 시 초기화) |
 | OData 버전 | OData 4.0 |
 | CSDL 메타데이터 | `GET /$metadata` (EDMX 4.0 XML) |
@@ -63,7 +63,7 @@ npm start
 npm run dev
 ```
 
-서버가 시작되면 `http://localhost:3003` 에서 OData 서비스 문서를 확인할 수 있습니다.
+서버가 시작되면 `http://localhost:3003` 에서 OData 서비스 문서를 볼 수 있습니다.
 
 ---
 
@@ -105,7 +105,7 @@ npm run dev
 
 ## 요청/응답 예시
 
-> 📖 **더 많은 예시는 [EXAMPLES.md](EXAMPLES.md) 를 참고하세요.**
+> 📖 **더 많은 예시는 [EXAMPLES.md](EXAMPLES.md) 에 있습니다.**
 
 ### OData 서비스 문서
 
@@ -123,7 +123,7 @@ curl http://localhost:3003/
 }
 ```
 
-### 제품 목록 — $filter + $orderby + $top
+### 제품 목록: $filter + $orderby + $top
 
 ```bash
 curl "http://localhost:3003/Products?\$filter=categoryId%20eq%201%20and%20discontinued%20eq%20false&\$orderby=price%20asc&\$top=3"
@@ -209,9 +209,9 @@ curl "http://localhost:3003/Products?\$top=3&\$skip=0&\$count=true"
 
 ---
 
-## OData 4.0 CSDL 메타데이터 및 명세서
+## OData 4.0 CSDL 메타데이터와 명세서
 
-이 API는 OASIS OData 4.0 표준 프로토콜을 완벽하게 준수하며, 다음 두 가지 형식의 명세를 제공합니다.
+이 API는 OASIS OData 4.0 표준 프로토콜을 준수하며, 명세를 두 가지 형식으로 제공합니다.
 
 - **EDMX CSDL XML 메타데이터**: [`src/odata/metadata.js`](./src/odata/metadata.js) (`GET /$metadata`)
 - **OpenAPI 3.0.3 명세서**: [`openapi.yaml`](./openapi.yaml)
@@ -219,8 +219,8 @@ curl "http://localhost:3003/Products?\$top=3&\$skip=0&\$count=true"
 ### 메타데이터 구조 (EDMX 4.0)
 
 1. **Entity Types & Keys**:
-   - `Product` (Key: `id` [Edm.Int32]) — `name`, `price`, `stock`, `rating`, `categoryId`, `createdAt`, `discontinued`
-   - `Category` (Key: `id` [Edm.Int32]) — `name`, `description`
+   - `Product` (Key: `id` [Edm.Int32]): `name`, `price`, `stock`, `rating`, `categoryId`, `createdAt`, `discontinued`
+   - `Category` (Key: `id` [Edm.Int32]): `name`, `description`
 2. **Navigation Properties & Constraints**:
    - `Product.Category` ↔ `Category.Products` (1:N 양방향 관계, `categoryId` 외래키 제약조건)
 3. **Entity Container**:
@@ -233,7 +233,7 @@ curl "http://localhost:3003/Products?\$top=3&\$skip=0&\$count=true"
 1. `GET /` 또는 `GET /health` 로 API 연결 확인
 2. `GET /$metadata` 로 OData CSDL XML 스키마 확인
 3. **Gateway 등록 방식**:
-   - **webMethods API Gateway**: 네이티브 OData 지원을 통해 `/$metadata` URL 또는 EDMX 파일 직접 임포트
+   - **webMethods API Gateway**: OData를 네이티브로 지원하므로 `/$metadata` URL이나 EDMX 파일을 바로 임포트
    - **DataPower API Gateway / Nano Gateway**: REST 프록시 API로 등록. 게이트웨이별 정책이 포함된 파일은 [`apic/`](../apic/README.md) 폴더 참고
 4. `$` 가 포함된 OData 쿼리 파라미터는 URL 인코딩 필요: `%24filter`, `%24select` 등
 5. DataPower의 `invoke` 정책에서는 **Parameter control**을 빈 blocklist로 설정해야 `$filter` 같은 쿼리 파라미터가 백엔드로 전달됨
@@ -268,12 +268,12 @@ curl "http://localhost:3003/Products?\$top=3&\$skip=0&\$count=true"
 ### 배포 시나리오 선택
 
 ```
-시나리오 A — OpenShift 배포 (IBM API Connect on OCP)
-시나리오 B — Kubernetes 배포 (표준 K8s 클러스터)
-시나리오 C — Linux VM 배포 (IBM API Connect OVA)
+시나리오 A: OpenShift 배포 (IBM API Connect on OCP)
+시나리오 B: Kubernetes 배포 (표준 K8s 클러스터)
+시나리오 C: Linux VM 배포 (IBM API Connect OVA)
 ```
 
-### 시나리오 A — OpenShift 배포
+### 시나리오 A: OpenShift 배포
 
 ```bash
 oc new-project sample-apis
@@ -293,7 +293,7 @@ oc get route odata-api -n sample-apis
 curl https://$(oc get route odata-api -n sample-apis --template='{{ .spec.host }}')/health
 ```
 
-### 시나리오 B — Kubernetes 배포
+### 시나리오 B: Kubernetes 배포
 
 ```bash
 kubectl apply -f kubernetes/namespace.yaml
@@ -312,7 +312,7 @@ kubectl port-forward svc/odata-api 3003:3003 -n sample-apis
 curl http://localhost:3003/health
 ```
 
-### 시나리오 C — Linux VM 배포
+### 시나리오 C: Linux VM 배포
 
 ```bash
 scp -r ./api5-odata user@<VM_IP>:/tmp/api5-odata

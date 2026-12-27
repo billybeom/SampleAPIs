@@ -4,7 +4,7 @@ Authentication & Authorization — Keycloak External IdP Integration
 
 토큰 흐름 (외부 IdP 연동):
   1. 클라이언트가 Keycloak에서 Access Token을 발급받음
-  2. API Connect가 해당 토큰을 outbound 헤더로 전달
+  2. API Connect가 이 토큰을 outbound 헤더로 전달
      - 기본 헤더: Authorization: Bearer <keycloak_access_token>
      - 또는 커스텀 헤더: X-Forwarded-Access-Token: <token>
   3. 이 API가 Keycloak JWKS 엔드포인트로 토큰 서명을 직접 검증
@@ -84,7 +84,7 @@ async def fetch_jwks() -> dict:
 
 
 def invalidate_jwks_cache():
-    """키 롤오버 시 캐시를 비웁니다 (테스트 및 관리용)."""
+    """키 롤오버 시 캐시를 비웁니다 (테스트와 관리용)."""
     global _jwks_cache
     _jwks_cache = None
 
@@ -134,8 +134,8 @@ async def verify_keycloak_token(token: str) -> dict:
     검증 항목:
       1. JWKS 서명 검증 (Keycloak 공개키)
       2. 토큰 만료(exp) 검증
-      3. issuer(iss) 검증 — KEYCLOAK_ISSUER와 일치 여부
-      4. audience(aud) 검증 — KEYCLOAK_AUDIENCE 포함 여부
+      3. issuer(iss) 검증: KEYCLOAK_ISSUER와 일치 여부
+      4. audience(aud) 검증: KEYCLOAK_AUDIENCE 포함 여부
     """
     jwks = await fetch_jwks()
 
@@ -236,12 +236,12 @@ def claims_to_user(payload: dict) -> dict:
     }
 
 
-# ── FastAPI Dependency — 현재 인증된 사용자 가져오기 ─────────────────────────
+# ── FastAPI Dependency: 현재 인증된 사용자 가져오기 ──────────────────────────
 
 async def get_current_user(request: Request) -> dict:
     """
     요청에서 Keycloak 토큰을 추출 → JWKS 검증 → 사용자 객체 반환.
-    모든 보호된 엔드포인트에서 Depends(get_current_user)로 사용합니다.
+    인증이 필요한 모든 엔드포인트에서 Depends(get_current_user)로 사용합니다.
     """
     token = extract_token_from_request(request)
     payload = await verify_keycloak_token(token)

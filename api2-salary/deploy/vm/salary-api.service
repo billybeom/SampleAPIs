@@ -33,7 +33,7 @@ ExecStart=/opt/sample-apis/api2-salary/venv/bin/uvicorn \
 Restart=on-failure
 RestartSec=5s
 
-# 로깅 — journald로 수집 (journalctl -u salary-api -f)
+# 로깅: journald로 수집 (journalctl -u salary-api -f)
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=salary-api

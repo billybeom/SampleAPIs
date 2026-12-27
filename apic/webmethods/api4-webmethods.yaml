@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — webMethods API Gateway
+# IBM API Connect webMethods API Gateway
 # API 4: GraphQL Product API (Apollo Server v4, 포트 4000)
 # Specification: OpenAPI 3.0 (OAS 3.0.3)
 #
@@ -11,7 +11,7 @@ openapi: "3.0.3"
 info:
   title: GraphQL Product API
   description: |
-    GraphQL 기반 제품 카탈로그 API — webMethods API Gateway 샘플
+    GraphQL 기반 제품 카탈로그 API: webMethods API Gateway 샘플
   version: "1.0.0"
   x-ibm-name: graphql-product-api-wm-oas3
 

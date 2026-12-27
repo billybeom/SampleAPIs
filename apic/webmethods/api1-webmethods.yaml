@@ -1,6 +1,6 @@
 # =============================================================================
-# IBM API Connect — webMethods API Gateway
-# API 1: Library Management API (인증 없음, 직관적 CRUD)
+# IBM API Connect webMethods API Gateway
+# API 1: Library Management API (인증 없음, 간단한 CRUD)
 # Specification: OpenAPI 3.0 (OAS 3.0.3)
 #
 # 게이트웨이 정책은 api1-webmethods-project.yaml에 있다.
@@ -11,7 +11,7 @@ openapi: "3.0.3"
 info:
   title: Library Management API
   description: |
-    도서관 도서/대출 관리 REST API — webMethods API Gateway 샘플 (인증 없음)
+    도서관 도서/대출 관리 REST API: webMethods API Gateway 샘플 (인증 없음)
   version: "1.0.0"
   x-ibm-name: library-management-api-wm-oas3
 

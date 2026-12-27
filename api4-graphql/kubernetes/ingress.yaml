@@ -1,4 +1,4 @@
-# Kubernetes Ingress — NGINX Ingress Controller 기준
+# Kubernetes Ingress: NGINX Ingress Controller 기준
 # annotations 값을 클러스터 환경에 맞게 조정하세요.
 # TLS 인증서는 cert-manager 또는 수동 secret으로 설정합니다.
 apiVersion: networking.k8s.io/v1

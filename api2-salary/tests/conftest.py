@@ -1,8 +1,8 @@
 # api2-salary/tests/conftest.py
 """
 pytest 공통 픽스처
-- Keycloak 없이 JWKS 검증을 mock하여 단위 테스트 가능하게 합니다.
-- FastAPI TestClient(httpx)로 실제 HTTP 요청을 시뮬레이션합니다.
+- Keycloak 없이 JWKS 검증을 mock으로 바꿔 단위 테스트를 할 수 있게 합니다.
+- FastAPI TestClient(httpx)로 실제 HTTP 요청을 흉내 냅니다.
 """
 
 import os
@@ -11,7 +11,7 @@ import pytest
 from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 
-# Keycloak 환경변수 — 테스트 시 실제 서버 불필요
+# Keycloak 환경변수: 테스트 시 실제 서버 불필요
 os.environ.setdefault("KEYCLOAK_URL", "http://localhost:8080")
 os.environ.setdefault("KEYCLOAK_REALM", "corp")
 os.environ.setdefault("KEYCLOAK_AUDIENCE", "salary-api")
@@ -21,7 +21,7 @@ from app.main import app  # noqa: E402 (env must be set before import)
 
 @pytest.fixture(scope="session")
 def client():
-    """FastAPI TestClient — 세션 전체에서 재사용"""
+    """FastAPI TestClient: 세션 전체에서 재사용"""
     with TestClient(app, raise_server_exceptions=False) as c:
         yield c
 

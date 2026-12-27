@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — DataPower API Gateway
+# IBM API Connect DataPower API Gateway
 # API 5: OData 4.0 Product Catalog API (Node.js + Express, 포트 3003)
 #
 # Assembly 정책 흐름:
@@ -19,7 +19,7 @@ swagger: "2.0"
 info:
   title: OData 4.0 Product Catalog API
   description: |
-    OData 4.0 프로토콜 기반 제품 카탈로그 API — DataPower API Gateway 샘플
+    OData 4.0 프로토콜 기반 제품 카탈로그 API: DataPower API Gateway 샘플
     백엔드: http://odata-api:3003
     OData 쿼리: $filter, $select, $orderby, $top, $skip, $count, $expand
     메타데이터: GET /$metadata
@@ -68,7 +68,7 @@ x-ibm-configuration:
             - set: message.headers.X-Request-ID
               value: $(request.headers.x-request-id)
               type: string
-            # OData MaxVersion 헤더 — 클라이언트 호환성
+            # OData MaxVersion 헤더: 클라이언트 호환성
             - set: message.headers.OData-MaxVersion
               value: "4.0"
               type: string
@@ -297,7 +297,7 @@ openapi: "3.0.3"
 info:
   title: OData 4.0 Product Catalog API
   description: |
-    OData 4.0 프로토콜 기반 제품 카탈로그 API — DataPower API Gateway 샘플
+    OData 4.0 프로토콜 기반 제품 카탈로그 API: DataPower API Gateway 샘플
     OData 쿼리: $filter, $select, $orderby, $top, $skip, $count, $expand
   version: "1.0.0"
   x-ibm-name: odata-product-catalog-api-dp-oas3

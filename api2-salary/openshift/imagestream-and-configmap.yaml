@@ -9,7 +9,7 @@ spec:
   lookupPolicy:
     local: true
 ---
-# ConfigMap — Keycloak 연동 설정 (민감하지 않은 설정값)
+# ConfigMap: Keycloak 연동 설정 (민감하지 않은 설정값)
 # 아래 값을 실제 Keycloak 환경에 맞게 변경하세요.
 apiVersion: v1
 kind: ConfigMap

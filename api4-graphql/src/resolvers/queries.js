@@ -91,7 +91,7 @@ const Query = {
   // ── Product Queries ──────────────────────────────────────────────────────────
 
   /**
-   * products — 필터·페이지네이션 지원 Product 목록 조회
+   * products: 필터·페이지네이션 지원 Product 목록 조회
    * filter: { status, visibility, category, nameSearch }
    */
   products: (_parent, { filter = {}, pagination = {} }) => {
@@ -132,13 +132,13 @@ const Query = {
     return { total, items: paged };
   },
 
-  /** product — ID로 단건 조회 */
+  /** product: ID로 단건 조회 */
   product: (_parent, { productID }) => store.getProduct(productID),
 
   // ── Plan Queries ─────────────────────────────────────────────────────────────
 
   /**
-   * plans — 필터·페이지네이션 지원 Plan 목록 조회
+   * plans: 필터·페이지네이션 지원 Plan 목록 조회
    * filter: { productID, status, freeOnly }
    */
   plans: (_parent, { filter = {}, pagination = {} }) => {
@@ -166,7 +166,7 @@ const Query = {
     return { total, items: paged };
   },
 
-  /** plan — ID로 단건 조회 */
+  /** plan: ID로 단건 조회 */
   plan: (_parent, { planID }) => store.getPlan(planID),
 };
 

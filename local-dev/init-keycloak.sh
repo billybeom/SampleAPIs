@@ -61,7 +61,7 @@ if [ -z "$ADMIN_TOKEN" ] || [ "$ADMIN_TOKEN" = "null" ]; then
 fi
 echo -e "${GREEN}✓ Admin 토큰 발급 성공${NC}"
 
-# ── 4. 사용자 목록 조회 및 UUID 확인 ─────────────────────────────────────────
+# ── 4. 사용자 목록 조회와 UUID 확인 ─────────────────────────────────────────
 echo -e "${YELLOW}▶ 사용자 UUID 조회 중...${NC}"
 USERS_JSON=$(curl -sf \
   -X GET "${KEYCLOAK_URL}/admin/realms/${REALM}/users?max=50" \
@@ -133,7 +133,7 @@ fi
 echo ""
 echo -e "${CYAN}=== 초기화 완료 =======================================${NC}"
 echo ""
-echo "다음 사용자로 로그인 가능합니다:"
+echo "다음 사용자로 로그인할 수 있습니다:"
 echo "  alice      / alice1234    (employee, engineering)"
 echo "  bob        / bob1234      (employee, engineering)"
 echo "  carol      / carol1234    (manager,  engineering)"

@@ -1,5 +1,5 @@
 """
-Auth router — Keycloak 연동 진단/정보 엔드포인트.
+Auth router: Keycloak 연동 진단/정보 엔드포인트.
 
 자체 토큰 발급 기능 없음.
 토큰 발급은 Keycloak이 담당합니다.
@@ -48,7 +48,7 @@ class UserInfo(BaseModel):
     response_model=UserInfo,
     summary="현재 토큰의 사용자 정보 반환",
     description="""
-Keycloak Access Token을 검증하고, 해당 토큰에서 추출한 사용자 정보를 반환합니다.
+Keycloak Access Token을 검증하고, 토큰에서 추출한 사용자 정보를 반환합니다.
 
 **사용법:**
 ```
@@ -93,7 +93,7 @@ async def get_auth_config():
     summary="Keycloak JWKS 연결 상태 확인",
     description="""
 Keycloak JWKS 엔드포인트에 실제로 연결해 공개키 목록을 가져올 수 있는지 확인합니다.
-배포 후 Keycloak 연결 검증 시 사용하세요.
+배포한 뒤 Keycloak 연결을 확인할 때 사용하세요.
 """,
 )
 async def check_jwks_status():
@@ -118,8 +118,8 @@ async def check_jwks_status():
     "/jwks-refresh",
     summary="JWKS 캐시 강제 갱신",
     description="""
-Keycloak 키 롤오버(Key Rotation) 발생 시, 캐시된 JWKS를 강제로 갱신합니다.
-정상적으로는 kid 미일치 시 자동 갱신되지만, 수동으로 갱신이 필요한 경우 사용합니다.
+Keycloak 키가 롤오버(Key Rotation)되었을 때 캐시된 JWKS를 강제로 갱신합니다.
+평소에는 kid가 맞지 않으면 자동으로 갱신되므로, 직접 갱신해야 할 때만 사용합니다.
 """,
 )
 async def refresh_jwks():

@@ -1,6 +1,6 @@
 # =============================================================================
-# IBM API Connect — DataPower API Gateway
-# API 1: Library Management API (인증 없음, 직관적 CRUD)
+# IBM API Connect DataPower API Gateway
+# API 1: Library Management API (인증 없음, 간단한 CRUD)
 # Specification: Swagger 2.0
 # =============================================================================
 
@@ -8,7 +8,7 @@ swagger: "2.0"
 info:
   title: Library Management API
   description: |
-    도서관 도서/대출 관리 REST API — DataPower API Gateway 샘플 (인증 없음)
+    도서관 도서/대출 관리 REST API: DataPower API Gateway 샘플 (인증 없음)
     백엔드: http://library-api:3000
   version: "1.0.0"
   x-ibm-name: library-management-api-dp

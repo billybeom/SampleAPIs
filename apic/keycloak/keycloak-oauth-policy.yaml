@@ -5,13 +5,13 @@
 # 파일 목적:
 #   이 파일은 DataPower API Gateway assembly에서 재사용 가능한 Keycloak 연동
 #   정책 패턴(Policy Pattern)을 정의합니다. 각 API의 x-ibm-configuration.assembly
-#   섹션에 아래 패턴을 그대로 복사하여 적용합니다.
+#   섹션에 아래 패턴을 그대로 복사해 적용합니다.
 #
 # 포함 패턴:
-#   Pattern A — JWT 로컬 검증 (JWKS, 오프라인, 고성능)
-#   Pattern B — OAuth2 인트로스펙션 검증 (실시간, Third-Party OAuth Provider)
-#   Pattern C — 역할 기반 접근 제어 (RBAC, GatewayScript)
-#   Pattern D — 전체 통합 흐름 (Pattern A + C 조합, api2-salary 수준)
+#   Pattern A: JWT 로컬 검증 (JWKS, 오프라인, 고성능)
+#   Pattern B: OAuth2 인트로스펙션 검증 (실시간, Third-Party OAuth Provider)
+#   Pattern C: 역할 기반 접근 제어 (RBAC, GatewayScript)
+#   Pattern D: 전체 통합 흐름 (Pattern A + C 조합, api2-salary 수준)
 #
 # 사용 전 확인 사항:
 #   - API Manager > Resources > OAuth Providers에 Third-party Provider 등록 완료 (Pattern B)
@@ -26,14 +26,14 @@
 # 특징:
 #   - DataPower가 Keycloak JWKS에서 공개키를 가져와 JWT 서명을 직접 검증
 #   - Keycloak 인트로스펙션 API를 호출하지 않으므로 지연 없음 (고성능)
-#   - 토큰 폐기(Revocation) 즉시 반영 불가 — TTL 내 유효 처리
+#   - 토큰 폐기(Revocation) 즉시 반영 불가: TTL 내 유효 처리
 #   - 적합: 공개 API, 읽기 전용, 성능 우선 API
 #
 # 적용 위치: x-ibm-configuration.assembly.execute
 # ─────────────────────────────────────────────────────────────────────────────
 x-pattern-a-jwt-local-validate:
   description: |
-    JWT 로컬 검증 패턴 — 아래 execute 블록을 API YAML의
+    JWT 로컬 검증 패턴: 아래 execute 블록을 API YAML의
     x-ibm-configuration.assembly.execute 에 붙여넣기
   execute:
     # ── 1단계: 호출 한도 ─────────────────────────────────────────────────────
@@ -65,19 +65,19 @@ x-pattern-a-jwt-local-validate:
         jwt: request.headers.authorization
         output-claims: decoded.jwt     # 검증된 클레임을 decoded.jwt 변수에 저장
 
-        # 발급자와 대상 검증 — 값은 정규식(PCRE)으로 해석되므로 점(.)을 이스케이프
+        # 발급자와 대상 검증: 값은 정규식(PCRE)으로 해석되므로 점(.)을 이스케이프
         iss-claim: '^https://auth\.example\.com/realms/corp$'   # 환경에 맞게 수정
         aud-claim: '^apic-prod$'                                # Keycloak Client ID
 
         # 앞 단계에서 받은 JWKS(jwks.body)의 공개키로 서명 검증
         jws-jwk: jwks.body
 
-    # ── 3단계: 클레임 추출 및 백엔드 헤더 주입 ───────────────────────────────
+    # ── 3단계: 클레임 추출과 백엔드 헤더 주입 ───────────────────────────────
     - set-variable:
         version: 2.0.0
         title: "Keycloak 클레임 → 백엔드 헤더 매핑"
         description: |
-          검증된 JWT에서 사용자 정보를 추출하여 백엔드 서비스에
+          검증된 JWT에서 사용자 정보를 추출해 백엔드 서비스에
           X-User-* 헤더로 전달합니다.
         actions:
           # 사용자 Subject (Keycloak User ID)
@@ -145,8 +145,8 @@ x-pattern-a-jwt-local-validate:
 #
 # 특징:
 #   - DataPower가 Keycloak 인트로스펙션 엔드포인트를 실시간 호출
-#   - 토큰 폐기(Revocation) 즉각 반영 — 보안 우선 API에 적합
-#   - 인트로스펙션 호출 지연 존재 — Third-Party OAuth Provider 캐시로 완화
+#   - 토큰 폐기(Revocation) 즉각 반영: 보안 우선 API에 적합
+#   - 인트로스펙션 호출 지연 존재: Third-Party OAuth Provider 캐시로 완화
 #   - 적합: 금융, 개인정보, 쓰기 권한 API (api2-salary 등)
 #
 # 전제 조건:
@@ -155,7 +155,7 @@ x-pattern-a-jwt-local-validate:
 # ─────────────────────────────────────────────────────────────────────────────
 x-pattern-b-oauth-introspect:
   description: |
-    OAuth2 인트로스펙션 패턴 — 아래 security + assembly 블록을 API YAML에 적용
+    OAuth2 인트로스펙션 패턴: 아래 security + assembly 블록을 API YAML에 적용
   security_scheme_example:
     keycloak-oauth2:
       type: oauth2
@@ -172,10 +172,10 @@ x-pattern-b-oauth-introspect:
     # ── 1단계: 호출 한도 ─────────────────────────────────────────────────────
     # API를 담은 Plan의 한도가 assembly 실행 전에 자동으로 적용되므로 정책을 넣지 않습니다.
 
-    # ── 2단계: 페이로드 파싱 및 위협 탐지 ────────────────────────────────────
+    # ── 2단계: 페이로드 파싱과 위협 탐지 ────────────────────────────────────
     - parse:
         version: 2.0.0
-        title: "요청 파싱 및 위협 탐지"
+        title: "요청 파싱과 위협 탐지"
         parse-settings-reference:
           default: apic-default-parsesettings
         input: request
@@ -254,7 +254,7 @@ x-pattern-b-oauth-introspect:
 # ─────────────────────────────────────────────────────────────────────────────
 x-pattern-c-rbac-gatewayscript:
   description: |
-    RBAC 검증 패턴 — gatewayscript 정책을 jwt-validate 바로 다음에 추가
+    RBAC 검증 패턴: gatewayscript 정책을 jwt-validate 바로 다음에 추가
     required_roles 변수에 필요한 역할 배열을 지정합니다.
 
   # ── RBAC 검증 GatewayScript ──────────────────────────────────────────────
@@ -361,19 +361,19 @@ x-pattern-c-rbac-gatewayscript:
             }
           }
 
-          // 검증 통과 — 흐름 계속
+          // 검증 통과: 흐름 계속
           context.set('message.headers.X-RBAC-Passed', 'true');
 
 ---
 # ─────────────────────────────────────────────────────────────────────────────
 # Pattern D: 전체 통합 흐름 (JWT 검증 + RBAC + 백엔드 호출)
 #
-# 이 패턴은 api2-salary 수준의 완전한 Keycloak 연동 흐름입니다.
-# 실제 API YAML의 x-ibm-configuration.assembly 섹션에 그대로 적용 가능합니다.
+# 이 패턴은 api2-salary 수준의 전체 Keycloak 연동 흐름입니다.
+# 실제 API YAML의 x-ibm-configuration.assembly 섹션에 그대로 적용할 수 있습니다.
 #
 # 흐름:
 #   1. Plan 한도    → 분당 60회 제한 (Plan에서 설정)
-#   2. parse        → 요청 파싱 및 위협 탐지
+#   2. parse        → 요청 파싱과 위협 탐지
 #   3. invoke + jwt-validate → JWKS 조회 후 RS256 JWT 서명 검증
 #   4. gatewayscript→ RBAC 역할 검증 (Keycloak realm_access.roles)
 #   5. set-variable → 클레임 → 백엔드 헤더 매핑
@@ -382,7 +382,7 @@ x-pattern-c-rbac-gatewayscript:
 # ─────────────────────────────────────────────────────────────────────────────
 x-pattern-d-full-integration:
   description: |
-    전체 통합 패턴 (JWT + RBAC + invoke) — api2-salary 에 적용 가능한 완성 assembly
+    전체 통합 패턴 (JWT + RBAC + invoke): api2-salary 에 적용 가능한 완성 assembly
 
   assembly:
     execute:
@@ -392,7 +392,7 @@ x-pattern-d-full-integration:
       # ── 2단계: 페이로드 파싱 ─────────────────────────────────────────────
       - parse:
           version: 2.0.0
-          title: "요청 파싱 및 위협 탐지"
+          title: "요청 파싱과 위협 탐지"
           parse-settings-reference:
             default: apic-default-parsesettings
           input: request

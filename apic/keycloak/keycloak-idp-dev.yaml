@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect 12.1.1.5 — Keycloak 3rd Party IdP 연동 구성 (개발 환경)
+# IBM API Connect 12.1.1.5: Keycloak 3rd Party IdP 연동 구성 (개발 환경)
 #
 # 파일 목적:
 #   - OIDC User Registry: API Manager UI 로그인에 Keycloak 계정 사용
@@ -15,12 +15,12 @@
 #   3. TLS Profile 'keycloak-dev-tls' 사전 생성 필요 (개발 환경은 insecure 허용)
 #
 # 적용 방법 (자세한 설명은 keycloak-setup-guide.md 8-3 참고):
-#   1. 아래 두 문서(User Registry, OAuth Provider)를 각각 파일로 나누고 시크릿 변수를 치환한다.
+#   1. 아래 두 문서(User Registry, OAuth Provider)를 각각 파일로 나누고 시크릿 변수를 치환합니다.
 #   2. apic user-registries:create --server mgmt.dev.example.com --org admin user-registry.yaml
 #      apic oauth-providers:create --server mgmt.dev.example.com --org admin oauth-provider.yaml
 #
-# 필드 이름은 API Connect 버전에 따라 다를 수 있다. 적용하기 전에 UI로 하나를 먼저 등록하고
-# apic oauth-providers:get, apic user-registries:get 출력과 비교한다.
+# 필드 이름은 API Connect 버전에 따라 다를 수 있습니다. 적용하기 전에 UI로 하나를 먼저 등록하고
+# apic oauth-providers:get, apic user-registries:get 출력과 비교하세요.
 # =============================================================================
 
 ---
@@ -33,7 +33,7 @@ api_version: user_registry/1.0.0
 title: Keycloak OIDC Registry (DEV)
 name: keycloak-oidc-dev
 
-# OIDC 통합 유형 — IBM API Connect 내장 OIDC 연동
+# OIDC 통합 유형: IBM API Connect 내장 OIDC 연동
 integration_url: "https://mgmt.dev.example.com/api/cloud/integrations/user-registry/oidc"
 
 # 이메일 필드 필수 여부 (Keycloak에서 이메일 클레임 제공 시 true)
@@ -102,7 +102,7 @@ token_url:         "https://keycloak.dev.example.com/realms/dev-corp/protocol/op
 introspect_url: "https://keycloak.dev.example.com/realms/dev-corp/protocol/openid-connect/token/introspect"
 
 # 인트로스펙션 결과 캐시 설정
-# - no-cache: 매 요청마다 Keycloak 호출 (개발 환경 권장 — 즉각 반영)
+# - no-cache: 매 요청마다 Keycloak 호출 (개발 환경 권장, 즉각 반영)
 # - time-to-live: TTL 기반 캐시
 introspect_cache_type: no-cache
 
@@ -120,7 +120,7 @@ grant_types:
 # API에서 요청 가능한 스코프 목록
 scopes:
   openid:
-    description: "OpenID Connect 기본 스코프 — 사용자 식별"
+    description: "OpenID Connect 기본 스코프 (사용자 식별)"
   profile:
     description: "사용자 프로필 정보 (이름, 사용자명 등)"
   email:

@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 
 
 class TestClaimsToUser:
-    """claims_to_user() — Keycloak JWT 클레임 → 앱 사용자 객체 변환"""
+    """claims_to_user(): Keycloak JWT 클레임 → 앱 사용자 객체 변환"""
 
     def test_employee_role(self, payload_alice):
         from app.auth.security import claims_to_user
@@ -86,7 +86,7 @@ class TestClaimsToUser:
 
 
 class TestReadPermission:
-    """assert_can_read_salary() — 조회 권한"""
+    """assert_can_read_salary(): 조회 권한"""
 
     @pytest.fixture
     def record_alice(self):
@@ -129,7 +129,7 @@ class TestReadPermission:
 
 
 class TestUpdatePermission:
-    """assert_can_update_salary() — 수정 권한"""
+    """assert_can_update_salary(): 수정 권한"""
 
     @pytest.fixture
     def record_alice(self):
@@ -170,7 +170,7 @@ class TestUpdatePermission:
 
 
 class TestDeletePermission:
-    """assert_can_delete_salary() — 삭제 권한 (hr_system만 가능)"""
+    """assert_can_delete_salary(): 삭제 권한 (hr_system만 가능)"""
 
     def test_hr_can_delete(self, payload_hr):
         from app.auth.security import claims_to_user, assert_can_delete_salary
@@ -194,10 +194,10 @@ class TestDeletePermission:
 
 
 class TestTokenExtraction:
-    """extract_token_from_request() — 헤더에서 토큰 추출"""
+    """extract_token_from_request(): 헤더에서 토큰 추출"""
 
     def _make_request(self, headers: dict):
-        """Starlette Headers는 대소문자 구분 없이 조회 — MutableHeaders mock"""
+        """Starlette Headers는 대소문자 구분 없이 조회: MutableHeaders mock"""
         from starlette.datastructures import Headers
         req = MagicMock()
         # Starlette Headers는 소문자로 정규화
@@ -210,7 +210,7 @@ class TestTokenExtraction:
         assert extract_token_from_request(req) == "mytoken123"
 
     def test_token_only_no_bearer_prefix(self):
-        """일부 APIC 설정 — 헤더에 'Bearer ' 없이 토큰만"""
+        """일부 APIC 설정: 헤더에 'Bearer ' 없이 토큰만"""
         from app.auth.security import extract_token_from_request
         req = self._make_request({"Authorization": "rawtoken456"})
         assert extract_token_from_request(req) == "rawtoken456"

@@ -90,15 +90,15 @@
     "realm": [
       {
         "name": "employee",
-        "description": "일반 직원 — 본인 연봉 조회/수정"
+        "description": "일반 직원: 본인 연봉 조회/수정"
       },
       {
         "name": "manager",
-        "description": "팀장 — 소속 팀 연봉 조회/수정"
+        "description": "팀장: 소속 팀 연봉 조회/수정"
       },
       {
         "name": "hr_system",
-        "description": "HR 시스템 — 전체 연봉 조회/수정/삭제"
+        "description": "HR 시스템: 전체 연봉 조회/수정/삭제"
       }
     ]
   },

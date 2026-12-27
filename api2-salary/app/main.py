@@ -18,9 +18,9 @@ app = FastAPI(
     version="2.0.0",
     description=f"""
 ## Overview
-연봉 정보를 관리하는 RBAC(역할 기반 접근제어) REST API입니다.  
-**IBM API Connect** 샘플로 설계되었으며, 외부 IdP **Keycloak** 과의 OAuth2/OIDC 연동 및
-API Connect Outbound 토큰 전달 패턴을 시연합니다.
+연봉 정보를 관리하며 역할에 따라 접근을 제어하는(RBAC) REST API입니다.  
+**IBM API Connect** 샘플이며, 외부 IdP **Keycloak** 과의 OAuth2/OIDC 연동과
+API Connect Outbound 토큰 전달 패턴을 보여 줍니다.
 
 ---
 
@@ -95,7 +95,7 @@ API Connect Outbound 토큰 전달 패턴을 시연합니다.
 1. Keycloak에서 Access Token 발급 (`POST /realms/{{realm}}/protocol/openid-connect/token`)
 2. 발급된 토큰을 헤더에 포함:  
    `{TOKEN_HEADER_NAME}: Bearer <access_token>`
-3. `/auth/me` 로 토큰 검증 및 사용자 정보 확인
+3. `/auth/me` 로 토큰 검증과 사용자 정보 확인
 4. `/salaries/me` 로 본인 연봉 조회
 """,
     contact={

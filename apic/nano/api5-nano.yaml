@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect — DataPower Nano Gateway
+# IBM API Connect DataPower Nano Gateway
 # API 5: OData 4.0 Product Catalog API (포트 3003)
 # Specification: OpenAPI 3.0 (OAS 3.0.3)
 #
@@ -11,7 +11,7 @@ openapi: "3.0.3"
 info:
   title: OData 4.0 Product Catalog API
   description: |
-    OData 4.0 프로토콜 기반 제품 카탈로그 API — Nano Gateway 샘플
+    OData 4.0 프로토콜 기반 제품 카탈로그 API: Nano Gateway 샘플
     백엔드: http://odata-api:3003
   version: "1.0.0"
   x-ibm-name: odata-product-catalog-api-nano
