@@ -1,6 +1,8 @@
-# IBM API Connect — Sample APIs
+# IBM API Connect Sample APIs
 
-다섯 개의 샘플 API를 제공합니다. 각 API는 IBM API Connect에 바로 등록할 수 있도록 설계되었습니다.
+샘플 API 다섯 개가 들어 있습니다. 모두 IBM API Connect에 바로 등록할 수 있습니다.
+
+**기준 버전: IBM API Connect 12.1.1.5** (2026년 12월 17일 출시). 새 기능과 보안 수정은 [apic/README.md](apic/README.md#12115에서-달라진-점)에 정리했습니다.
 
 ---
 
@@ -8,32 +10,32 @@
 
 ```
 .
-├── api1-library/      ← Node.js + Express    | 직관적인 도서관 관리 REST API
+├── api1-library/      ← Node.js + Express    | 간단한 도서관 관리 REST API
 ├── api2-salary/       ← Python + FastAPI     | Keycloak OAuth2/OIDC + RBAC 연봉 관리 REST API
 ├── api3-tours/        ← Node.js + Express    | 크루즈 여행사 관리 REST API
 ├── api4-graphql/      ← Node.js + Apollo v4  | 크루즈 여행사 GraphQL API
 ├── api5-odata/        ← Node.js + Express    | OData 4.0 제품 카탈로그 API
 ├── local-dev/         ← Docker Compose로 로컬 전체 환경 실행 (Keycloak 포함)
-└── apic/              ← IBM API Connect Assembly YAML 정책 파일
+└── apic/              ← IBM API Connect 게이트웨이별 명세와 정책 YAML 파일
 ```
 
 ### 30초 로컬 시작
 
 ```bash
-# API 1 — Library (포트 3000)
+# API 1: Library (포트 3000)
 cd api1-library && npm install && npm start
 
-# API 2 — Salary (포트 8001, Keycloak 필요)
+# API 2: Salary (포트 8001, Keycloak 필요)
 cd local-dev && docker compose up --build
 ./init-keycloak.sh
 
-# API 3 — Tours REST (포트 3002, 의존성 없음)
+# API 3: Tours REST (포트 3002, 의존성 없음)
 cd api3-tours && npm install && npm start
 
-# API 4 — Tours GraphQL (포트 4000, 의존성 없음)
+# API 4: Tours GraphQL (포트 4000, 의존성 없음)
 cd api4-graphql && npm install && npm start
 
-# API 5 — OData Product Catalog (포트 3003, 의존성 없음)
+# API 5: OData Product Catalog (포트 3003, 의존성 없음)
 cd api5-odata && npm install && npm start
 ```
 
@@ -41,9 +43,9 @@ cd api5-odata && npm install && npm start
 
 ---
 
-## API 1 — Library Management API
+## API 1: Library Management API
 
-**목적:** 인증 없이 사용 가능한 직관적인 CRUD API 시연  
+**목적:** 인증 없이 쓸 수 있는 간단한 CRUD API 예시  
 **기술 스택:** Node.js 18 + Express 4  
 **포트:** `3000`
 
@@ -68,9 +70,9 @@ npm start
 
 ---
 
-## API 2 — Salary Management API
+## API 2: Salary Management API
 
-**목적:** OAuth2 JWT + 역할 기반 권한 관리(RBAC) 시연
+**목적:** OAuth2 JWT와 역할 기반 권한 관리(RBAC) 예시
 **기술 스택:** Python 3.11 + FastAPI + Keycloak JWKS(RS256)
 **포트:** `8001`
 **API 문서:** http://localhost:8001/docs (Swagger UI 자동 제공)
@@ -94,9 +96,9 @@ hr_system → 전체 조회/수정/삭제 가능 (퇴사 처리 등)
 
 ---
 
-## API 3 — Tours Management API
+## API 3: Tours Management API
 
-**목적:** 크루즈 여행사 API — 상품/고객/예약 관리 CRUD 시연
+**목적:** 크루즈 여행사의 상품/고객/예약을 관리하는 CRUD API 예시
 **기술 스택:** Node.js 18 + Express 4 (in-memory, 의존성 없음)
 **포트:** `3002`
 **원본:** [nodetours](https://github.com/przemekulik/nodetours) 기반 (MongoDB/GraphQL 제거, REST 순수 재구성)
@@ -126,9 +128,9 @@ npm start
 
 ---
 
-## API 4 — Tours GraphQL API
+## API 4: Tours GraphQL API
 
-**목적:** GraphQL의 핵심 기능 시연 (Query/Mutation/Type resolver/Custom Scalars)
+**목적:** GraphQL의 주요 기능 예시 (Query/Mutation/Type resolver/Custom Scalars)
 **기술 스택:** Node.js 18 + Apollo Server v4 + Express 4 (in-memory, 의존성 없음)
 **포트:** `4000`
 
@@ -149,21 +151,21 @@ npm start
 | `mutation { deleteCustomer(emailAddress: ...) { ... } }` | 고객 삭제 (활성 예약 있으면 거부) |
 
 ### GraphQL vs REST 핵심 차이
-- **한 번의 요청으로 관계 데이터 모두 조회** — N+1 문제 없음
-- **필요한 필드만 선택** — 과다/과소 fetch 방지
-- **스키마가 곧 문서** — Apollo Sandbox에서 자동 탐색 가능
+- 한 번의 요청으로 관계 데이터를 모두 조회 (N+1 문제 없음)
+- 필요한 필드만 골라 받아 과다/과소 fetch 방지
+- 스키마가 문서 역할을 하며 Apollo Sandbox에서 바로 탐색 가능
 
 → 자세한 내용: [api4-graphql/README.md](api4-graphql/README.md) · [스키마 레퍼런스](api4-graphql/SCHEMA.md)
 
 ---
 
-## API 5 — OData 4.0 Product Catalog API
+## API 5: OData 4.0 Product Catalog API
 
-**목적:** OData 4.0 쿼리 옵션(`$filter`, `$select`, `$orderby`, `$expand` 등) 시연
+**목적:** OData 4.0 쿼리 옵션(`$filter`, `$select`, `$orderby`, `$expand` 등) 예시
 **기술 스택:** Node.js 18 + Express 4 (in-memory, 의존성 없음)
 **포트:** `3003`
 
-> **IBM API Connect 등록 시 참고:** IBM API Connect 12.1.1 기준, DataPower API Gateway는 별도의 "OData API" 타입을 지원하지 않습니다.
+> **IBM API Connect에 등록할 때:** IBM API Connect 12.1.1.5 기준, DataPower API Gateway는 별도의 "OData API" 타입을 지원하지 않습니다.
 > 이 API는 **REST API(OpenAPI 3.0)** 로 등록하며, OData 쿼리 파라미터(`$filter`, `$expand` 등)는 `invoke` 정책의 **Parameter control**을 통해 백엔드로 그대로 전달됩니다.
 
 ### 빠른 시작
@@ -188,56 +190,63 @@ npm start
 | `GET /Categories/{id}/Products` | 카테고리별 제품 목록 (네비게이션 프로퍼티) |
 
 ### OData vs REST 핵심 차이
-- **표준화된 쿼리 문법** — `$filter`, `$orderby`, `$select` 로 클라이언트가 직접 데이터 형태를 제어
-- **`$expand` 로 관계 데이터 인라인** — 별도 요청 없이 연관 엔티티 포함
-- **`/$metadata` 로 스키마 자동 노출** — CSDL XML 기반 자동 문서화
+- `$filter`, `$orderby`, `$select` 같은 표준 쿼리 문법으로 클라이언트가 데이터 형태를 직접 제어
+- `$expand` 로 따로 요청하지 않고 연관 엔티티까지 조회
+- `/$metadata` 로 스키마를 CSDL XML 문서로 자동 제공
 
 → 자세한 내용: [api5-odata/README.md](api5-odata/README.md)
 
 ---
 
-## IBM API Connect 등록, 구성 및 관리 가이드
+## IBM API Connect 등록, 구성, 관리 가이드
 
-이 저장소의 5개 샘플 API는 IBM API Connect(DataPower API Gateway, webMethods API Gateway, DataPower Nano Gateway)에 맞춤형으로 등록하고 관리할 수 있도록 사전 구성된 명세서와 정책 파일(`apic/` 폴더)을 제공합니다.
+이 저장소의 `apic/` 폴더에는 샘플 API 5개를 IBM API Connect의 게이트웨이(DataPower API Gateway, webMethods API Gateway, DataPower Nano Gateway)별로 등록하고 관리할 수 있도록 미리 만든 명세서와 정책 파일이 있습니다.
 
 ---
 
-### 1. 게이트웨이 유형 및 프로토콜 지원 기준 (12.1.x)
+### 1. 게이트웨이 유형과 프로토콜 지원 기준 (12.1.1.5)
 
-* **DataPower API Gateway**: 엔터프라이즈 표준 게이트웨이. REST, GraphQL(전용 정책 및 SDL 지원), OData(REST 프록시), SOAP 지원. Keycloak/OAuth2 연동 지원.
+* **DataPower API Gateway**: 엔터프라이즈 표준 게이트웨이. REST, GraphQL(전용 정책과 SDL 지원), OData(REST 프록시), SOAP 지원. Keycloak/OAuth2 연동 지원.
 * **webMethods API Gateway**: 하이브리드 통합 게이트웨이. REST, GraphQL(SDL 임포트), OData 4.0(EDMX 메타데이터 네이티브 지원).
-* **DataPower Nano Gateway**: 클라우드 네이티브 초경량 게이트웨이. OpenAPI 3.0/3.1 REST 전용 (GraphQL 및 OData는 일반 REST 프록시로 중계).
+* **DataPower Nano Gateway**: 클라우드 네이티브 경량 게이트웨이. OpenAPI 3.0 REST 전용 (GraphQL 및 OData는 일반 REST 프록시로 중계). 12.1.1.5부터 vanity endpoint(사용자 지정 도메인) 지원.
+
+webMethods API Gateway와 Nano Gateway용 API는 **IBM API Studio**에서 만들고 게시합니다. DataPower용 API도 API Studio에서 작업하는 것이 기본이며, 예전 Develop 화면은 기능 플래그를 켜야 나타납니다.
 
 ---
 
 ### 2. API 등록 방법
 
-상세한 스크린샷 가이드 및 단계별 설명은 [apic/APIC_API_등록_배포_가이드.md](apic/APIC_API_등록_배포_가이드.md)를 참조하세요.
+단계별 설명은 [apic/APIC_API_등록_배포_가이드.md](apic/APIC_API_등록_배포_가이드.md)에 있습니다.
 
-#### 방법 A: 완성형 Assembly YAML로 일괄 등록 (권장)
-게이트웨이별 정책(`assembly`)이 포함된 사전 구성 YAML을 불러와 등록합니다.
+#### 방법 A: 정책까지 포함된 YAML로 등록 (권장)
+게이트웨이별 정책까지 들어 있는 YAML을 불러와 등록합니다.
 
 | Gateway 유형 | 추천 소스 경로 (`apic/`) | 특징 |
 |-------------|-------------------------|------|
-| **DataPower API Gateway** | `apic/datapower/api{1~5}-datapower-oas3.0.yaml` 또는 `api4/5-datapower.yaml` | Rate-limit, Target-url 변수, Keycloak JWT 검증, GraphQL Execute 포함 |
-| **webMethods API Gateway** | `apic/webmethods/api{1~5}-webmethods.yaml` | Request Transformation, Identify & Authorize 포함 |
-| **Nano Gateway** | `apic/nano/api{1~5}-nano.yaml` | PascalCase 정책, Cors, LuaScript, JSONata URL 지원 |
+| **DataPower API Gateway** | `apic/datapower/api{1~3}-datapower-oas3.0.yaml`, `api{4~5}-datapower.yaml` | 명세 안에 assembly 포함. `target-url` 속성, 헤더 주입, GraphQL 쿼리 깊이 검증 |
+| **webMethods API Gateway** | `apic/webmethods/api{1~5}-webmethods.yaml` + `api{1~5}-webmethods-project.yaml` | 명세와 정책 분리. `StagedPolicySequence`, `IAM`, `RateLimit`, `Log` |
+| **Nano Gateway** | `apic/nano/api{1~5}-nano.yaml` + `api{1~5}-nano-project.yaml` | 명세와 정책 분리. `FreeFlowPolicySequence`, `LuaScript`, `EnforceCircuitBreaker`, JSONata URL |
 
-* **GUI(API Manager) 등록:** **Develop** → **Add** → **API** → **Existing OpenAPI** 선택 후 위 YAML 파일 업로드
-* **CLI(`apic`) 등록 및 게시:**
+* **GUI(API Studio) 등록:**
+  * DataPower: **Quick start** → **Import** → **Import API**에서 YAML 파일 업로드
+  * webMethods / Nano: **Quick start** → **Import** → **Project with existing files**에서 명세 파일과 `*-project.yaml` 파일을 함께 업로드
+* **CLI(`apic`) 등록과 게시 (DataPower):**
   ```bash
-  # 1. 관리 서버 로그인
+  # 1. 관리 서버 로그인 (사설 CA를 쓰는 서버라면 --certificate-authority ca.crt 추가)
   apic login --server <mgmt-server-url> --username <user> --password <pwd> --realm provider/default-idp-2
 
   # 2. API 초안(Draft) 생성
-  apic drafts:create apic/datapower/api1-datapower-oas3.0.yaml --server <mgmt-server-url> --org <my-org>
+  apic draft-apis:create apic/datapower/api1-datapower-oas3.0.yaml --server <mgmt-server-url> --org <my-org>
 
-  # 3. 카탈로그에 배포(Publish)
-  apic publish apic/datapower/api1-datapower-oas3.0.yaml --server <mgmt-server-url> --org <my-org> --catalog sandbox
+  # 3. API를 담은 Product 파일 생성
+  apic create:product --title "Library Product" --apis apic/datapower/api1-datapower-oas3.0.yaml --filename library-product.yaml
+
+  # 4. 카탈로그에 게시(Publish)
+  apic products:publish library-product.yaml --server <mgmt-server-url> --org <my-org> --catalog sandbox
   ```
 
 #### 방법 B: 원본 OpenAPI / GraphQL 명세서로 직접 등록
-각 API 디렉토리의 표준 명세서 파일로부터 생성합니다.
+각 API 디렉토리에 있는 표준 명세서 파일로 만듭니다.
 
 * **API 1 (Library):** `api1-library/openapi.yaml` (OpenAPI 3.0 REST)
 * **API 2 (Salary):** `api2-salary/openapi.yaml` (OpenAPI 3.0 REST + OAuth2 SecurityScheme)
@@ -247,23 +256,26 @@ npm start
 
 ---
 
-### 3. API 정책 구성 및 보안 설정
+### 3. API 정책 구성과 보안 설정
 
-1. **Assembly 정책 구성 (API Designer / Assembly 탭):**
-   * **`rate-limit`**: 플랜/클라이언트별 호출 빈도 제한
+1. **DataPower Assembly 정책 구성:**
+   * **호출 한도**: Plan에 설정하면 자동 적용 (추가 한도가 필요할 때만 `ratelimit` 정책 사용)
    * **`set-variable`**: 백엔드 전달 전 헤더 주입(`X-API-Gateway` 등)
    * **`invoke`**: 백엔드 서비스 호출 (`target-url` 변수 연동)
-   * *(OData 5번 API 필수)*: `invoke` 정책의 **Parameter Control**을 통과(Allowlist 미지정)로 설정하여 `$filter`, `$select`, `$expand` 등 시스템 쿼리가 손실되지 않도록 유지
+   * *(OData 5번 API 필수)*: `invoke` 정책의 **Parameter control**을 빈 blocklist로 설정해 `$filter`, `$select`, `$expand` 등 시스템 쿼리가 빠지지 않게 함 (기본값인 빈 allowlist는 쿼리 파라미터를 모두 제거)
 
-2. **인증 및 인가 (Keycloak 연동 - API 2 Salary):**
+2. **webMethods / Nano 정책 구성:** `*-project.yaml`의 정책 흐름(`StagedPolicySequence` / `FreeFlowPolicySequence`)에서 설정. 정책 대응표는 [apic/README.md](apic/README.md) 참조
+
+3. **인증과 인가 (Keycloak 연동 - API 2 Salary):**
    * Keycloak을 Third-Party OAuth Provider 또는 OIDC 레지스트리로 연동 (`apic/keycloak/` 참조)
-   * Assembly에서 `jwt-validate` / `oauth` 정책 또는 GatewayScript(`keycloak-rbac-policy.yaml`)를 통해 역할(`employee`, `manager`, `hr_system`) 검증
+   * DataPower: security scheme의 `x-ibm-oauth-provider` 또는 `jwt-validate` 정책으로 토큰을 검증하고, GatewayScript(`keycloak-rbac-policy.yaml`)로 역할(`employee`, `manager`, `hr_system`) 검증
+   * webMethods: `IAM` 정책 / Nano: `ExtractIdentity` → `Authenticate` → `Authorize` 정책으로 토큰 검증
 
 ---
 
 ### 4. 카탈로그 환경 변수 관리 (Catalog Properties)
 
-개발(Dev), 스테이징(Staging), 운영(Prod) 환경별 백엔드 URL 분리는 **Catalog Settings > Properties**를 통해 코드 수정 없이 제어합니다.
+개발(Dev), 스테이징(Staging), 운영(Prod) 환경별 백엔드 URL은 코드를 고치지 않고 **Catalog settings > Properties**에서 바꿉니다. (DataPower용 API 기준. webMethods와 Nano는 `Invoke` 정책의 `url`을 수정합니다.)
 
 | Property 이름 | 설명 | 개발(Dev) 예시 | 운영(Prod) 예시 |
 |---------------|------|---------------|----------------|
@@ -276,15 +288,15 @@ npm start
 
 ---
 
-### 5. 제품(Product) 구성 및 라이프사이클 관리
+### 5. 제품(Product) 구성과 라이프사이클 관리
 
 * **Product 패키징**: 하나 이상의 API(예: Tours REST + GraphQL, Library 등)를 묶어 **Plan**(요금제/호출 한도)을 정의
 * **라이프사이클 관리**:
-  * `Draft` → `Staged` (카탈로그 준비) → `Published` (개발자 포털 노출 및 서비스 개시)
+  * `Draft` → `Staged` (카탈로그 준비) → `Published` (개발자 포털 노출과 서비스 개시)
   * `Deprecated` (신규 구독 차단) → `Retired` (서비스 종료)
-* **Developer Portal 연동**: 개발자 포털을 통해 외부 개발자/사내 팀에 API 문서 자동 노출, Client ID 발급 및 구독 셀프서비스 제공
+* **Developer Portal 연동**: 외부 개발자와 사내 팀이 개발자 포털에서 API 문서를 보고, Client ID 발급과 구독을 직접 처리 (12.1의 새 Developer Portal과 기존 CMS Portal 중 선택)
 
-→ 게이트웨이별 상세 비교 및 YAML 샘플: [apic/README.md](apic/README.md)
+→ 게이트웨이별 상세 비교와 YAML 샘플: [apic/README.md](apic/README.md)
 → Keycloak 상세 연동 구성: [apic/keycloak/README.md](apic/keycloak/README.md)
 
 ---
@@ -303,11 +315,11 @@ npm start
 
 ## 배포 가이드
 
-이 프로젝트는 세 가지 IBM API Connect 구성 환경을 모두 지원합니다.
+IBM API Connect 구성 환경 세 가지를 모두 지원합니다.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  시나리오 A — IBM API Connect on OpenShift (OCP)                │
+│  시나리오 A: IBM API Connect on OpenShift (OCP)                 │
 │                                                                  │
 │   OCP Cluster                                                    │
 │   ┌──────────────┐    Route(HTTPS)    ┌──────────────────────┐  │
@@ -320,7 +332,7 @@ npm start
 └─────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────┐
-│  시나리오 B — 표준 Kubernetes 클러스터 (EKS/GKE/AKS/온프레미스) │
+│  시나리오 B: 표준 Kubernetes 클러스터 (EKS/GKE/AKS/온프레미스)  │
 │                                                                  │
 │   K8s Cluster                                                    │
 │   ┌──────────────┐  Ingress(HTTPS)  ┌──────────────────────┐    │
@@ -333,7 +345,7 @@ npm start
 └─────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────┐
-│  시나리오 C — IBM API Connect OVA + 별도 Linux VM               │
+│  시나리오 C: IBM API Connect OVA + 별도 Linux VM                │
 │                                                                  │
 │   VM-1: APIC OVA          VM-2: API Server (Linux)              │
 │   ┌──────────────┐         ┌──────────────────────────┐         │
@@ -346,7 +358,7 @@ npm start
 
 ---
 
-### 시나리오 A — OpenShift 배포
+### 시나리오 A: OpenShift 배포
 
 #### 전체 파일 구조
 
@@ -398,7 +410,7 @@ oc get routes -n sample-apis
 
 #### Route URL 수정 필요 항목
 
-배포 전 아래 파일의 `host:` 값을 실제 클러스터 도메인으로 변경하세요.
+배포하기 전에 아래 파일의 `host:` 값을 실제 클러스터 도메인으로 바꾸세요.
 
 | 파일 | 기본값 | 변경 예시 |
 |------|--------|---------|
@@ -409,15 +421,15 @@ oc get routes -n sample-apis
 
 #### OpenShift 컨테이너 보안 고려 사항
 
-모든 Deployment는 다음 보안 정책을 준수합니다:
-- `runAsNonRoot: true` — root 로 실행 금지
-- `allowPrivilegeEscalation: false` — 권한 상승 금지
-- `capabilities.drop: [ALL]` — 모든 Linux 캐퍼빌리티 제거
-- `seccompProfile: RuntimeDefault` — 기본 syscall 필터 적용
+모든 Deployment에 다음 보안 정책을 적용했습니다:
+- `runAsNonRoot: true`: root 로 실행 금지
+- `allowPrivilegeEscalation: false`: 권한 상승 금지
+- `capabilities.drop: [ALL]`: 모든 Linux 캐퍼빌리티 제거
+- `seccompProfile: RuntimeDefault`: 기본 syscall 필터 적용
 
 ---
 
-### 시나리오 B — Kubernetes 배포
+### 시나리오 B: Kubernetes 배포
 
 #### OpenShift vs Kubernetes 핵심 차이
 
@@ -486,7 +498,7 @@ kubectl get ingress -n sample-apis
 
 ---
 
-### 시나리오 C — Linux VM 배포
+### 시나리오 C: Linux VM 배포
 
 #### 전체 파일 구조
 
@@ -524,9 +536,9 @@ scp -r ./api1-library user@<VM_IP>:/tmp/
 scp -r ./api2-salary  user@<VM_IP>:/tmp/
 ssh user@<VM_IP>
 
-# ── API 2: JWT Secret 먼저 설정 ───────────────────────────────────
+# ── API 2: Keycloak 주소 먼저 설정 ─────────────────────────────────
 vi /tmp/api2-salary/deploy/vm/salary-api.env
-# JWT_SECRET_KEY= 값을 openssl rand -hex 32 결과로 교체
+# KEYCLOAK_URL, KEYCLOAK_REALM, KEYCLOAK_AUDIENCE 값을 환경에 맞게 수정
 
 # ── API 1 설치 ────────────────────────────────────────────────────
 cd /tmp/api1-library
@@ -545,7 +557,7 @@ sudo ./deploy/vm/install.sh
 
 # ── 설치 후 확인 ──────────────────────────────────────────────────
 curl http://localhost:3000/health   # API 1
-curl http://localhost:8001/health   # API 2
+curl http://localhost:8000/health   # API 2 (systemd 서비스는 8000 포트 사용)
 curl http://localhost:3002/health   # API 3
 ```
 
@@ -554,13 +566,13 @@ curl http://localhost:3002/health   # API 3
 ```bash
 # RHEL/Rocky (firewalld)
 sudo firewall-cmd --permanent --add-port=3000/tcp
-sudo firewall-cmd --permanent --add-port=8001/tcp
+sudo firewall-cmd --permanent --add-port=8000/tcp
 sudo firewall-cmd --permanent --add-port=3002/tcp
 sudo firewall-cmd --reload
 
 # Ubuntu (ufw)
 sudo ufw allow 3000/tcp
-sudo ufw allow 8001/tcp
+sudo ufw allow 8000/tcp
 sudo ufw allow 3002/tcp
 ```
 
@@ -569,12 +581,12 @@ sudo ufw allow 3002/tcp
 | API | Backend URL |
 |-----|-------------|
 | Library API | `http://<VM_IP>:3000` |
-| Salary API | `http://<VM_IP>:8001` |
+| Salary API | `http://<VM_IP>:8000` |
 | Salary API (Keycloak Issuer) | Keycloak URL 별도 설정 필요 |
 | Tours API | `http://<VM_IP>:3002` |
 
 > API Connect OVA VM과 API 서버 VM이 서로 통신할 수 있는지 반드시 확인하세요.  
-> `curl http://<VM_IP>:3000/health` 를 APIC VM에서 직접 실행해 연결을 검증하세요.
+> `curl http://<VM_IP>:3000/health` 를 APIC VM에서 직접 실행해 연결을 확인하세요.
 
 ---
 
@@ -646,10 +658,15 @@ sudo ufw allow 3002/tcp
 ├── postman/                            ← Postman Collection
 │   └── IBM-API-Connect-SampleAPIs.postman_collection.json
 │
-├── apic/                               ← IBM API Connect Assembly YAML
-│   ├── api1-library-apic.yaml          ← Library API 정책 (set-variable + invoke)
-│   ├── api2-salary-apic.yaml           ← Salary API 정책 (oauth + invoke)
-│   └── README.md
+├── apic/                               ← IBM API Connect 게이트웨이별 명세와 정책 (12.1.1.5)
+│   ├── README.md                       ← 게이트웨이 비교와 배포 방법
+│   ├── APIC_API_등록_배포_가이드.md    ← GUI / CLI 단계별 가이드
+│   ├── datapower/                      ← DataPower API Gateway (명세 + assembly)
+│   ├── webmethods/                     ← webMethods API Gateway (명세 + API Studio 자산)
+│   ├── nano/                           ← DataPower Nano Gateway (명세 + API Studio 자산)
+│   ├── keycloak/                       ← Keycloak 연동 정책과 설정 가이드
+│   ├── api1-library-apic.yaml          ← (레거시) Library API 정책
+│   └── api2-salary-apic.yaml           ← (레거시) Salary API 정책
 │
 └── .github/workflows/                  ← GitHub Actions CI/CD
     ├── ci-library-api.yml              ← ESLint + Docker Build + Push

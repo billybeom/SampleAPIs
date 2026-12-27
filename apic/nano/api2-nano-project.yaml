@@ -1,0 +1,233 @@
+# =============================================================================
+# IBM API Studio 프로젝트: DataPower Nano Gateway
+# API 2: Salary Management API (Keycloak OAuth2 + RBAC)
+#
+# API 명세(api2-nano.yaml)와 게이트웨이 정책을 연결한다. $ref는 namespace:name:version 형식이다.
+# API Studio에서 두 파일을 함께 가져온 뒤 Catalog에 게시한다. 방법은 README.md를 참고한다.
+# =============================================================================
+
+# ── API 정의: 명세, CORS, 정책 흐름을 하나로 묶는다
+kind: API
+apiVersion: api.ibm.com/v1
+metadata:
+  name: salary-api
+  namespace: salary
+  version: '2.0.0'          # 명세의 info.version과 같아야 한다
+  tags: []
+  type: REST
+spec:
+  api-spec:
+    $path: ./api2-nano.yaml
+  cors:
+    $ref: salary:cors:1.0.0
+  policy-sequence:
+    - $ref: salary:policy-sequence:1.0.0
+---
+# ── 정책 흐름: 위에서 아래로 실행한다
+kind: FreeFlowPolicySequence
+apiVersion: api.ibm.com/v1
+metadata:
+  name: policy-sequence
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  main:
+    - $ref: salary:enforce-rate-limit:1.0.0
+    - $ref: salary:extract-bearer-token:1.0.0
+    - $ref: salary:authenticate-keycloak-jwt:1.0.0
+    - $ref: salary:authorize-keycloak-jwt:1.0.0
+    - $ref: salary:call-backend:1.0.0
+---
+# ── CORS: API의 spec.cors에서 참조한다
+kind: cors
+apiVersion: api.ibm.com/v1
+metadata:
+  name: cors
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  rules:
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경 (프로토콜 포함)
+      allowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+      allowHeaders: [Content-Type, Authorization, X-Request-ID]
+      maxAge: 3600
+---
+# ── 호출 한도: 분당 60회, 초과하면 429를 반환한다
+kind: RateLimit
+apiVersion: api.ibm.com/v1
+metadata:
+  name: enforce-rate-limit
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  target: All
+  limits:
+    - limitDef:
+        name: per-minute
+        definition:
+          $ref: salary:per-minute-limit:1.0.0
+        operation: consume
+---
+kind: RateLimitDef
+apiVersion: api.ibm.com/v1
+metadata:
+  name: per-minute-limit
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  consumerSpecific: false
+  max: 60
+  intervalLen: 1
+  intervalUnit: minute
+  extensions:
+    dp-nano-gateway:
+      apiVersion: api.ibm.com/v1
+      spec:
+        exceedAction: return429
+---
+# ── JWT 인증: 토큰 추출, 검증, 인가를 세 단계로 처리한다. 세 정책의 spec.namespace가 같아야 한다.
+# JWT Provider(keycloak-corp)는 API Manager의 Resources > JWT providers에 먼저 등록한다.
+kind: ExtractIdentity
+apiVersion: api.ibm.com/v1
+metadata:
+  name: extract-bearer-token
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  namespace: user
+  credentialType:
+    jwt:
+      httpHeader:
+        name: Authorization
+---
+kind: Authenticate
+apiVersion: api.ibm.com/v1
+metadata:
+  name: authenticate-keycloak-jwt
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  namespace: user
+  operation:
+    jwt:
+      providers: [keycloak-corp]
+      audClaim: [salary-api]
+---
+kind: Authorize
+apiVersion: api.ibm.com/v1
+metadata:
+  name: authorize-keycloak-jwt
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  namespace: user
+  operation:
+    jwt:
+      issClaim: http://keycloak:8080/realms/corp
+# 역할(employee / manager / hr_system)별 세부 권한은 백엔드(Salary API)가 토큰을 다시 검증해 판단한다.
+---
+# ── 요청 헤더 추가: 클라이언트가 보낸 X-Request-ID, Authorization은 따로 설정하지 않는다
+kind: Set
+apiVersion: api.ibm.com/v1
+metadata:
+  name: set-gateway-header
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  messageHeader:
+    action: set
+    headerName: X-API-Gateway
+    value: IBM-Nano-Gateway
+    messageName: request
+  valueType: plain
+---
+# ── 백엔드 호출: verb를 생략하면 클라이언트의 HTTP 메서드를 그대로 쓴다
+kind: Invoke
+apiVersion: apim.ibm.com/v1
+metadata:
+  name: invoke-backend
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  endpoint:
+    http:
+      target:
+        url: "'http://salary-api:8001' & $relativeUrl('request')"
+        urlType: jsonata
+        timeout: 30
+        followRedirects: true
+---
+# ── 오류 처리: 백엔드에 연결하지 못하면 503을 반환한다
+kind: try
+apiVersion: api.ibm.com/v1
+metadata:
+  name: call-backend
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  execute:
+    - $ref: salary:set-gateway-header:1.0.0
+    - $ref: salary:invoke-backend:1.0.0
+  catch:
+    - errors: [ConnectionError, TimeoutError]
+      execute:
+        - $ref: salary:throw-backend-unavailable:1.0.0
+---
+kind: Throw
+apiVersion: api.ibm.com/v1
+metadata:
+  name: throw-backend-unavailable
+  namespace: salary
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  error:
+    customError:
+      message: '{"detail":"백엔드 서비스에 연결할 수 없습니다."}'
+      messageType: plain
+      status: 503

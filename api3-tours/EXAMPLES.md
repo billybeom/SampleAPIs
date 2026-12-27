@@ -584,7 +584,7 @@ HTTP/1.1 400 Bad Request
 
 1. Open Postman
 2. Click **Import** → select `postman/IBM-API-Connect-SampleAPIs.postman_collection.json`
-3. The collection includes a **📍 API 3 — Tours Management** folder
+3. The collection includes a **📍 API 3: Tours Management** folder
 
 ### Environment variables
 
@@ -598,7 +598,7 @@ To override for a different environment, create a Postman Environment with:
 ### Folder structure
 
 ```
-📁 API 3 — Tours Management
+📁 API 3: Tours Management
   📁 System
     ✅ Health Check
     ✅ API Info

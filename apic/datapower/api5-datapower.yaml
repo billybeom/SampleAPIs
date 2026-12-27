@@ -1,9 +1,9 @@
 # =============================================================================
-# IBM API Connect — DataPower API Gateway
+# IBM API Connect DataPower API Gateway
 # API 5: OData 4.0 Product Catalog API (Node.js + Express, 포트 3003)
 #
 # Assembly 정책 흐름:
-#   1. rate-limit   : 분당 200회 제한
+#   1. Plan 한도    : 분당 200회 제한 (assembly가 아니라 Plan에 설정)
 #   2. parse        : 페이로드 파싱
 #   3. set-variable : OData 관련 헤더 주입, $metadata 라우팅 변수 설정
 #   4. invoke       : 백엔드 OData API 호출
@@ -19,7 +19,7 @@ swagger: "2.0"
 info:
   title: OData 4.0 Product Catalog API
   description: |
-    OData 4.0 프로토콜 기반 제품 카탈로그 API — DataPower API Gateway 샘플
+    OData 4.0 프로토콜 기반 제품 카탈로그 API: DataPower API Gateway 샘플
     백엔드: http://odata-api:3003
     OData 쿼리: $filter, $select, $orderby, $top, $skip, $count, $expand
     메타데이터: GET /$metadata
@@ -45,12 +45,10 @@ x-ibm-configuration:
 
   assembly:
     execute:
-      # ── 1단계: Rate Limit ──────────────────────────────────────────────
-      - rate-limit:
-          version: 2.0.0
-          title: Rate Limit
-          source: plan
-          reject-message: 요청 한도를 초과했습니다.
+      # ── 1단계: Rate Limit (Plan에서 적용) ───────────────────────────
+      # 호출 한도는 API를 담은 Plan에서 정한다. 게이트웨이가 assembly 실행 전에 Plan 한도를
+      # 자동으로 적용하므로 여기에 정책을 따로 넣지 않는다. 한도를 추가로 걸 때만
+      # ratelimit 정책(source: plan-named, gateway-named 등)을 사용한다.
 
       # ── 2단계: Parse ──────────────────────────────────────────────────
       - parse:
@@ -70,7 +68,7 @@ x-ibm-configuration:
             - set: message.headers.X-Request-ID
               value: $(request.headers.x-request-id)
               type: string
-            # OData MaxVersion 헤더 — 클라이언트 호환성
+            # OData MaxVersion 헤더: 클라이언트 호환성
             - set: message.headers.OData-MaxVersion
               value: "4.0"
               type: string
@@ -83,11 +81,13 @@ x-ibm-configuration:
       - invoke:
           version: 2.2.0
           title: Invoke OData Backend
-          target-url: $(target-url)$(request.path)$(request.search)
+          target-url: $(target-url)$(api.operation.path)
           verb: keep
           follow-redirects: false
           timeout: 30
-          output: message
+          parameter-control:          # 쿼리 파라미터를 백엔드로 모두 전달
+            type: blocklist
+            values: []
           # OData $metadata 경로는 XML 응답 허용
           header-control:
             type: blocklist
@@ -114,7 +114,9 @@ x-ibm-configuration:
       encoded: false
 
   cors:
-    enabled: true
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경
 
 paths:
   /:
@@ -295,7 +297,7 @@ openapi: "3.0.3"
 info:
   title: OData 4.0 Product Catalog API
   description: |
-    OData 4.0 프로토콜 기반 제품 카탈로그 API — DataPower API Gateway 샘플
+    OData 4.0 프로토콜 기반 제품 카탈로그 API: DataPower API Gateway 샘플
     OData 쿼리: $filter, $select, $orderby, $top, $skip, $count, $expand
   version: "1.0.0"
   x-ibm-name: odata-product-catalog-api-dp-oas3
@@ -314,11 +316,9 @@ x-ibm-configuration:
 
   assembly:
     execute:
-      - rate-limit:
-          version: 2.0.0
-          title: Rate Limit
-          source: plan
-          reject-message: 요청 한도를 초과했습니다.
+      # 호출 한도는 API를 담은 Plan에서 정한다. 게이트웨이가 assembly 실행 전에 Plan 한도를
+      # 자동으로 적용하므로 여기에 정책을 따로 넣지 않는다. 한도를 추가로 걸 때만
+      # ratelimit 정책(source: plan-named, gateway-named 등)을 사용한다.
       - parse:
           version: 2.0.0
           title: Parse Request
@@ -337,10 +337,12 @@ x-ibm-configuration:
       - invoke:
           version: 2.2.0
           title: Invoke OData Backend
-          target-url: $(target-url)$(request.path)$(request.search)
+          target-url: $(target-url)$(api.operation.path)
           verb: keep
           timeout: 30
-          output: message
+          parameter-control:          # 쿼리 파라미터를 백엔드로 모두 전달
+            type: blocklist
+            values: []
 
     catch:
       - errors: [ConnectionError]
@@ -363,7 +365,9 @@ x-ibm-configuration:
       encoded: false
 
   cors:
-    enabled: true
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경
 
 paths:
   /:

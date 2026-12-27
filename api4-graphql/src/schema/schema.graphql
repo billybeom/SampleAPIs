@@ -1,8 +1,8 @@
 # Tours Management GraphQL API — Schema Definition Language (SDL)
 # ================================================================
 #
-# 개요: 크루즈 여행사 관리 시스템을 위한 GraphQL API 스키마입니다.
-# IBM API Connect 샘플로 설계되었으며, GraphQL의 핵심 기능을 모두 시연합니다:
+# 개요: 크루즈 여행사 관리 시스템의 GraphQL API 스키마입니다.
+# IBM API Connect 샘플이며, GraphQL의 주요 기능을 모두 보여 줍니다:
 #   - Query     : 단일/목록 조회, 연관 데이터 자동 fetch, 다중 필터
 #   - Mutation  : 생성/수정/삭제, 입력 유효성 검사, 충돌 감지
 #   - Subscription: 실시간 예약 이벤트 (개념적 선언)
@@ -16,7 +16,7 @@
 # 권한 모델 (API Connect 연동 시):
 #   GUEST    : 크루즈 목록/상세 조회만 가능
 #   CUSTOMER : 본인 예약 조회/생성/취소, 본인 정보 수정
-#   AGENT    : 모든 고객/예약 조회 및 수정
+#   AGENT    : 모든 고객/예약 조회와 수정
 #   ADMIN    : 모든 작업 (크루즈 관리 포함)
 
 # ── Custom Scalars ─────────────────────────────────────────────────────────────
@@ -45,16 +45,16 @@ scalar EmailAddress
 예약 상태
 """
 enum BookingStatus {
-  """대기 중 — 결제 또는 확인 대기"""
+  """대기 중: 결제 또는 확인 대기"""
   PENDING
 
-  """확정됨 — 예약 확정 및 결제 완료"""
+  """확정됨: 예약 확정과 결제 완료"""
   CONFIRMED
 
-  """취소됨 — 고객 또는 운영자에 의해 취소"""
+  """취소됨: 고객 또는 운영자가 취소"""
   CANCELLED
 
-  """완료됨 — 여행이 종료됨"""
+  """완료됨: 여행이 종료됨"""
   COMPLETED
 }
 
@@ -123,7 +123,7 @@ type Address {
 }
 
 """
-객실 유형 — 크루즈별로 정의된 객실 카테고리 및 가격 정보
+객실 유형: 크루즈별로 정의된 객실 카테고리와 가격 정보
 """
 type RoomType {
   """객실 유형 코드"""
@@ -146,7 +146,7 @@ type RoomType {
 }
 
 """
-크루즈 상품 — 항해 일정, 출발항, 객실 정보를 포함한 여행 상품
+크루즈 상품: 항해 일정, 출발항, 객실 정보가 담긴 여행 상품
 """
 type Cruise {
   """크루즈 고유 ID (예: CRUISE-001)"""
@@ -181,7 +181,7 @@ type Cruise {
 }
 
 """
-고객 — 예약 주체가 되는 여행자 정보
+고객: 예약 주체가 되는 여행자 정보
 """
 type Customer {
   """고객 고유 ID (이메일 주소)"""
@@ -227,8 +227,8 @@ type BookedRoom {
 }
 
 """
-예약 — 고객과 크루즈를 연결하는 핵심 도메인 객체.
-예약 생성 시 크루즈와 고객이 실제로 존재하는지 검증합니다.
+예약: 고객과 크루즈를 연결하는 도메인 객체.
+예약을 만들 때 크루즈와 고객이 실제로 있는지 검증합니다.
 """
 type Booking {
   """예약 고유 ID (자동 증가 정수)"""
@@ -339,7 +339,7 @@ type DeletePayload {
 
 """
 크루즈 목록 필터 입력
-모든 필드는 선택 사항이며, 복수 조건 지정 시 AND로 결합됩니다.
+모든 필드는 선택 사항이며, 조건을 여러 개 지정하면 AND로 묶습니다.
 """
 input CruiseFilterInput {
   """출발일 이후 (YYYY-MM-DD, 이상)"""
@@ -498,12 +498,12 @@ input BookedRoomInput {
 # ── Root Types ─────────────────────────────────────────────────────────────────
 
 """
-# Query — 데이터 조회
+# Query: 데이터 조회
 
 모든 Query는 읽기 전용이며 데이터를 변경하지 않습니다.
 
 ## 연관 데이터 자동 로딩
-GraphQL의 장점을 활용하여 하나의 쿼리로 연관 데이터를 모두 가져올 수 있습니다:
+쿼리 하나로 연관 데이터를 모두 가져올 수 있습니다:
 ```graphql
 query {
   booking(bookingID: "1001") {
@@ -519,7 +519,7 @@ type Query {
 
   """
   전체 크루즈 목록을 조회합니다.
-  필터 및 페이지네이션을 지원합니다.
+  필터와 페이지네이션을 지원합니다.
 
   **예시:**
   ```graphql
@@ -540,8 +540,8 @@ type Query {
   ): CruiseConnection!
 
   """
-  특정 크루즈를 ID로 조회합니다.
-  존재하지 않으면 null을 반환합니다.
+  ID로 크루즈를 조회합니다.
+  없으면 null을 반환합니다.
 
   **예시:**
   ```graphql
@@ -563,7 +563,7 @@ type Query {
 
   """
   전체 고객 목록을 조회합니다.
-  필터 및 페이지네이션을 지원합니다.
+  필터와 페이지네이션을 지원합니다.
 
   **예시:**
   ```graphql
@@ -584,8 +584,8 @@ type Query {
   ): CustomerConnection!
 
   """
-  특정 고객을 이메일 주소로 조회합니다.
-  존재하지 않으면 null을 반환합니다.
+  이메일 주소로 고객을 조회합니다.
+  없으면 null을 반환합니다.
 
   **예시:**
   ```graphql
@@ -636,8 +636,8 @@ type Query {
   ): BookingConnection!
 
   """
-  특정 예약을 ID로 조회합니다.
-  존재하지 않으면 null을 반환합니다.
+  ID로 예약을 조회합니다.
+  없으면 null을 반환합니다.
 
   **예시:**
   ```graphql
@@ -662,7 +662,7 @@ type Query {
 
   """
   전체 Product 목록을 조회합니다.
-  상태, 공개 범위, 카테고리, 이름 검색 필터 및 페이지네이션을 지원합니다.
+  상태, 공개 범위, 카테고리, 이름 검색 필터와 페이지네이션을 지원합니다.
 
   **예시:**
   ```graphql
@@ -749,13 +749,13 @@ type Query {
 }
 
 """
-# Mutation — 데이터 변경
+# Mutation: 데이터 변경
 
 Mutation은 데이터를 생성, 수정, 삭제합니다.
-모든 Mutation은 성공 여부와 메시지를 포함하는 Payload 타입을 반환합니다.
+모든 Mutation은 성공 여부와 메시지가 담긴 Payload 타입을 반환합니다.
 
 ## 에러 처리
-- 존재하지 않는 리소스 참조 → 에러 반환 (success: false)
+- 없는 리소스 참조 → 에러 반환 (success: false)
 - 중복 데이터 생성 시도 → 에러 반환 (success: false)
 - 유효하지 않은 입력 → GraphQL 유효성 검사 에러
 """
@@ -764,7 +764,7 @@ type Mutation {
 
   """
   새 고객을 등록합니다.
-  같은 이메일 주소의 고객이 이미 존재하면 에러를 반환합니다.
+  같은 이메일 주소의 고객이 이미 있으면 에러를 반환합니다.
 
   **예시:**
   ```graphql
@@ -796,7 +796,7 @@ type Mutation {
 
   """
   기존 고객 정보를 수정합니다.
-  수정할 필드만 입력하면 됩니다 (나머지 필드 유지).
+  수정할 필드만 입력하면 됩니다. 나머지 필드는 그대로 둡니다.
 
   **예시:**
   ```graphql
@@ -843,7 +843,7 @@ type Mutation {
 
   """
   새 예약을 생성합니다.
-  지정한 cruiseID와 customerID가 실제로 존재하는지 검증합니다.
+  지정한 cruiseID와 customerID가 실제로 있는지 검증합니다.
   크루즈의 roomTypes에 해당 roomID가 있는지도 확인합니다.
 
   **예시:**
@@ -920,8 +920,8 @@ type Mutation {
   # ── Product Mutations ─────────────────────────────────────────────────────
 
   """
-  새 Product를 생성합니다. 초안(DRAFT) 상태로 생성됩니다.
-  같은 name의 Product가 이미 존재하면 에러를 반환합니다.
+  새 Product를 초안(DRAFT) 상태로 생성합니다.
+  name이 같은 Product가 이미 있으면 에러를 반환합니다.
 
   **예시:**
   ```graphql
@@ -946,7 +946,7 @@ type Mutation {
   ): ProductPayload!
 
   """
-  기존 Product를 수정합니다. DRAFT 또는 REJECTED 상태에서만 수정 가능합니다.
+  기존 Product를 수정합니다. DRAFT 또는 REJECTED 상태에서만 수정할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -968,7 +968,7 @@ type Mutation {
 
   """
   Product를 검토 요청(REVIEW) 상태로 제출합니다.
-  DRAFT 상태에서만 요청 가능합니다.
+  DRAFT 상태에서만 요청할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -990,7 +990,7 @@ type Mutation {
 
   """
   Product를 게시(PUBLISHED) 상태로 배포합니다.
-  REVIEW 상태에서만 배포 가능합니다.
+  REVIEW 상태에서만 배포할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -1009,7 +1009,7 @@ type Mutation {
 
   """
   Product를 거절(REJECTED) 상태로 전환합니다.
-  REVIEW 상태에서만 거절 가능합니다.
+  REVIEW 상태에서만 거절할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -1031,7 +1031,7 @@ type Mutation {
 
   """
   Product를 사용 중단(DEPRECATED) 상태로 전환합니다.
-  PUBLISHED 상태에서만 가능합니다.
+  PUBLISHED 상태에서만 할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -1050,7 +1050,7 @@ type Mutation {
 
   """
   Product를 삭제합니다.
-  DRAFT 또는 REJECTED 상태에서만 삭제 가능합니다. (PUBLISHED 보호)
+  DRAFT 또는 REJECTED 상태에서만 삭제할 수 있습니다. (PUBLISHED 보호)
 
   **예시:**
   ```graphql
@@ -1071,9 +1071,9 @@ type Mutation {
   # ── Plan Mutations ────────────────────────────────────────────────────────
 
   """
-  새 Plan을 생성합니다. 초안(DRAFT) 상태로 생성됩니다.
-  지정한 productID의 Product가 존재해야 합니다.
-  같은 Product 내에 동일한 name의 Plan이 있으면 에러를 반환합니다.
+  새 Plan을 초안(DRAFT) 상태로 생성합니다.
+  지정한 productID의 Product가 있어야 합니다.
+  같은 Product 안에 name이 같은 Plan이 있으면 에러를 반환합니다.
 
   **예시:**
   ```graphql
@@ -1100,7 +1100,7 @@ type Mutation {
   ): PlanPayload!
 
   """
-  기존 Plan을 수정합니다. DRAFT 또는 REJECTED 상태에서만 수정 가능합니다.
+  기존 Plan을 수정합니다. DRAFT 또는 REJECTED 상태에서만 수정할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -1122,7 +1122,7 @@ type Mutation {
 
   """
   Plan을 검토 요청(REVIEW) 상태로 제출합니다.
-  DRAFT 상태에서만 요청 가능합니다.
+  DRAFT 상태에서만 요청할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -1141,7 +1141,7 @@ type Mutation {
 
   """
   Plan을 게시(PUBLISHED) 상태로 배포합니다.
-  REVIEW 상태에서만 배포 가능합니다.
+  REVIEW 상태에서만 배포할 수 있습니다.
   연결된 Product가 PUBLISHED 상태가 아니어도 독립적으로 배포할 수 있습니다.
 
   **예시:**
@@ -1161,7 +1161,7 @@ type Mutation {
 
   """
   Plan을 거절(REJECTED) 상태로 전환합니다.
-  REVIEW 상태에서만 거절 가능합니다.
+  REVIEW 상태에서만 거절할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -1201,7 +1201,7 @@ type Mutation {
 
   """
   Plan을 삭제합니다.
-  DRAFT 또는 REJECTED 상태에서만 삭제 가능합니다.
+  DRAFT 또는 REJECTED 상태에서만 삭제할 수 있습니다.
 
   **예시:**
   ```graphql
@@ -1221,13 +1221,13 @@ type Mutation {
 }
 
 """
-# Subscription — 실시간 이벤트
+# Subscription: 실시간 이벤트
 
-WebSocket을 통해 예약 변경 이벤트를 실시간으로 구독합니다.
-IBM API Connect의 AsyncAPI/WebSocket 지원과 연동 가능합니다.
+WebSocket으로 예약 변경 이벤트를 실시간 구독합니다.
+IBM API Connect의 AsyncAPI 기능은 Event Endpoint Management의 이벤트를 다루므로 이 WebSocket 연결에는 쓰지 않습니다.
 
 > **참고**: 이 서버는 in-memory PubSub으로 구현되어 있습니다.
-> 프로덕션 환경에서는 Redis PubSub 또는 Apache Kafka 연동을 권장합니다.
+> 프로덕션 환경에서는 Redis PubSub이나 Apache Kafka를 연동하는 것이 좋습니다.
 """
 type Subscription {
   """
@@ -1287,22 +1287,22 @@ type Subscription {
 
 """
 Product/Plan 상태.
-생성 시 draft에서 시작하여 단계별로 전이합니다.
+처음에는 draft로 만들어지고 단계별로 상태가 바뀝니다.
 """
 enum CatalogStatus {
-  """초안 — 작성 중이며 아직 검토 요청 전"""
+  """초안: 작성 중이며 아직 검토 요청 전"""
   DRAFT
 
-  """검토 중 — 관리자에 의한 검토 진행 중"""
+  """검토 중: 관리자가 검토하는 중"""
   REVIEW
 
-  """게시됨 — 구독자에게 공개"""
+  """게시됨: 구독자에게 공개"""
   PUBLISHED
 
-  """거절됨 — 검토에서 거절; draft로 재제출 가능"""
+  """거절됨: 검토에서 거절; draft로 재제출 가능"""
   REJECTED
 
-  """사용 중단됨 — 신규 구독 불가, 기존 구독은 유지"""
+  """사용 중단됨: 신규 구독 불가, 기존 구독은 유지"""
   DEPRECATED
 }
 
@@ -1310,13 +1310,13 @@ enum CatalogStatus {
 Product 공개 범위
 """
 enum ProductVisibility {
-  """공개 — 모든 사용자에게 노출"""
+  """공개: 모든 사용자에게 노출"""
   PUBLIC
 
-  """인증 사용자 전용 — 로그인한 사용자만 노출"""
+  """인증 사용자 전용: 로그인한 사용자만 노출"""
   AUTHENTICATED
 
-  """특정 사용자/조직만 — visibility list로 제어"""
+  """특정 사용자/조직만: visibility list로 제어"""
   CUSTOM
 }
 
@@ -1340,7 +1340,7 @@ enum RateLimitUnit {
 # ── Product / Plan Types ───────────────────────────────────────────────────────
 
 """
-Rate Limit 정책 — 단위 시간당 최대 호출 횟수
+Rate Limit 정책: 단위 시간당 최대 호출 횟수
 """
 type RateLimitPolicy {
   """최대 호출 횟수"""
@@ -1368,8 +1368,8 @@ type PlanPrice {
 }
 
 """
-Product — IBM API Connect에서 하나 이상의 API를 묶어 배포하는 상품 단위.
-Plan을 통해 다양한 가격·제한 정책을 제공합니다.
+Product: IBM API Connect에서 하나 이상의 API를 묶어 배포하는 상품 단위.
+Plan마다 가격과 호출 제한 정책을 다르게 정할 수 있습니다.
 """
 type Product {
   """Product 고유 ID (예: PROD-001)"""
@@ -1419,7 +1419,7 @@ type Product {
 }
 
 """
-Plan — Product에 연결되는 사용 정책.
+Plan: Product에 연결되는 사용 정책.
 요금, Rate Limit, 허용 기능 범위를 정의합니다.
 """
 type Plan {

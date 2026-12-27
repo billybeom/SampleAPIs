@@ -1,6 +1,6 @@
 # Keycloak Admin Console 설정 가이드
 
-IBM API Connect 12.1.1.2 + Keycloak 21.x 연동을 위한 단계별 설정 가이드입니다.
+IBM API Connect 12.1.1.5 + Keycloak 21.x 연동 설정을 단계별로 설명합니다.
 
 ---
 
@@ -10,7 +10,7 @@ IBM API Connect 12.1.1.2 + Keycloak 21.x 연동을 위한 단계별 설정 가�
 2. [Client 생성 (APIC 전용)](#2-client-생성-apic-전용)
 3. [Client Scope 설정](#3-client-scope-설정)
 4. [역할(Role) 생성](#4-역할role-생성)
-5. [사용자 생성 및 역할 할당](#5-사용자-생성-및-역할-할당)
+5. [사용자 생성과 역할 할당](#5-사용자-생성과-역할-할당)
 6. [Service Account (M2M) 설정](#6-service-account-m2m-설정)
 7. [Token 설정 (TTL, 클레임)](#7-token-설정-ttl-클레임)
 8. [IBM API Connect 연동 확인](#8-ibm-api-connect-연동-확인)
@@ -95,7 +95,7 @@ IBM API Connect가 Keycloak과 통신할 전용 Client를 생성합니다.
 | Web origins             | `https://mgmt.prod.example.com`                        |
 |                         | `https://portal.prod.example.com`                      |
 
-> ⚠️ `+` (wildcard) 사용은 개발 환경에만 허용. 운영은 반드시 명시적 URL 지정.
+> ⚠️ `+` (wildcard)는 개발 환경에서만 사용하세요. 운영 환경에는 반드시 URL을 직접 지정합니다.
 
 **Save** 클릭
 
@@ -169,7 +169,7 @@ API Connect에서 사용할 커스텀 스코프를 추가합니다.
 
 ---
 
-## 5. 사용자 생성 및 역할 할당
+## 5. 사용자 생성과 역할 할당
 
 ### 5-1. 테스트 사용자 생성
 
@@ -193,7 +193,7 @@ API Connect에서 사용할 커스텀 스코프를 추가합니다.
 
 1. Users → 사용자 선택 → **Role mapping** 탭
 2. **Assign role** → **Filter by realm roles** 선택
-3. 해당 역할 체크 → **Assign**
+3. 역할 체크 → **Assign**
 
 ---
 
@@ -277,7 +277,7 @@ curl https://keycloak.prod.example.com/realms/corp/.well-known/openid-configurat
 - `token_endpoint`
 - `introspection_endpoint`
 - `jwks_uri`
-- `issuer` → `keycloak-oauth-policy.yaml`의 `iss-claim`과 일치해야 함
+- `issuer` → `keycloak-oauth-policy.yaml`의 `iss-claim` 정규식과 일치해야 함
 
 ### 8-2. 토큰 인트로스펙션 테스트
 
@@ -313,26 +313,37 @@ apic login \
   --password "${ADMIN_PASSWORD}" \
   --realm admin/default-idp-1
 
+# 시크릿 변수를 치환하고(envsubst, gettext 패키지) User Registry와 OAuth Provider 문서를 나눔
+envsubst < apic/keycloak/keycloak-idp-prod.yaml \
+  | awk '/^---$/{n++; next} n==1{print > "user-registry.yaml"} n==2{print > "oauth-provider.yaml"}'
+
 # OIDC User Registry 등록
 apic user-registries:create \
   --server mgmt.prod.example.com \
   --org admin \
-  --yaml apic/keycloak/keycloak-idp-prod.yaml
+  user-registry.yaml
 
-# Third-Party OAuth Provider 등록
+# Third-party OAuth Provider 등록
 apic oauth-providers:create \
   --server mgmt.prod.example.com \
   --org admin \
-  --yaml apic/keycloak/keycloak-idp-prod.yaml
+  oauth-provider.yaml
+
+# 치환한 파일에는 시크릿이 들어 있으므로 삭제
+rm user-registry.yaml oauth-provider.yaml
 
 # 등록 확인
 apic user-registries:list --server mgmt.prod.example.com --org admin
 apic oauth-providers:list  --server mgmt.prod.example.com --org admin
 ```
 
+> **참고:** 매니페스트의 필드 이름은 API Connect 버전에 따라 다를 수 있습니다. 적용하기 전에 UI에서 Provider를 하나 등록하고 `apic oauth-providers:get` 출력과 비교하세요. UI 경로는 **API Manager > Resources > OAuth Providers > Add > Third party OAuth provider**입니다. 백엔드에 토큰을 그대로 전달하려면 **Authorization header pass through**를 켜야 합니다.
+>
+> Toolkit 12는 서버 인증서를 검증합니다. 사설 CA를 쓰는 서버라면 `apic login`에 `--certificate-authority ca.crt`를 추가하세요.
+
 ### 8-4. DataPower Gateway 배포 YAML에 OAuth Provider 참조
 
-각 API의 `x-ibm-configuration.security`에 등록된 OAuth Provider를 참조합니다:
+각 API의 security scheme에 `x-ibm-oauth-provider`로 등록한 OAuth Provider를 지정합니다. 게이트웨이가 assembly를 실행하기 전에 토큰을 검증합니다.
 
 ```yaml
 # API YAML 예시 (api2-salary-apic.yaml)
@@ -370,7 +381,7 @@ securityDefinitions:
 - [ ] 인트로스펙션 캐시 TTL 60초 동작 확인
 
 ### 운영 환경 (prod)
-- [ ] Realm `corp` 생성 및 HA 구성
+- [ ] Realm `corp` 생성과 HA 구성
 - [ ] Client `apic-prod` 생성 (Confidential, PKCE 강제)
 - [ ] Password grant 비활성화 확인
 - [ ] 공인 CA 또는 사내 CA TLS 인증서 적용
@@ -385,22 +396,22 @@ securityDefinitions:
 
 ## 10. 트러블슈팅
 
-### 증상: 401 Unauthorized — "JWT 클레임을 읽을 수 없습니다"
+### 증상: 401 Unauthorized ("JWT 클레임을 읽을 수 없습니다")
 
 **원인**: `jwt-validate` 정책이 실행되지 않았거나 `decoded.jwt` context 변수가 비어 있음
 
 **해결**:
 1. API assembly에 `jwt-validate` 정책이 포함되어 있는지 확인
-2. `jwk-url` 값이 Keycloak JWKS URI와 일치하는지 확인:
+2. JWKS를 조회하는 `invoke`의 `target-url`이 Keycloak JWKS URI와 일치하고, `jws-jwk`가 그 결과(`jwks.body`)를 가리키는지 확인:
    ```
    https://keycloak.example.com/realms/corp/protocol/openid-connect/certs
    ```
-3. `iss-claim` 값이 Keycloak issuer와 일치하는지 확인:
+3. `iss-claim` 정규식이 Keycloak issuer와 일치하는지 확인:
    ```bash
    curl https://keycloak.example.com/realms/corp/.well-known/openid-configuration | jq .issuer
    ```
 
-### 증상: 403 Forbidden — "역할이 없습니다"
+### 증상: 403 Forbidden ("역할이 없습니다")
 
 **원인**: Keycloak JWT에 `realm_access.roles` 클레임이 없거나 역할 미할당
 
@@ -412,7 +423,7 @@ securityDefinitions:
 2. Keycloak Admin Console → Users → Role mapping 에서 역할 할당 확인
 3. Client Scope의 **realm roles** 매퍼가 `Add to access token: ON` 인지 확인
 
-### 증상: 인트로스펙션 오류 — DataPower가 Keycloak에 연결 실패
+### 증상: 인트로스펙션 오류 (DataPower가 Keycloak에 연결 실패)
 
 **원인**: TLS 인증서 문제 또는 네트워크 정책
 
@@ -420,15 +431,15 @@ securityDefinitions:
 1. DataPower에서 Keycloak URL 접근 가능 여부 확인
 2. TLS Profile이 올바른 CA 인증서를 포함하는지 확인
 3. 개발 환경에서 임시로 TLS 검증 비활성화:
-   - API Manager → Resources → TLS Client Profiles → 해당 프로파일 → **Verify server certificate**: OFF
+   - API Manager → Resources → TLS Client Profiles → 프로파일 → **Verify server certificate**: OFF
 
 ### 증상: 토큰 캐시로 인해 폐기된 토큰이 유효하게 처리됨
 
-**원인**: `introspect_cache_ttl` 내에 토큰이 폐기되었으나 캐시된 결과 반환
+**원인**: `introspect_cache_ttl` 안에 토큰이 폐기되었지만 캐시된 결과를 반환
 
 **해결**:
 - 개발 환경: `introspect_cache_type: no-cache` 설정
-- 운영 환경: `introspect_cache_ttl` 값을 줄이되 성능과 균형 조정
+- 운영 환경: 성능을 확인하면서 `introspect_cache_ttl` 값을 줄임
 - 즉시 반영이 필요한 경우: DataPower 캐시 수동 플러시
 
 ### 증상: "aud claim mismatch" 오류
@@ -441,4 +452,4 @@ securityDefinitions:
    echo "${ACCESS_TOKEN}" | cut -d. -f2 | base64 -d | jq '.aud'
    ```
 2. Keycloak Client → Settings → **Audiences** 탭에서 audience 확인
-3. `keycloak-oauth-policy.yaml`의 `aud-claim` 값을 실제 `aud`와 맞춤
+3. `keycloak-oauth-policy.yaml`의 `aud-claim` 정규식을 실제 `aud`와 맞춤

@@ -1,4 +1,4 @@
-// In-memory 카탈로그 데이터 스토어 — api1-library
+// In-memory 카탈로그 데이터 스토어: api1-library
 // Product 와 Plan 도메인을 관리합니다.
 //
 // 상태 흐름:
@@ -11,7 +11,7 @@ let products = [
     id: "PROD-001",
     name: "library-api-product",
     title: "Library Management API Product",
-    description: "도서관 도서/대출 관리 API를 포함하는 기본 상품입니다.",
+    description: "도서관 도서/대출 관리 API가 들어 있는 기본 상품입니다.",
     version: "1.0.0",
     status: "published",      // draft | review | published | rejected | deprecated
     visibility: "public",     // public | authenticated | custom
@@ -26,7 +26,7 @@ let products = [
     id: "PROD-002",
     name: "library-premium-product",
     title: "Library Premium API Product",
-    description: "고급 도서 분석 및 추천 기능이 포함된 프리미엄 상품입니다.",
+    description: "고급 도서 분석과 추천 기능이 들어 있는 프리미엄 상품입니다.",
     version: "1.0.0",
     status: "draft",
     visibility: "authenticated",
@@ -46,7 +46,7 @@ let plans = [
     productId: "PROD-001",   // 연결된 Product
     name: "free",
     title: "무료 체험 플랜",
-    description: "분당 10회 호출 제한의 무료 플랜입니다. 개발·테스트 용도에 적합합니다.",
+    description: "분당 10회까지 호출할 수 있는 무료 플랜입니다. 개발과 테스트에 알맞습니다.",
     rateLimit: { count: 10, interval: 1, unit: "minute" },
     burstLimit: null,
     price: { amount: 0, currency: "KRW", billingPeriod: null },
@@ -61,7 +61,7 @@ let plans = [
     productId: "PROD-001",
     name: "standard",
     title: "표준 플랜",
-    description: "분당 100회 호출 가능한 표준 플랜입니다.",
+    description: "분당 100회까지 호출할 수 있는 표준 플랜입니다.",
     rateLimit: { count: 100, interval: 1, unit: "minute" },
     burstLimit: { count: 150, interval: 1, unit: "minute" },
     price: { amount: 29000, currency: "KRW", billingPeriod: "monthly" },
@@ -132,7 +132,7 @@ function updateProduct(id, updates) {
 }
 
 /**
- * Product 상태 전이 — 허용되지 않은 전이는 에러 문자열을 반환합니다.
+ * Product 상태 전이: 허용되지 않은 전이는 에러 문자열을 반환합니다.
  * @returns {{ ok: boolean, reason?: string }}
  */
 function transitionProductStatus(id, nextStatus, note) {

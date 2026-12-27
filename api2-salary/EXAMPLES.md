@@ -1,24 +1,24 @@
-# 💰 Salary Management API — 상세 사용 예시
+# 💰 Salary Management API: 상세 사용 예시
 
 > 서버가 `http://localhost:8000` 에서 실행 중이고,  
-> Keycloak이 `http://localhost:8080` 에서 운영 중인 것을 전제합니다.
+> Keycloak이 `http://localhost:8080` 에서 실행 중이어야 합니다.
 
 ---
 
 ## 목차
 
 1. [Keycloak 토큰 발급](#1-keycloak-토큰-발급)
-2. [인증 정보 확인 — /auth/me](#2-인증-정보-확인--authme)
+2. [인증 정보 확인: /auth/me](#2-인증-정보-확인-authme)
 3. [Keycloak 연결 상태 확인](#3-keycloak-연결-상태-확인)
-4. [본인 연봉 조회 — /salaries/me](#4-본인-연봉-조회--salariesme)
-5. [연봉 목록 조회 — 역할별 범위 차이](#5-연봉-목록-조회--역할별-범위-차이)
+4. [본인 연봉 조회: /salaries/me](#4-본인-연봉-조회-salariesme)
+5. [연봉 목록 조회: 역할별 범위 차이](#5-연봉-목록-조회-역할별-범위-차이)
 6. [특정 연봉 레코드 조회](#6-특정-연봉-레코드-조회)
-7. [연봉 수정 — 역할별 권한 차이](#7-연봉-수정--역할별-권한-차이)
-8. [연봉 레코드 삭제 — 퇴사 처리](#8-연봉-레코드-삭제--퇴사-처리)
-9. [권한 없음 — 403 케이스 모음](#9-권한-없음--403-케이스-모음)
-10. [인증 실패 — 401 케이스 모음](#10-인증-실패--401-케이스-모음)
+7. [연봉 수정: 역할별 권한 차이](#7-연봉-수정-역할별-권한-차이)
+8. [연봉 레코드 삭제: 퇴사 처리](#8-연봉-레코드-삭제-퇴사-처리)
+9. [권한 없음: 403 케이스 모음](#9-권한-없음-403-케이스-모음)
+10. [인증 실패: 401 케이스 모음](#10-인증-실패-401-케이스-모음)
 11. [JWKS 캐시 관리](#11-jwks-캐시-관리)
-12. [연속 시나리오 — 신입 입사부터 퇴사 처리까지](#12-연속-시나리오--신입-입사부터-퇴사-처리까지)
+12. [연속 시나리오: 신입 입사부터 퇴사 처리까지](#12-연속-시나리오-신입-입사부터-퇴사-처리까지)
 13. [Python requests 예시](#13-python-requests-예시)
 14. [JavaScript fetch 예시](#14-javascript-fetch-예시)
 
@@ -103,7 +103,7 @@ TOKEN_HR=$(curl -s -X POST \
 
 ### 1-7. Client Credentials Grant (서비스 계정 방식)
 
-시스템 간 통신 시 사용자 없이 서비스 계정으로 토큰 발급:
+시스템끼리 통신할 때는 사용자 없이 서비스 계정으로 토큰을 발급받습니다:
 
 ```bash
 # Keycloak에서 hr-service 서비스 계정에 hr_system 역할 할당 필요
@@ -118,9 +118,9 @@ TOKEN_SVC=$(curl -s -X POST \
 
 ---
 
-## 2. 인증 정보 확인 — /auth/me
+## 2. 인증 정보 확인: /auth/me
 
-토큰이 올바르게 설정되었는지, Salary API가 어떻게 역할을 해석하는지 확인합니다.
+토큰이 제대로 설정됐는지, Salary API가 역할을 어떻게 해석하는지 확인합니다.
 
 ### 2-1. alice (employee) 토큰 확인
 
@@ -241,11 +241,11 @@ curl -s -X POST ${SALARY_API}/auth/jwks-refresh
 
 ---
 
-## 4. 본인 연봉 조회 — /salaries/me
+## 4. 본인 연봉 조회: /salaries/me
 
-역할에 관계없이 **본인 연봉**을 조회하는 가장 기본적인 엔드포인트입니다.
+역할과 관계없이 **본인 연봉**을 조회하는 가장 기본적인 엔드포인트입니다.
 
-### 4-1. alice (사원) — 본인 연봉
+### 4-1. alice (사원): 본인 연봉
 
 ```bash
 curl -s ${SALARY_API}/salaries/me \
@@ -268,7 +268,7 @@ curl -s ${SALARY_API}/salaries/me \
 
 > 총 연봉: 72,000,000 + 5,000,000 = **77,000,000원**
 
-### 4-2. dave (팀장) — 본인 연봉
+### 4-2. dave (팀장): 본인 연봉
 
 ```bash
 curl -s ${SALARY_API}/salaries/me \
@@ -289,7 +289,7 @@ curl -s ${SALARY_API}/salaries/me \
 }
 ```
 
-### 4-3. hr_system — 본인 연봉 조회 (레코드 없음)
+### 4-3. hr_system: 본인 연봉 조회 (레코드 없음)
 
 ```bash
 curl -s ${SALARY_API}/salaries/me \
@@ -306,11 +306,11 @@ curl -s ${SALARY_API}/salaries/me \
 
 ---
 
-## 5. 연봉 목록 조회 — 역할별 범위 차이
+## 5. 연봉 목록 조회: 역할별 범위 차이
 
-`GET /salaries` 는 **같은 엔드포인트**이지만 역할에 따라 반환 범위가 달라집니다.
+`GET /salaries` 는 **같은 엔드포인트**이지만 역할에 따라 돌려주는 범위가 다릅니다.
 
-### 5-1. alice (employee) — 본인 것만 반환
+### 5-1. alice (employee): 본인 것만 반환
 
 ```bash
 curl -s ${SALARY_API}/salaries \
@@ -335,7 +335,7 @@ curl -s ${SALARY_API}/salaries \
 }
 ```
 
-### 5-2. bob (employee) — 본인 것만 반환
+### 5-2. bob (employee): 본인 것만 반환
 
 ```bash
 curl -s ${SALARY_API}/salaries \
@@ -360,7 +360,7 @@ curl -s ${SALARY_API}/salaries \
 }
 ```
 
-### 5-3. dave (manager, engineering) — engineering 팀 전체 반환
+### 5-3. dave (manager, engineering): engineering 팀 전체 반환
 
 ```bash
 curl -s ${SALARY_API}/salaries \
@@ -396,10 +396,10 @@ curl -s ${SALARY_API}/salaries \
 }
 ```
 
-> Dave(팀장)는 engineering 팀 3명의 연봉 전체를 볼 수 있습니다.  
-> carol(marketing)은 다른 팀이므로 포함되지 않습니다.
+> Dave(팀장)는 engineering 팀 3명의 연봉을 모두 볼 수 있습니다.  
+> carol(marketing)은 다른 팀이라 나오지 않습니다.
 
-### 5-4. eve (manager, marketing) — marketing 팀 전체 반환
+### 5-4. eve (manager, marketing): marketing 팀 전체 반환
 
 ```bash
 curl -s ${SALARY_API}/salaries \
@@ -428,7 +428,7 @@ curl -s ${SALARY_API}/salaries \
 }
 ```
 
-### 5-5. hr_system — 전체 5명 모두 반환
+### 5-5. hr_system: 전체 5명 모두 반환
 
 ```bash
 curl -s ${SALARY_API}/salaries \
@@ -452,7 +452,7 @@ curl -s ${SALARY_API}/salaries \
 
 ## 6. 특정 연봉 레코드 조회
 
-### 6-1. alice가 본인 레코드 조회 (s001) — 성공
+### 6-1. alice가 본인 레코드 조회 (s001): 성공
 
 ```bash
 curl -s ${SALARY_API}/salaries/s001 \
@@ -473,7 +473,7 @@ curl -s ${SALARY_API}/salaries/s001 \
 }
 ```
 
-### 6-2. dave(팀장)가 팀원 alice 레코드 조회 — 성공
+### 6-2. dave(팀장)가 팀원 alice 레코드 조회: 성공
 
 ```bash
 curl -s ${SALARY_API}/salaries/s001 \
@@ -493,7 +493,7 @@ curl -s ${SALARY_API}/salaries/s001 \
 }
 ```
 
-### 6-3. hr_system이 임의 레코드 조회 — 성공
+### 6-3. hr_system이 임의 레코드 조회: 성공
 
 ```bash
 curl -s ${SALARY_API}/salaries/s003 \
@@ -515,7 +515,7 @@ curl -s ${SALARY_API}/salaries/s003 \
 
 ---
 
-## 7. 연봉 수정 — 역할별 권한 차이
+## 7. 연봉 수정: 역할별 권한 차이
 
 ### 7-1. alice(사원)가 본인 연봉 수정
 
@@ -619,10 +619,10 @@ curl -s -X PATCH ${SALARY_API}/salaries/s003 \
 
 ---
 
-## 8. 연봉 레코드 삭제 — 퇴사 처리
+## 8. 연봉 레코드 삭제: 퇴사 처리
 
 `DELETE /salaries/:id` 는 **hr_system 역할만** 호출할 수 있습니다.  
-일반적인 사용 사례: 퇴사 처리 워크플로우에서 HR 시스템이 자동 호출합니다.
+주로 퇴사 처리 워크플로우에서 HR 시스템이 자동으로 호출합니다.
 
 ### 8-1. hr_system이 alice 레코드 삭제 (퇴사 처리)
 
@@ -685,7 +685,7 @@ curl -s -X DELETE ${SALARY_API}/salaries/s001 \
 
 ---
 
-## 9. 권한 없음 — 403 케이스 모음
+## 9. 권한 없음: 403 케이스 모음
 
 ### 9-1. alice(사원)가 타인 레코드 조회 시도
 
@@ -719,7 +719,7 @@ curl -s ${SALARY_API}/salaries/s003 \
 
 **HTTP Status: `403 Forbidden`**
 
-> dave는 engineering 팀 전체를 볼 수 있지만, marketing 팀(carol, eve)은 접근 불가합니다.
+> dave는 engineering 팀 전체를 볼 수 있지만, marketing 팀(carol, eve)은 볼 수 없습니다.
 
 ### 9-3. alice(사원)가 타인 연봉 수정 시도
 
@@ -787,7 +787,7 @@ curl -s -X DELETE ${SALARY_API}/salaries/s002 \
 
 ### 9-7. 역할 없는 토큰으로 접근
 
-Keycloak에서 아무 역할도 부여받지 않은 사용자의 토큰:
+Keycloak에서 역할을 하나도 받지 않은 사용자의 토큰:
 
 ```bash
 curl -s ${SALARY_API}/salaries \
@@ -804,7 +804,7 @@ curl -s ${SALARY_API}/salaries \
 
 ---
 
-## 10. 인증 실패 — 401 케이스 모음
+## 10. 인증 실패: 401 케이스 모음
 
 ### 10-1. 토큰 없이 요청
 
@@ -935,12 +935,12 @@ curl -s -X POST ${SALARY_API}/auth/jwks-refresh
 }
 ```
 
-> **참고:** 정상적인 키 롤오버 상황에서는 API가 자동으로 캐시를 무효화하고 재조회합니다.  
-> 수동 갱신은 즉시 반영이 필요한 경우에만 사용하세요.
+> **참고:** 키 롤오버가 정상적으로 진행되면 API가 알아서 캐시를 비우고 다시 조회합니다.  
+> 수동 갱신은 바로 반영해야 할 때만 사용하세요.
 
 ---
 
-## 12. 연속 시나리오 — 신입 입사부터 퇴사 처리까지
+## 12. 연속 시나리오: 신입 입사부터 퇴사 처리까지
 
 ```bash
 SALARY_API=http://localhost:8000
@@ -960,8 +960,8 @@ TOKEN_ALICE=$(get_token alice alice123)
 TOKEN_DAVE=$(get_token dave dave123)
 TOKEN_HR=$(get_token hr_system hrsecret)
 
-# ── Step 1: 신입 frank 입사 — HR이 연봉 레코드 추가 ─────────────────────────
-# (이 예시에서는 store.py에 직접 추가하는 방식 — 실제는 DB INSERT)
+# ── Step 1: 신입 frank 입사 (HR이 연봉 레코드 추가) ─────────────────────────
+# (이 예시에서는 store.py에 직접 추가하는 방식, 실제는 DB INSERT)
 echo "=== Step 1: frank 입사 처리 ==="
 echo "Keycloak에서 frank 사용자 생성 후 sub(UUID) 확인 필요"
 echo "store.py에 frank의 연봉 레코드를 employee_id=<frank_sub>로 추가"
@@ -979,7 +979,7 @@ echo "=== Step 3: dave가 engineering 팀 전체 연봉 조회 ==="
 curl -s ${SALARY_API}/salaries \
   -H "Authorization: Bearer ${TOKEN_DAVE}"
 
-# ── Step 4: 연말 인사 — dave가 alice 연봉 인상 ───────────────────────────────
+# ── Step 4: 연말 인사 (dave가 alice 연봉 인상) ───────────────────────────────
 echo ""
 echo "=== Step 4: alice 연봉 인상 (72M → 78M) ==="
 curl -s -X PATCH ${SALARY_API}/salaries/s001 \
@@ -1005,7 +1005,7 @@ echo "=== Step 7: hr_system 전체 연봉 감사 ==="
 curl -s ${SALARY_API}/salaries \
   -H "Authorization: Bearer ${TOKEN_HR}"
 
-# ── Step 8: bob 퇴사 처리 — HR이 연봉 레코드 삭제 ────────────────────────────
+# ── Step 8: bob 퇴사 처리 (HR이 연봉 레코드 삭제) ────────────────────────────
 echo ""
 echo "=== Step 8: bob 퇴사 처리 (DELETE) ==="
 curl -s -X DELETE ${SALARY_API}/salaries/s002 \
@@ -1014,7 +1014,7 @@ curl -s -X DELETE ${SALARY_API}/salaries/s002 \
 # ── Step 9: 퇴사 후 bob이 접속 시도 (Keycloak에서 계정 비활성화 필요) ─────────
 echo ""
 echo "=== Step 9: 퇴사 후 bob 토큰으로 접근 시도 ==="
-echo "Keycloak에서 계정 비활성화 또는 세션 만료 후에는 토큰 발급 자체가 차단됩니다."
+echo "Keycloak에서 계정을 비활성화하거나 세션이 만료되면 토큰 발급부터 막힙니다."
 
 # ── Step 10: HR이 삭제 후 최종 인원 확인 ─────────────────────────────────────
 echo ""
@@ -1207,7 +1207,7 @@ main().catch(console.error);
 
 ## Postman Collection 설정 (참고)
 
-Postman을 사용하는 경우 다음 환경 변수를 설정하세요:
+Postman을 쓴다면 다음 환경 변수를 설정하세요:
 
 | Variable | Value |
 |----------|-------|

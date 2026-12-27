@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# install.sh — Tours Management API (api3-tours) Linux VM 설치 스크립트
+# install.sh: Tours Management API (api3-tours) Linux VM 설치 스크립트
 # 대상 OS : RHEL 8/9, Rocky Linux 8/9, Ubuntu 22.04 LTS
 # 실행 권한: sudo 또는 root
 # =============================================================================

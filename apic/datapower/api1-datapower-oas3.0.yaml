@@ -1,6 +1,6 @@
 # =============================================================================
-# IBM API Connect — DataPower API Gateway
-# API 1: Library Management API (인증 없음, 직관적 CRUD)
+# IBM API Connect DataPower API Gateway
+# API 1: Library Management API (인증 없음, 간단한 CRUD)
 # Specification: OpenAPI 3.0 (OAS 3.0.3)
 # =============================================================================
 
@@ -8,7 +8,7 @@ openapi: "3.0.3"
 info:
   title: Library Management API
   description: |
-    도서관 도서/대출 관리 REST API — DataPower API Gateway 샘플 (인증 없음)
+    도서관 도서/대출 관리 REST API: DataPower API Gateway 샘플 (인증 없음)
     백엔드: http://library-api:3000
   version: "1.0.0"
   x-ibm-name: library-management-api-dp-oas3
@@ -27,11 +27,9 @@ x-ibm-configuration:
 
   assembly:
     execute:
-      - rate-limit:
-          version: 2.0.0
-          title: Rate Limit
-          source: plan
-          reject-message: 요청 한도를 초과했습니다. 잠시 후 다시 시도하세요.
+      # 호출 한도는 API를 담은 Plan에서 정한다. 게이트웨이가 assembly 실행 전에 Plan 한도를
+      # 자동으로 적용하므로 여기에 정책을 따로 넣지 않는다. 한도를 추가로 걸 때만
+      # ratelimit 정책(source: plan-named, gateway-named 등)을 사용한다.
       - set-variable:
           version: 2.0.0
           title: Set Gateway Headers
@@ -45,11 +43,13 @@ x-ibm-configuration:
       - invoke:
           version: 2.2.0
           title: Invoke Library Backend
-          target-url: $(target-url)$(request.path)$(request.search)
+          target-url: $(target-url)$(api.operation.path)
           verb: keep
           follow-redirects: false
           timeout: 30
-          output: message
+          parameter-control:          # 쿼리 파라미터를 백엔드로 모두 전달
+            type: blocklist
+            values: []
 
     catch:
       - errors: [ConnectionError]
@@ -72,7 +72,9 @@ x-ibm-configuration:
       encoded: false
 
   cors:
-    enabled: true
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경
 
 paths:
   /books:

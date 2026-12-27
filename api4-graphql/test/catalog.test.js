@@ -1,12 +1,12 @@
-// 카탈로그(Product/Plan) 통합 테스트 — api4-graphql
+// 카탈로그(Product/Plan) 통합 테스트: api4-graphql
 // Node.js 내장 테스트 러너 사용: node --test test/catalog.test.js
 //
 // 테스트 범위:
-//   1. 데이터 스토어 — 시드 데이터, CRUD, 상태 전이
+//   1. 데이터 스토어: 시드 데이터, CRUD, 상태 전이
 //   2. GraphQL Query — products, product, plans, plan
-//   3. GraphQL Mutation — createProduct, 배포 흐름(submit→publish), reject, deprecate
-//   4. GraphQL Mutation — createPlan, 배포 흐름, 연관 관계
-//   5. 에러 케이스 — 중복 name, 존재하지 않는 ID, 잘못된 상태 전이
+//   3. GraphQL Mutation: createProduct, 배포 흐름(submit→publish), reject, deprecate
+//   4. GraphQL Mutation: createPlan, 배포 흐름, 연관 관계
+//   5. 에러 케이스: 중복 name, 없는 ID, 잘못된 상태 전이
 
 "use strict";
 
@@ -15,7 +15,7 @@ const test   = require("node:test");
 
 // ── 스토어 직접 테스트 (단위) ─────────────────────────────────────────────────
 
-test("스토어 — Product 시드 데이터 존재 확인", () => {
+test("스토어: Product 시드 데이터 존재 확인", () => {
   // 테스트마다 fresh require를 위해 캐시 클리어
   delete require.cache[require.resolve("../src/data/store")];
   const store = require("../src/data/store");
@@ -26,7 +26,7 @@ test("스토어 — Product 시드 데이터 존재 확인", () => {
   assert.strictEqual(products[0].status, "published");
 });
 
-test("스토어 — Plan 시드 데이터 존재 확인", () => {
+test("스토어: Plan 시드 데이터 존재 확인", () => {
   delete require.cache[require.resolve("../src/data/store")];
   const store = require("../src/data/store");
 
@@ -36,7 +36,7 @@ test("스토어 — Plan 시드 데이터 존재 확인", () => {
   assert.strictEqual(plans[0].productID, "PROD-001");
 });
 
-test("스토어 — Product CRUD 전체 흐름", () => {
+test("스토어: Product CRUD 전체 흐름", () => {
   delete require.cache[require.resolve("../src/data/store")];
   const store = require("../src/data/store");
 
@@ -63,7 +63,7 @@ test("스토어 — Product CRUD 전체 흐름", () => {
   assert.strictEqual(store.getProduct(p.productID), null);
 });
 
-test("스토어 — Product 상태 전이 흐름 (draft→review→published)", () => {
+test("스토어: Product 상태 전이 흐름 (draft→review→published)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   const store = require("../src/data/store");
 
@@ -96,7 +96,7 @@ test("스토어 — Product 상태 전이 흐름 (draft→review→published)", 
   assert.strictEqual(store.getProduct(p.productID).status, "deprecated");
 });
 
-test("스토어 — Product 잘못된 상태 전이 거부", () => {
+test("스토어: Product 잘못된 상태 전이 거부", () => {
   delete require.cache[require.resolve("../src/data/store")];
   const store = require("../src/data/store");
 
@@ -106,7 +106,7 @@ test("스토어 — Product 잘못된 상태 전이 거부", () => {
   assert.ok(res.reason.includes("전이할 수 없습니다"), "에러 메시지가 포함되어야 합니다.");
 });
 
-test("스토어 — Product reject 후 재제출 흐름", () => {
+test("스토어: Product reject 후 재제출 흐름", () => {
   delete require.cache[require.resolve("../src/data/store")];
   const store = require("../src/data/store");
 
@@ -134,7 +134,7 @@ test("스토어 — Product reject 후 재제출 흐름", () => {
   assert.strictEqual(current.rejectionReason, null, "재제출 시 rejectionReason이 초기화되어야 합니다.");
 });
 
-test("스토어 — Plan CRUD 전체 흐름", () => {
+test("스토어: Plan CRUD 전체 흐름", () => {
   delete require.cache[require.resolve("../src/data/store")];
   const store = require("../src/data/store");
 
@@ -150,7 +150,7 @@ test("스토어 — Plan CRUD 전체 흐름", () => {
     approvalRequired: false,
   });
 
-  assert.ok(plan.planID.startsWith("PLAN-"), "생성된 planID는 PLAN-로 시작해야 합니다.");
+  assert.ok(plan.planID.startsWith("PLAN-"), "생성된 planID는 PLAN-으로 시작해야 합니다.");
   assert.strictEqual(plan.status, "draft");
   assert.strictEqual(plan.productID, "PROD-001");
 
@@ -163,7 +163,7 @@ test("스토어 — Plan CRUD 전체 흐름", () => {
   assert.strictEqual(store.getPlan(plan.planID), null);
 });
 
-test("스토어 — Plan 상태 전이 흐름 (draft→review→published)", () => {
+test("스토어: Plan 상태 전이 흐름 (draft→review→published)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   const store = require("../src/data/store");
 
@@ -190,7 +190,7 @@ test("스토어 — Plan 상태 전이 흐름 (draft→review→published)", () 
 
 // ── Query/Mutation 리졸버 단위 테스트 ─────────────────────────────────────────
 
-test("Query.products — 전체 목록 반환", () => {
+test("Query.products: 전체 목록 반환", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/queries")];
   const { Query } = require("../src/resolvers/queries");
@@ -200,7 +200,7 @@ test("Query.products — 전체 목록 반환", () => {
   assert.ok(Array.isArray(result.items));
 });
 
-test("Query.products — status 필터 (PUBLISHED)", () => {
+test("Query.products: status 필터 (PUBLISHED)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/queries")];
   const { Query } = require("../src/resolvers/queries");
@@ -209,7 +209,7 @@ test("Query.products — status 필터 (PUBLISHED)", () => {
   assert.ok(result.items.every((p) => p.status === "published"), "published 상태 Product만 반환해야 합니다.");
 });
 
-test("Query.products — nameSearch 필터", () => {
+test("Query.products: nameSearch 필터", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/queries")];
   const { Query } = require("../src/resolvers/queries");
@@ -222,7 +222,7 @@ test("Query.products — nameSearch 필터", () => {
   );
 });
 
-test("Query.product — 단건 조회 (존재)", () => {
+test("Query.product: 단건 조회 (존재)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/queries")];
   const { Query } = require("../src/resolvers/queries");
@@ -232,7 +232,7 @@ test("Query.product — 단건 조회 (존재)", () => {
   assert.strictEqual(product.productID, "PROD-001");
 });
 
-test("Query.product — 단건 조회 (미존재)", () => {
+test("Query.product: 단건 조회 (미존재)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/queries")];
   const { Query } = require("../src/resolvers/queries");
@@ -241,7 +241,7 @@ test("Query.product — 단건 조회 (미존재)", () => {
   assert.strictEqual(product, null);
 });
 
-test("Query.plans — productID 필터", () => {
+test("Query.plans: productID 필터", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/queries")];
   const { Query } = require("../src/resolvers/queries");
@@ -251,7 +251,7 @@ test("Query.plans — productID 필터", () => {
   assert.ok(result.items.every((p) => p.productID === "PROD-001"), "모든 Plan이 PROD-001에 속해야 합니다.");
 });
 
-test("Query.plans — freeOnly 필터", () => {
+test("Query.plans: freeOnly 필터", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/queries")];
   const { Query } = require("../src/resolvers/queries");
@@ -260,7 +260,7 @@ test("Query.plans — freeOnly 필터", () => {
   assert.ok(result.items.every((p) => p.price.amount === 0), "무료 플랜만 반환해야 합니다.");
 });
 
-test("Mutation.createProduct — 정상 생성", () => {
+test("Mutation.createProduct: 정상 생성", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -281,7 +281,7 @@ test("Mutation.createProduct — 정상 생성", () => {
   assert.strictEqual(result.product.status, "draft");
 });
 
-test("Mutation.createProduct — 중복 name 에러", () => {
+test("Mutation.createProduct: 중복 name 에러", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -296,7 +296,7 @@ test("Mutation.createProduct — 중복 name 에러", () => {
   assert.strictEqual(result.success, false);
 });
 
-test("Mutation — Product 전체 배포 흐름 (createProduct→submit→publish)", () => {
+test("Mutation: Product 전체 배포 흐름 (createProduct→submit→publish)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -314,7 +314,7 @@ test("Mutation — Product 전체 배포 흐름 (createProduct→submit→publis
 
   // 2. 검토 요청
   const submitted = Mutation.submitProductForReview(null, { productID: id, note: "검토 요청" });
-  assert.ok(submitted.success, "검토 요청 성공해야 합니다.");
+  assert.ok(submitted.success, "검토 요청이 성공해야 합니다.");
   assert.strictEqual(submitted.product.status, "review");
 
   // 3. 게시
@@ -324,7 +324,7 @@ test("Mutation — Product 전체 배포 흐름 (createProduct→submit→publis
   assert.ok(published.product.publishedAt !== null, "publishedAt이 설정되어야 합니다.");
 });
 
-test("Mutation — Product 잘못된 상태 전이 에러 반환", () => {
+test("Mutation: Product 잘못된 상태 전이 에러 반환", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -334,7 +334,7 @@ test("Mutation — Product 잘못된 상태 전이 에러 반환", () => {
   assert.strictEqual(result.success, false, "published 상태에서 submit은 실패해야 합니다.");
 });
 
-test("Mutation.createPlan — 정상 생성 (PROD-001에 연결)", () => {
+test("Mutation.createPlan: 정상 생성 (PROD-001에 연결)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -359,7 +359,7 @@ test("Mutation.createPlan — 정상 생성 (PROD-001에 연결)", () => {
   assert.strictEqual(result.plan.rateLimit.unit, "minute");
 });
 
-test("Mutation.createPlan — 존재하지 않는 Product 에러", () => {
+test("Mutation.createPlan: 없는 Product 에러", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -369,7 +369,7 @@ test("Mutation.createPlan — 존재하지 않는 Product 에러", () => {
       productID: "PROD-NOTEXIST",
       name: "orphan-plan",
       title: "고아 플랜",
-      description: "존재하지 않는 Product에 연결 시도",
+      description: "없는 Product에 연결 시도",
       rateLimit: { count: 10, interval: 1, unit: "MINUTE" },
       price: { amount: 0, currency: "KRW", billingPeriod: null },
     },
@@ -379,7 +379,7 @@ test("Mutation.createPlan — 존재하지 않는 Product 에러", () => {
   assert.ok(result.message.includes("찾을 수 없습니다"));
 });
 
-test("Mutation.createPlan — rateLimit.count < 1 유효성 에러", () => {
+test("Mutation.createPlan: rateLimit.count < 1 유효성 에러", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -399,7 +399,7 @@ test("Mutation.createPlan — rateLimit.count < 1 유효성 에러", () => {
   assert.ok(result.message.includes("1 이상이어야 합니다"));
 });
 
-test("Mutation — Plan 전체 배포 흐름 (createPlan→submit→publish)", () => {
+test("Mutation: Plan 전체 배포 흐름 (createPlan→submit→publish)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -431,7 +431,7 @@ test("Mutation — Plan 전체 배포 흐름 (createPlan→submit→publish)", (
   assert.strictEqual(published.plan.status, "published");
 });
 
-test("Mutation.deleteProduct — draft 상태 삭제 (연결 Plan 함께 삭제)", () => {
+test("Mutation.deleteProduct: draft 상태 삭제 (연결 Plan 함께 삭제)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -459,13 +459,13 @@ test("Mutation.deleteProduct — draft 상태 삭제 (연결 Plan 함께 삭제)
 
   // Product 삭제
   const deleted = Mutation.deleteProduct(null, { productID });
-  assert.ok(deleted.success, "draft 상태 Product 삭제 성공해야 합니다.");
+  assert.ok(deleted.success, "draft 상태의 Product 삭제가 성공해야 합니다.");
   assert.ok(deleted.message.includes("1개 Plan"), "삭제된 Plan 수가 메시지에 포함되어야 합니다.");
   assert.strictEqual(store.getProduct(productID), null);
   assert.strictEqual(store.getPlansByProduct(productID).length, 0);
 });
 
-test("Mutation.deleteProduct — published 상태 삭제 거부", () => {
+test("Mutation.deleteProduct: published 상태 삭제 거부", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -475,7 +475,7 @@ test("Mutation.deleteProduct — published 상태 삭제 거부", () => {
   assert.strictEqual(result.success, false, "published 상태는 삭제할 수 없어야 합니다.");
 });
 
-test("Mutation.rejectProduct — 거절 사유 필수", () => {
+test("Mutation.rejectProduct: 거절 사유 필수", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -488,7 +488,7 @@ test("Mutation.rejectProduct — 거절 사유 필수", () => {
 
 // ── 타입 리졸버 단위 테스트 ─────────────────────────────────────────────────
 
-test("타입 리졸버 — Product.plans (연결된 Plan 목록)", () => {
+test("타입 리졸버: Product.plans (연결된 Plan 목록)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/types")];
   const typeResolvers = require("../src/resolvers/types");
@@ -498,7 +498,7 @@ test("타입 리졸버 — Product.plans (연결된 Plan 목록)", () => {
   assert.ok(plans.every((p) => p.productID === "PROD-001"));
 });
 
-test("타입 리졸버 — Product.status 대문자 변환", () => {
+test("타입 리졸버: Product.status 대문자 변환", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/types")];
   const typeResolvers = require("../src/resolvers/types");
@@ -507,7 +507,7 @@ test("타입 리졸버 — Product.status 대문자 변환", () => {
   assert.strictEqual(status, "PUBLISHED");
 });
 
-test("타입 리졸버 — Plan.product (연결된 Product 조회)", () => {
+test("타입 리졸버: Plan.product (연결된 Product 조회)", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/types")];
   const typeResolvers = require("../src/resolvers/types");
@@ -517,7 +517,7 @@ test("타입 리졸버 — Plan.product (연결된 Product 조회)", () => {
   assert.strictEqual(product.productID, "PROD-001");
 });
 
-test("타입 리졸버 — Plan.rateLimit unit 대문자 변환", () => {
+test("타입 리졸버: Plan.rateLimit unit 대문자 변환", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/types")];
   const typeResolvers = require("../src/resolvers/types");
@@ -526,7 +526,7 @@ test("타입 리졸버 — Plan.rateLimit unit 대문자 변환", () => {
   assert.strictEqual(rl.unit, "MINUTE");
 });
 
-test("타입 리졸버 — Plan.burstLimit null 처리", () => {
+test("타입 리졸버: Plan.burstLimit null 처리", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/types")];
   const typeResolvers = require("../src/resolvers/types");
@@ -537,7 +537,7 @@ test("타입 리졸버 — Plan.burstLimit null 처리", () => {
 
 // ── 적대적 검증 (Adversarial Validation) 추가 테스트 ───────────────────────────────
 
-test("적대적 검증 — createProduct/createPlan URL-safe name 검증", () => {
+test("적대적 검증: createProduct/createPlan URL-safe name 검증", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -568,7 +568,7 @@ test("적대적 검증 — createProduct/createPlan URL-safe name 검증", () =>
   assert.ok(planRes.message.includes("URL-safe 형식"));
 });
 
-test("적대적 검증 — updateProduct visibility 검증", () => {
+test("적대적 검증: updateProduct visibility 검증", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -583,7 +583,7 @@ test("적대적 검증 — updateProduct visibility 검증", () => {
   assert.ok(result.message.includes("visibility는"));
 });
 
-test("적대적 검증 — createPlan/updatePlan 음수 요금(price.amount) 차단", () => {
+test("적대적 검증: createPlan/updatePlan 음수 요금(price.amount) 차단", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -613,7 +613,7 @@ test("적대적 검증 — createPlan/updatePlan 음수 요금(price.amount) 차
   assert.ok(updateRes.message.includes("0 이상의 숫자"));
 });
 
-test("적대적 검증 — updatePlan 잘못된 rateLimit / burstLimit 값 차단", () => {
+test("적대적 검증: updatePlan 잘못된 rateLimit / burstLimit 값 차단", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -639,7 +639,7 @@ test("적대적 검증 — updatePlan 잘못된 rateLimit / burstLimit 값 차�
   assert.ok(blRes.message.includes("1 이상이어야 합니다."));
 });
 
-test("적대적 검증 — updateBooking 음수 인원 및 객실 수 차단", () => {
+test("적대적 검증: updateBooking 음수 인원과 객실 수 차단", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/mutations")];
   const { Mutation } = require("../src/resolvers/mutations");
@@ -663,7 +663,7 @@ test("적대적 검증 — updateBooking 음수 인원 및 객실 수 차단", (
   assert.ok(roomRes.message.includes("numRooms must be at least 1"));
 });
 
-test("적대적 검증 — Query 페이지네이션 안전 범주(Bound) 확인", () => {
+test("적대적 검증: Query 페이지네이션 안전 범주(Bound) 확인", () => {
   delete require.cache[require.resolve("../src/data/store")];
   delete require.cache[require.resolve("../src/resolvers/queries")];
   const { Query } = require("../src/resolvers/queries");

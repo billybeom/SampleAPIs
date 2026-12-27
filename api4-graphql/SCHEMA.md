@@ -1,4 +1,4 @@
-# Tours GraphQL API — Schema Reference (SCHEMA.md)
+# Tours GraphQL API: Schema Reference (SCHEMA.md)
 
 IBM API Connect 샘플 GraphQL API의 전체 스키마 레퍼런스입니다.
 
@@ -32,18 +32,18 @@ IBM API Connect 샘플 GraphQL API의 전체 스키마 레퍼런스입니다.
 
 | 값 | 설명 |
 |----|------|
-| `PENDING` | 대기 중 — 결제 또는 확인 대기 |
-| `CONFIRMED` | 확정됨 — 예약 확정 및 결제 완료 |
+| `PENDING` | 대기 중: 결제 또는 확인 대기 |
+| `CONFIRMED` | 확정됨: 예약 확정과 결제 완료 |
 | `CANCELLED` | 취소됨 |
-| `COMPLETED` | 완료됨 — 여행 종료 |
+| `COMPLETED` | 완료됨: 여행 종료 |
 
 ### `RoomTypeCode`
 
 | 값 | 설명 |
 |----|------|
-| `INT` | Interior Cabin — 창문 없음, 가장 경제적 |
-| `BAL` | Balcony Cabin — 개인 발코니, 바다 전망 |
-| `STE` | Suite — 별도 거실, 풀 오션뷰, 버틀러 서비스 |
+| `INT` | Interior Cabin: 창문 없음, 가장 경제적 |
+| `BAL` | Balcony Cabin: 개인 발코니, 바다 전망 |
+| `STE` | Suite: 별도 거실, 풀 오션뷰, 버틀러 서비스 |
 
 ### `Currency`
 
@@ -268,8 +268,8 @@ type DeletePayload {
 
 ## Subscription
 
-> Subscription은 개념적으로 선언되어 있으며, WebSocket 트랜스포트 설정 시 활성화됩니다.
-> IBM API Connect AsyncAPI 정책과 연동 가능합니다.
+> Subscription은 선언만 되어 있고, WebSocket 트랜스포트를 설정해야 동작합니다.
+> IBM API Connect의 AsyncAPI 기능은 Event Endpoint Management의 이벤트를 다루므로 이 WebSocket 연결에는 쓰지 않습니다.
 
 | 이벤트 | 인자 | 반환 타입 |
 |--------|------|-----------|
@@ -282,7 +282,7 @@ type DeletePayload {
 
 GraphQL 에러는 두 가지 방식으로 반환됩니다:
 
-1. **Mutation 결과 내 에러** (`success: false`): 비즈니스 로직 오류 (존재하지 않는 리소스, 중복, 상태 충돌 등)
+1. **Mutation 결과 내 에러** (`success: false`): 비즈니스 로직 오류 (없는 리소스, 중복, 상태 충돌 등)
 2. **GraphQL 표준 에러** (`errors[]`): 스키마 유효성 검사 실패, 잘못된 타입 등
 
 ### 예시 에러 응답

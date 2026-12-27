@@ -27,7 +27,7 @@ swagger: "2.0"
 info:
   title: Salary Management API
   description: |
-    연봉 관리 API — Keycloak OAuth2/OIDC + IBM API Connect RBAC 샘플
+    연봉 관리 API: Keycloak OAuth2/OIDC + IBM API Connect RBAC 샘플
     
     ## 인증 방식
     - OAuth 2.0 Bearer Token (Keycloak 발급)
@@ -42,8 +42,8 @@ info:
     
     ## IBM API Connect Outbound Token 패턴
     API Connect가 Keycloak 토큰을 검증한 후,
-    동일 토큰을 `Authorization` 헤더에 그대로 포함해 백엔드로 전달합니다.
-    백엔드(Salary API)는 토큰을 JWKS로 재검증하여 역할 기반 권한을 수행합니다.
+    같은 토큰을 `Authorization` 헤더에 그대로 담아 백엔드로 전달합니다.
+    백엔드(Salary API)는 토큰을 JWKS로 재검증해 역할별 권한을 적용합니다.
   version: "2.0.0"
   x-ibm-name: salary-management-api
 basePath: /salary/v2
@@ -71,6 +71,7 @@ securityDefinitions:
         - Client ID: salary-api
         - Client Secret: salary-api-secret
     flow: application
+    # x-ibm-oauth-provider: keycloak-corp   # 방법 A: 등록한 OAuth Provider 이름
     tokenUrl: https://keycloak.example.com/realms/corp/protocol/openid-connect/token
     scopes:
       openid: OpenID 기본 스코프
@@ -88,13 +89,9 @@ x-ibm-configuration:
   enforced: true
   phase: realized
 
-  # ── OAuth Provider 연결 (API Connect 관리 콘솔에서 미리 등록 필요) ─────
-  # oauth-providers:
-  #   - name: keycloak-corp
-  #     provider-type: third-party
-  #     introspect-url: $(keycloak-introspect-url)
-  #     client-id: salary-api
-  #     client-secret: salary-api-secret
+  # ── OAuth Provider 연결 ─────────────────────────────────────────────────
+  # API Manager의 Resources > OAuth Providers에서 Third-party Provider(keycloak-corp)를
+  # 먼저 등록하고, 위 securityDefinitions의 x-ibm-oauth-provider로 연결합니다.
 
   assembly:
     execute:
@@ -102,20 +99,14 @@ x-ibm-configuration:
       # ─────────────────────────────────────────────────────────────────────
       # Step 1: 토큰 유효성 검증
       #
-      # 방법 A (권장) — API Connect OAuth 정책 사용:
-      #   API Connect가 Keycloak Introspect 엔드포인트로 토큰 검증
+      # 방법 A (권장): Third-party OAuth Provider 사용:
+      #   게이트웨이가 assembly 실행 전에 Keycloak Introspect 엔드포인트로 토큰 검증
       #
-      # 방법 B — 백엔드 직접 JWKS 검증 (이 샘플에서 사용):
+      # 방법 B: 백엔드 직접 JWKS 검증 (이 샘플에서 사용):
       #   API Connect는 토큰을 그대로 전달, Salary API가 JWKS로 재검증
       # ─────────────────────────────────────────────────────────────────────
 
-      # [방법 A: API Connect oauth 정책 사용 시 주석 해제]
-      # - oauth:
-      #     version: 2.0.0
-      #     title: Validate Keycloak Token
-      #     description: Keycloak 토큰 검증
-      #     provider: keycloak-corp
-      #     output: decoded-token
+      # [방법 A를 쓰려면 위 securityDefinitions에서 x-ibm-oauth-provider 줄의 주석을 해제]
 
       # Step 2: 백엔드 요청 헤더 구성
       - set-variable:
@@ -143,29 +134,31 @@ x-ibm-configuration:
               type: string
 
             # 선택: API Connect가 decoded 클레임에서 역할 정보를 추출해 별도 헤더로 전달
-            # (방법 A에서 oauth 정책 사용 후 decoded-token 활용 시)
+            # (방법 A를 적용하면 인트로스펙션 응답이 oauth.third_party.response에 저장됨)
             # - set: message.headers.X-User-Role
-            #   value: $(decoded-token.realm_access.roles)
+            #   value: $(oauth.third_party.response.realm_access.roles)
             #   type: string
             # - set: message.headers.X-User-Sub
-            #   value: $(decoded-token.sub)
+            #   value: $(oauth.third_party.response.sub)
             #   type: string
             # - set: message.headers.X-User-Department
-            #   value: $(decoded-token.department)
+            #   value: $(oauth.third_party.response.department)
             #   type: string
 
       # Step 3: 백엔드 호출
       - invoke:
           version: 2.2.0
           title: Invoke Salary Backend
-          target-url: $(target-url)$(request.path)$(request.search)
+          target-url: $(target-url)$(api.operation.path)
           verb: keep
           follow-redirects: false
           timeout: 30
           compression: false
-          output: message
-          # TLS 설정 (HTTPS 백엔드인 경우)
-          # tls-profile: default-ssl-profile
+          parameter-control:          # 쿼리 파라미터를 백엔드로 모두 전달
+            type: blocklist
+            values: []
+          # TLS 설정 (HTTPS 백엔드인 경우 TLS Client Profile 이름 지정)
+          # tls-profile: my-tls-client-profile:1.0.0
 
     # ── 에러 핸들러 ──────────────────────────────────────────────────────
     catch:
@@ -204,7 +197,9 @@ x-ibm-configuration:
 
   # ── CORS ────────────────────────────────────────────────────────────────
   cors:
-    enabled: true
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경
 
 # ── 경로 정의 ────────────────────────────────────────────────────────────────
 paths:
@@ -382,13 +377,13 @@ paths:
 responses:
   Unauthorized:
     description: |
-      인증 실패 — 토큰이 없거나 유효하지 않습니다.
+      인증 실패: 토큰이 없거나 유효하지 않습니다.
       Authorization: Bearer <keycloak_access_token> 헤더를 포함하세요.
     schema:
       $ref: "#/definitions/ErrorResponse"
   Forbidden:
     description: |
-      권한 없음 — 이 리소스에 접근할 권한이 없습니다.
+      권한 없음: 이 리소스에 접근할 권한이 없습니다.
       역할 매트릭스를 확인하세요.
     schema:
       $ref: "#/definitions/ErrorResponse"

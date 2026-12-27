@@ -81,4 +81,9 @@ spectral lint api5-odata/openapi.yaml   --ruleset .spectral.yaml --fail-severity
 
 ### OpenAPI & Gateway Rules
 - **Spectral enforcement**: Every operation across all `openapi.yaml` specs requires `operationId` (error) and `summary` (warn).
-- **APIC Parameter Control**: For `api5-odata`, DataPower `invoke` policy must leave Parameter control without allowlist to pass OData system query options (`$filter`, `$select`, `$expand`, etc.) through.
+- **APIC Parameter Control**: For `api5-odata`, the DataPower `invoke` policy must set `parameter-control` to `type: blocklist` with `values: []` to pass OData system query options (`$filter`, `$select`, `$expand`, etc.) through. The default empty allowlist drops every query parameter.
+- **APIC version**: gateway files under `apic/` target IBM API Connect 12.1.1.5.
+- **APIC file layout**: DataPower files keep the assembly inside `x-ibm-configuration`. webMethods and Nano split each API into a plain OpenAPI file and an API Studio asset file (`*-project.yaml`) that points at it with `$path`; never add `x-ibm-configuration` to those OpenAPI files.
+- **APIC asset references**: `$ref` in `*-project.yaml` is `namespace:name:version`, and the API asset version must equal `info.version` of the OpenAPI file.
+- **DataPower backend URL**: use `$(target-url)$(api.operation.path)`. `$(request.path)` includes the base path (`/library/v1`), which the backends do not serve.
+- **DataPower rate limits**: they live in the Plan and are applied automatically; do not add a `ratelimit` policy with `source: plan-default` (double counting).

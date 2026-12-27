@@ -1,105 +1,23 @@
 # =============================================================================
-# IBM API Connect — DataPower Nano Gateway
+# IBM API Connect DataPower Nano Gateway
 # API 5: OData 4.0 Product Catalog API (포트 3003)
-# ⚠️  OAS 3.0 전용
+# Specification: OpenAPI 3.0 (OAS 3.0.3)
 #
-# Nano Gateway의 OData 처리:
-#   - If 정책으로 $metadata 경로를 XML Accept 헤더로 분기
-#   - Transform 정책으로 OData 응답 헤더 추가
-#   - DataPower의 content-routing, webMethods의 content-based-routing 대비
-#     Nano는 If 정책(JSONata 조건)으로 경량 분기 처리
+# Nano Gateway는 OpenAPI 3.0만 지원하고 x-ibm-configuration 확장을 쓰지 않는다.
+# 게이트웨이 정책은 api5-nano-project.yaml에 있다.
 # =============================================================================
 
 openapi: "3.0.3"
 info:
   title: OData 4.0 Product Catalog API
   description: |
-    OData 4.0 프로토콜 기반 제품 카탈로그 API — Nano Gateway 샘플
+    OData 4.0 프로토콜 기반 제품 카탈로그 API: Nano Gateway 샘플
     백엔드: http://odata-api:3003
   version: "1.0.0"
   x-ibm-name: odata-product-catalog-api-nano
 
 servers:
   - url: https://nano-gateway.example.com/odata/v1
-
-x-ibm-configuration:
-  testable: true
-  enforced: true
-  phase: realized
-  gateway: datapower-nano-gateway
-
-  assembly:
-    execute:
-      # ── 1단계: RateLimit ──────────────────────────────────────────────
-      - RateLimit:
-          version: 2.0.0
-          title: Rate Limit
-          count: 200
-          interval: 60
-          unit: second
-          hard-limit: true
-          reject-message: 요청 한도를 초과했습니다.
-
-      # ── 2단계: Cors ─────────────────────────────────────────────────
-      - Cors:
-          version: 2.0.0
-          title: CORS Policy
-          allow-origins: ["*"]
-          allow-methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
-          allow-headers: [Content-Type, OData-MaxVersion, X-Request-ID]
-          max-age: 3600
-
-      # ── 3단계: If ($metadata 경로 분기) ──────────────────────────────
-      # DataPower: switch + set-variable 조합
-      # webMethods: content-based-routing
-      # Nano: If 정책 (JSONata 조건식)
-      - If:
-          version: 2.0.0
-          title: OData Metadata Path Check
-          # JSONata 조건식으로 $metadata 경로 확인
-          condition: "$contains($request.path, '$metadata')"
-          execute:
-            - Set:
-                version: 2.0.0
-                title: Set XML Accept for Metadata
-                headers:
-                  Accept: "application/xml"
-                  X-API-Gateway: "IBM-Nano-Gateway"
-            - Invoke:
-                version: 2.0.0
-                title: Invoke Metadata Endpoint
-                url: "http://odata-api:3003{$request.path}"
-                verb: GET
-                timeout: 30
-                redirect-policy: follow
-
-      # ── 4단계: Set (일반 OData 요청 헤더 주입) ───────────────────────
-      # If 블록에 걸리지 않은 일반 OData 요청에 적용
-      - Set:
-          version: 2.0.0
-          title: Set OData Headers
-          headers:
-            X-API-Gateway: "IBM-Nano-Gateway"
-            OData-MaxVersion: "4.0"
-            X-Request-ID: "$request.headers.\"x-request-id\""
-
-      # ── 5단계: Invoke (일반 OData 백엔드 호출) ───────────────────────
-      - Invoke:
-          version: 2.0.0
-          title: Invoke OData Backend
-          url: "http://odata-api:3003{$request.path}{$request.queryString ? '?' & $request.queryString : ''}"
-          verb: keep
-          timeout: 30
-          redirect-policy: follow
-
-    catch:
-      - errors: [ConnectionError]
-        execute:
-          - Set:
-              version: 2.0.0
-              title: Error Response
-              status-code: 503
-              body: '{"error":{"code":"ServiceUnavailable","message":"백엔드 OData 서비스에 연결할 수 없습니다."}}'
 
 paths:
   /:
@@ -125,8 +43,8 @@ paths:
         "200":
           description: CSDL XML
           content:
-            application/xml:
-              schema: {type: string}
+            application/xml:      # Nano는 JSON 이외의 본문에 binary만 허용
+              schema: {type: string, format: binary}
 
   /Products:
     get:
@@ -177,7 +95,7 @@ paths:
           description: 제품 수
           content:
             text/plain:
-              schema: {type: integer}
+              schema: {type: string, format: binary}
 
   /Products/{id}:
     parameters:

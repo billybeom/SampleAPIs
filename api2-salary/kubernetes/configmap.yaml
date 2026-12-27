@@ -1,4 +1,4 @@
-# ── Salary API — Keycloak 연동 설정 ConfigMap ────────────────────────────────
+# ── Salary API: Keycloak 연동 설정 ConfigMap ─────────────────────────────────
 # 민감하지 않은 Keycloak 설정값을 ConfigMap으로 관리합니다.
 # 아래 값을 실제 Keycloak 환경에 맞게 변경하세요.
 #

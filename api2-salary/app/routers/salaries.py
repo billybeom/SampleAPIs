@@ -11,21 +11,22 @@ Permission matrix:
   └───────────┴──────────────────────┴──────────────────────┴────────────┘
 """
 
-from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth.security import (
-    get_current_user,
+    assert_can_delete_salary,
     assert_can_read_salary,
     assert_can_update_salary,
-    assert_can_delete_salary,
+    get_current_user,
 )
 from app.data.store import (
     SALARIES,
-    get_salary_by_id,
-    get_salary_by_employee,
     get_salaries_by_team,
+    get_salary_by_employee,
+    get_salary_by_id,
 )
 
 router = APIRouter(prefix="/salaries", tags=["Salary"])
@@ -33,23 +34,27 @@ router = APIRouter(prefix="/salaries", tags=["Salary"])
 
 # ── Pydantic models ───────────────────────────────────────────────────────────
 
+
 class SalaryUpdate(BaseModel):
-    base_salary: Optional[int] = None
-    bonus: Optional[int] = None
-    effective_date: Optional[str] = None
+    base_salary: int | None = None
+    bonus: int | None = None
+    effective_date: str | None = None
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
+
 
 @router.get(
     "/me",
     summary="Get your own salary record",
     description="Any authenticated user can call this to retrieve their own salary.",
 )
-async def get_my_salary(current_user: dict = Depends(get_current_user)):
+async def get_my_salary(current_user: Annotated[dict, Depends(get_current_user)]):
     record = get_salary_by_employee(current_user["id"])
     if not record:
-        raise HTTPException(status_code=404, detail="No salary record found for this user")
+        raise HTTPException(
+            status_code=404, detail="No salary record found for this user"
+        )
     return record
 
 
@@ -63,7 +68,7 @@ Returns salary records visible to the caller based on their role:
 - **hr_system**: returns all records
 """,
 )
-async def list_salaries(current_user: dict = Depends(get_current_user)):
+async def list_salaries(current_user: Annotated[dict, Depends(get_current_user)]):
     role = current_user["role"]
 
     if role == "hr_system":
@@ -87,7 +92,9 @@ Retrieve a specific salary record by its ID.
 Access is granted only if your role permits viewing this record.
 """,
 )
-async def get_salary(salary_id: str, current_user: dict = Depends(get_current_user)):
+async def get_salary(
+    salary_id: str, current_user: Annotated[dict, Depends(get_current_user)]
+):
     record = get_salary_by_id(salary_id)
     if not record:
         raise HTTPException(status_code=404, detail="Salary record not found")
@@ -110,7 +117,7 @@ Permission rules:
 async def update_salary(
     salary_id: str,
     payload: SalaryUpdate,
-    current_user: dict = Depends(get_current_user),
+    current_user: Annotated[dict, Depends(get_current_user)],
 ):
     record = get_salary_by_id(salary_id)
     if not record:
@@ -142,7 +149,7 @@ Typical use-case: employee offboarding process triggered by HR workflow.
 )
 async def delete_salary(
     salary_id: str,
-    current_user: dict = Depends(get_current_user),
+    current_user: Annotated[dict, Depends(get_current_user)],
 ):
     assert_can_delete_salary(current_user)
 

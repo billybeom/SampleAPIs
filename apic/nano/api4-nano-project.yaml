@@ -1,0 +1,312 @@
+# =============================================================================
+# IBM API Studio 프로젝트: DataPower Nano Gateway
+# API 4: GraphQL Product API (Apollo Server v4, 포트 4000)
+#
+# API 명세(api4-nano.yaml)와 게이트웨이 정책을 연결한다. $ref는 namespace:name:version 형식이다.
+# API Studio에서 두 파일을 함께 가져온 뒤 Catalog에 게시한다. 방법은 README.md를 참고한다.
+# =============================================================================
+
+# ── API 정의: 명세, CORS, 정책 흐름을 하나로 묶는다
+kind: API
+apiVersion: api.ibm.com/v1
+metadata:
+  name: graphql-api
+  namespace: graphql
+  version: '1.0.0'          # 명세의 info.version과 같아야 한다
+  tags: []
+  type: REST
+spec:
+  api-spec:
+    $path: ./api4-nano.yaml
+  cors:
+    $ref: graphql:cors:1.0.0
+  policy-sequence:
+    - $ref: graphql:policy-sequence:1.0.0
+---
+# ── 정책 흐름: 위에서 아래로 실행한다
+kind: FreeFlowPolicySequence
+apiVersion: api.ibm.com/v1
+metadata:
+  name: policy-sequence
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  main:
+    - $ref: graphql:enforce-rate-limit:1.0.0
+    - $ref: graphql:parse-request:1.0.0
+    - $ref: graphql:measure-query-depth:1.0.0
+    - $ref: graphql:check-query-depth:1.0.0
+    - $ref: graphql:call-backend:1.0.0
+---
+# ── CORS: API의 spec.cors에서 참조한다
+kind: cors
+apiVersion: api.ibm.com/v1
+metadata:
+  name: cors
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  rules:
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경 (프로토콜 포함)
+      allowMethods: [POST, OPTIONS]
+      allowHeaders: [Content-Type, X-Request-ID]
+      maxAge: 3600
+---
+# ── 호출 한도: 분당 100회, 초과하면 429를 반환한다
+kind: RateLimit
+apiVersion: api.ibm.com/v1
+metadata:
+  name: enforce-rate-limit
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  target: All
+  limits:
+    - limitDef:
+        name: per-minute
+        definition:
+          $ref: graphql:per-minute-limit:1.0.0
+        operation: consume
+---
+kind: RateLimitDef
+apiVersion: api.ibm.com/v1
+metadata:
+  name: per-minute-limit
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  consumerSpecific: false
+  max: 100
+  intervalLen: 1
+  intervalUnit: minute
+  extensions:
+    dp-nano-gateway:
+      apiVersion: api.ibm.com/v1
+      spec:
+        exceedAction: return429
+---
+# ── 요청 헤더 추가: 클라이언트가 보낸 X-Request-ID는 따로 설정하지 않는다
+kind: Set
+apiVersion: api.ibm.com/v1
+metadata:
+  name: set-gateway-header
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  messageHeader:
+    action: set
+    headerName: X-API-Gateway
+    value: IBM-Nano-Gateway
+    messageName: request
+  valueType: plain
+---
+kind: Set
+apiVersion: api.ibm.com/v1
+metadata:
+  name: set-content-type
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  messageHeader:
+    action: set
+    headerName: Content-Type
+    value: application/json
+    messageName: request
+  valueType: plain
+---
+# ── GraphQL 쿼리 깊이 검증: 본문을 파싱하고 LuaScript로 깊이를 잰 뒤, 5를 넘으면 400을 반환한다
+kind: parse
+apiVersion: api.ibm.com/v1
+metadata:
+  name: parse-request
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  input: request
+  detectByContentType: {}
+---
+kind: LuaScript
+apiVersion: api.ibm.com/v1
+metadata:
+  name: measure-query-depth
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  source: |-
+    local request = context:get_message("request")
+    local body = request.body:read()
+    local query = type(body) == "table" and body.query or ""
+    local depth, max_depth = 0, 0
+    for char in query:gmatch("[{}]") do
+      if char == "{" then
+        depth = depth + 1
+        if depth > max_depth then max_depth = depth end
+      else
+        depth = depth - 1
+      end
+    end
+    context:set("queryDepth", max_depth)
+---
+kind: if
+apiVersion: api.ibm.com/v1
+metadata:
+  name: check-query-depth
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  condition: $variable('queryDepth') > 5
+  execute:
+    - $ref: graphql:throw-query-too-deep:1.0.0
+---
+kind: Throw
+apiVersion: api.ibm.com/v1
+metadata:
+  name: throw-query-too-deep
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  error:
+    customError:
+      message: '{"errors":[{"message":"GraphQL 쿼리 깊이가 최대치(5)를 초과합니다."}]}'
+      messageType: plain
+      status: 400
+---
+# ── 백엔드 호출
+kind: Invoke
+apiVersion: apim.ibm.com/v1
+metadata:
+  name: invoke-backend
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  endpoint:
+    http:
+      verb: POST
+      target:
+        url: http://graphql-api:4000/graphql
+        urlType: plain
+        timeout: 30
+        followRedirects: true
+---
+# ── Circuit Breaker: 10초 동안 5번 실패하면 회로를 열고 30초 뒤 다시 시도한다
+kind: EnforceCircuitBreaker
+apiVersion: api.ibm.com/v1
+metadata:
+  name: protect-backend
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  recoveryDuration: 30
+  breakConditions:
+    reportedFailures:
+      failureCount: 5
+      failureDuration: 10
+  execute:
+    - $ref: graphql:invoke-backend:1.0.0
+  fallbackExecute:
+    - $ref: graphql:throw-circuit-open:1.0.0
+---
+kind: Throw
+apiVersion: api.ibm.com/v1
+metadata:
+  name: throw-circuit-open
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  error:
+    customError:
+      message: '{"errors":[{"message":"GraphQL 서비스를 일시적으로 사용할 수 없습니다."}]}'
+      messageType: plain
+      status: 503
+---
+# ── 오류 처리: 백엔드에 연결하지 못하면 503을 반환한다
+kind: try
+apiVersion: api.ibm.com/v1
+metadata:
+  name: call-backend
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  execute:
+    - $ref: graphql:set-gateway-header:1.0.0
+    - $ref: graphql:set-content-type:1.0.0
+    - $ref: graphql:protect-backend:1.0.0
+  catch:
+    - errors: [ConnectionError, TimeoutError]
+      execute:
+        - $ref: graphql:throw-backend-unavailable:1.0.0
+---
+kind: Throw
+apiVersion: api.ibm.com/v1
+metadata:
+  name: throw-backend-unavailable
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  error:
+    customError:
+      message: '{"errors":[{"message":"백엔드 GraphQL 서비스에 연결할 수 없습니다."}]}'
+      messageType: plain
+      status: 503

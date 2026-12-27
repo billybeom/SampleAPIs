@@ -1,7 +1,7 @@
 # =============================================================================
 # .github/workflows/openapi-lint.yml
 #
-# OpenAPI 명세서 Spectral Lint — 두 API 통합 검사
+# OpenAPI 명세서 Spectral Lint: 두 API 통합 검사
 #
 # 트리거:
 #   - openapi.yaml 변경 시

@@ -1,0 +1,177 @@
+# =============================================================================
+# IBM API Studio 프로젝트: DataPower Nano Gateway
+# API 1: Library Management API (인증 없음, 간단한 CRUD)
+#
+# API 명세(api1-nano.yaml)와 게이트웨이 정책을 연결한다. $ref는 namespace:name:version 형식이다.
+# API Studio에서 두 파일을 함께 가져온 뒤 Catalog에 게시한다. 방법은 README.md를 참고한다.
+# =============================================================================
+
+# ── API 정의: 명세, CORS, 정책 흐름을 하나로 묶는다
+kind: API
+apiVersion: api.ibm.com/v1
+metadata:
+  name: library-api
+  namespace: library
+  version: '1.0.0'          # 명세의 info.version과 같아야 한다
+  tags: []
+  type: REST
+spec:
+  api-spec:
+    $path: ./api1-nano.yaml
+  cors:
+    $ref: library:cors:1.0.0
+  policy-sequence:
+    - $ref: library:policy-sequence:1.0.0
+---
+# ── 정책 흐름: 위에서 아래로 실행한다
+kind: FreeFlowPolicySequence
+apiVersion: api.ibm.com/v1
+metadata:
+  name: policy-sequence
+  namespace: library
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  main:
+    - $ref: library:enforce-rate-limit:1.0.0
+    - $ref: library:call-backend:1.0.0
+---
+# ── CORS: API의 spec.cors에서 참조한다
+kind: cors
+apiVersion: api.ibm.com/v1
+metadata:
+  name: cors
+  namespace: library
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  rules:
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경 (프로토콜 포함)
+      allowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+      allowHeaders: [Content-Type, Authorization, X-Request-ID]
+      maxAge: 3600
+---
+# ── 호출 한도: 분당 100회, 초과하면 429를 반환한다
+kind: RateLimit
+apiVersion: api.ibm.com/v1
+metadata:
+  name: enforce-rate-limit
+  namespace: library
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  target: All
+  limits:
+    - limitDef:
+        name: per-minute
+        definition:
+          $ref: library:per-minute-limit:1.0.0
+        operation: consume
+---
+kind: RateLimitDef
+apiVersion: api.ibm.com/v1
+metadata:
+  name: per-minute-limit
+  namespace: library
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  consumerSpecific: false
+  max: 100
+  intervalLen: 1
+  intervalUnit: minute
+  extensions:
+    dp-nano-gateway:
+      apiVersion: api.ibm.com/v1
+      spec:
+        exceedAction: return429
+---
+# ── 요청 헤더 추가: 클라이언트가 보낸 X-Request-ID는 따로 설정하지 않는다
+kind: Set
+apiVersion: api.ibm.com/v1
+metadata:
+  name: set-gateway-header
+  namespace: library
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  messageHeader:
+    action: set
+    headerName: X-API-Gateway
+    value: IBM-Nano-Gateway
+    messageName: request
+  valueType: plain
+---
+# ── 백엔드 호출: verb를 생략하면 클라이언트의 HTTP 메서드를 그대로 쓴다
+kind: Invoke
+apiVersion: apim.ibm.com/v1
+metadata:
+  name: invoke-backend
+  namespace: library
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  endpoint:
+    http:
+      target:
+        url: "'http://library-api:3000' & $relativeUrl('request')"
+        urlType: jsonata
+        timeout: 30
+        followRedirects: true
+---
+# ── 오류 처리: 백엔드에 연결하지 못하면 503을 반환한다
+kind: try
+apiVersion: api.ibm.com/v1
+metadata:
+  name: call-backend
+  namespace: library
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  execute:
+    - $ref: library:set-gateway-header:1.0.0
+    - $ref: library:invoke-backend:1.0.0
+  catch:
+    - errors: [ConnectionError, TimeoutError]
+      execute:
+        - $ref: library:throw-backend-unavailable:1.0.0
+---
+kind: Throw
+apiVersion: api.ibm.com/v1
+metadata:
+  name: throw-backend-unavailable
+  namespace: library
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - nano
+spec:
+  error:
+    customError:
+      message: '{"error":"백엔드 서비스에 연결할 수 없습니다."}'
+      messageType: plain
+      status: 503

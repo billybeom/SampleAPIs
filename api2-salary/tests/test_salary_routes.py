@@ -1,15 +1,15 @@
 # api2-salary/tests/test_salary_routes.py
 """
 Salary 엔드포인트 통합 테스트
-- Keycloak JWKS 검증을 mock하여 실제 HTTP 요청으로 권한 시나리오 테스트
+- Keycloak JWKS 검증을 mock으로 바꿔 실제 HTTP 요청으로 권한 시나리오 테스트
 - 각 역할(employee/manager/hr_system)별 허용/거부 케이스 검증
 
 실제 라우터 구조:
-  GET  /salaries/me         — 본인 연봉 (employee_id = sub)
-  GET  /salaries/           — role에 따라 본인/팀/전체 반환
-  GET  /salaries/{id}       — salary record ID(s001 등)로 조회
-  PATCH /salaries/{id}      — 부분 수정
-  DELETE /salaries/{id}     — hr_system 전용 삭제
+  GET  /salaries/me           본인 연봉 (employee_id = sub)
+  GET  /salaries/             role에 따라 본인/팀/전체 반환
+  GET  /salaries/{id}         salary record ID(s001 등)로 조회
+  PATCH /salaries/{id}        부분 수정
+  DELETE /salaries/{id}       hr_system 전용 삭제
 
 store.py의 더미 데이터:
   s001 — alice (sub-alice-0001, engineering)
@@ -28,7 +28,7 @@ def auth_header(token: str = "mocked") -> dict:
 
 
 def mock_verify(payload: dict):
-    """verify_keycloak_token을 mock으로 교체 — payload를 그대로 반환"""
+    """verify_keycloak_token을 mock으로 교체: payload를 그대로 반환"""
     async def _mock(token: str) -> dict:
         return payload
     return _mock
@@ -36,7 +36,7 @@ def mock_verify(payload: dict):
 
 # ─────────────────────────────────────────────────────────────────────────────
 class TestSalaryMeEndpoint:
-    """GET /salaries/me — 본인 연봉 조회 (employee_id = Keycloak sub)"""
+    """GET /salaries/me: 본인 연봉 조회 (employee_id = Keycloak sub)"""
 
     def test_alice_can_view_own_salary(self, client, payload_alice):
         with patch("app.auth.security.verify_keycloak_token", new=mock_verify(payload_alice)):
@@ -70,7 +70,7 @@ class TestSalaryMeEndpoint:
 
 # ─────────────────────────────────────────────────────────────────────────────
 class TestSalaryListEndpoint:
-    """GET /salaries/ — role에 따른 범위 반환"""
+    """GET /salaries/: role에 따른 범위 반환"""
 
     def test_employee_sees_only_own(self, client, payload_alice):
         """alice(employee) → 본인 레코드만"""
@@ -82,7 +82,7 @@ class TestSalaryListEndpoint:
         assert data["data"][0]["employee_id"] == "sub-alice-0001"
 
     def test_manager_sees_own_team(self, client, payload_carol):
-        """carol(manager, engineering) — store에서 carol team = marketing
+        """carol(manager, engineering): store에서 carol team = marketing
         → carol은 marketing 팀 레코드만 반환"""
         with patch("app.auth.security.verify_keycloak_token", new=mock_verify(payload_carol)):
             resp = client.get("/salaries/", headers=auth_header())
@@ -103,7 +103,7 @@ class TestSalaryListEndpoint:
 
 # ─────────────────────────────────────────────────────────────────────────────
 class TestSalaryByIdEndpoint:
-    """GET /salaries/{id} — salary record ID(s001 등)로 조회"""
+    """GET /salaries/{id}: salary record ID(s001 등)로 조회"""
 
     def test_employee_can_view_own_record(self, client, payload_alice):
         """alice → s001 (alice 레코드) 조회 가능"""
@@ -143,7 +143,7 @@ class TestSalaryByIdEndpoint:
 
 # ─────────────────────────────────────────────────────────────────────────────
 class TestSalaryUpdateEndpoint:
-    """PATCH /salaries/{id} — 부분 수정"""
+    """PATCH /salaries/{id}: 부분 수정"""
 
     def test_employee_can_update_own(self, client, payload_alice):
         """alice → s001 수정 가능"""
@@ -205,11 +205,11 @@ class TestSalaryUpdateEndpoint:
 
 # ─────────────────────────────────────────────────────────────────────────────
 class TestSalaryDeleteEndpoint:
-    """DELETE /salaries/{id} — 삭제 (hr_system 전용)
+    """DELETE /salaries/{id}: 삭제 (hr_system 전용)
 
     주의: session-scoped TestClient를 사용하므로
-    이 클래스의 테스트는 store에서 실제로 레코드를 삭제합니다.
-    삭제 순서와 다른 테스트 클래스와의 간섭에 주의하세요.
+    이 클래스의 테스트는 store에서 레코드를 실제로 삭제합니다.
+    삭제 순서에 주의하고, 다른 테스트 클래스에 영향을 주지 않는지 확인하세요.
     """
 
     def test_employee_cannot_delete(self, client, payload_alice):
@@ -223,7 +223,7 @@ class TestSalaryDeleteEndpoint:
         assert resp.status_code == 403
 
     def test_hr_can_delete(self, client, payload_hr):
-        """s005 삭제 — 마지막에 실행 (다른 테스트 영향 없음)"""
+        """s005 삭제: 마지막에 실행 (다른 테스트 영향 없음)"""
         with patch("app.auth.security.verify_keycloak_token", new=mock_verify(payload_hr)):
             resp = client.delete("/salaries/s005", headers=auth_header())
         # DELETE 성공은 200 (store에서 레코드 반환 포함) 또는 204

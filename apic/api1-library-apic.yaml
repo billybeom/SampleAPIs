@@ -1,7 +1,7 @@
 # =============================================================================
 # IBM API Connect — Library API Assembly
 #
-# API 1: Library Management API (인증 없음, 직관적 CRUD)
+# API 1: Library Management API (인증 없음, 간단한 CRUD)
 # 대상 백엔드: http://library-api:3000
 #
 # 정책 흐름:
@@ -12,18 +12,18 @@ swagger: "2.0"
 info:
   title: Library Management API
   description: |
-    도서관 도서/대출 관리 REST API — IBM API Connect 샘플 (인증 없음)
+    도서관 도서/대출 관리 REST API: IBM API Connect 샘플 (인증 없음)
     
     엔드포인트:
-      GET  /books          — 도서 목록 (페이지/필터)
-      GET  /books/{id}     — 단건 조회
-      POST /books          — 도서 등록
-      PUT  /books/{id}     — 전체 수정
-      PATCH /books/{id}    — 부분 수정
-      DELETE /books/{id}   — 삭제
-      GET  /loans          — 대출 목록
-      POST /loans          — 대출 등록
-      PATCH /loans/{id}/return — 반납
+      GET  /books            도서 목록 (페이지/필터)
+      GET  /books/{id}       단건 조회
+      POST /books            도서 등록
+      PUT  /books/{id}       전체 수정
+      PATCH /books/{id}      부분 수정
+      DELETE /books/{id}     삭제
+      GET  /loans            대출 목록
+      POST /loans            대출 등록
+      PATCH /loans/{id}/return   반납
   version: "1.0.0"
   x-ibm-name: library-management-api
 basePath: /library/v1
@@ -67,13 +67,15 @@ x-ibm-configuration:
       - invoke:
           version: 2.2.0
           title: Invoke Library Backend
-          # 환경별 백엔드 URL — API Connect Catalog Properties로 관리
-          target-url: $(target-url)$(request.path)$(request.search)
+          # 환경별 백엔드 URL: API Connect Catalog Properties로 관리
+          target-url: $(target-url)$(api.operation.path)
           verb: keep                # 클라이언트 HTTP 메서드 유지
           follow-redirects: false
           timeout: 30
           compression: false
-          output: message
+          parameter-control:          # 쿼리 파라미터를 백엔드로 모두 전달
+            type: blocklist
+            values: []
 
   # ── Catalog Properties (환경별 백엔드 URL 관리) ─────────────────────────
   # API Connect 관리 콘솔 > 카탈로그 > 속성에서 재정의 가능
@@ -85,7 +87,9 @@ x-ibm-configuration:
 
   # ── CORS ────────────────────────────────────────────────────────────────
   cors:
-    enabled: true
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경
 
 paths:
   /books:

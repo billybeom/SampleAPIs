@@ -309,8 +309,10 @@ npx @stoplight/spectral-cli lint api3-tours/openapi.yaml --ruleset .spectral.yam
 ### Import into API Connect
 
 ```
-IBM API Connect → APIs → Add → From OpenAPI Definition → Upload openapi.yaml
+API Studio home → Quick start → Create → API → Create from file → Upload openapi.yaml
 ```
+
+Gateway-specific files with policies for IBM API Connect 12.1.1.5 are in [`apic/`](../apic/README.md).
 
 ---
 

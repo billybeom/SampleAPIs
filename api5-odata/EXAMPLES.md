@@ -1,6 +1,6 @@
-# 🛍️ OData Product Catalog API — 상세 사용 예시
+# 🛍️ OData Product Catalog API: 상세 사용 예시
 
-> 서버가 `http://localhost:3003` 에서 실행 중인 것을 전제합니다.  
+> 서버가 `http://localhost:3003` 에서 실행 중이어야 합니다.  
 > OData 쿼리 옵션의 `$` 는 셸에서 이스케이프가 필요합니다 (`\$` 또는 따옴표 사용).
 
 ---
@@ -9,19 +9,19 @@
 
 1. [Service Document & Metadata](#1-service-document--metadata)
 2. [Health Check](#2-health-check)
-3. [Products — 목록 조회 ($filter)](#3-products--목록-조회-filter)
-4. [Products — $orderby 정렬](#4-products--orderby-정렬)
-5. [Products — $top / $skip 페이징](#5-products--top--skip-페이징)
-6. [Products — $select 필드 선택](#6-products--select-필드-선택)
-7. [Products — $expand 카테고리 인라인](#7-products--expand-카테고리-인라인)
-8. [Products — $count](#8-products--count)
-9. [Products — 단건 조회](#9-products--단건-조회)
-10. [Products — 생성 (POST)](#10-products--생성-post)
-11. [Products — 부분 수정 (PATCH)](#11-products--부분-수정-patch)
-12. [Products — 전체 교체 (PUT)](#12-products--전체-교체-put)
-13. [Products — 삭제 (DELETE)](#13-products--삭제-delete)
-14. [Categories — 목록 조회](#14-categories--목록-조회)
-15. [Categories — 네비게이션 프로퍼티 (/$count, /Products)](#15-categories--네비게이션-프로퍼티)
+3. [Products: 목록 조회 ($filter)](#3-products-목록-조회-filter)
+4. [Products: $orderby 정렬](#4-products-orderby-정렬)
+5. [Products: $top / $skip 페이징](#5-products-top--skip-페이징)
+6. [Products: $select 필드 선택](#6-products-select-필드-선택)
+7. [Products: $expand 카테고리 인라인](#7-products-expand-카테고리-인라인)
+8. [Products: $count](#8-products-count)
+9. [Products: 단건 조회](#9-products-단건-조회)
+10. [Products: 생성 (POST)](#10-products-생성-post)
+11. [Products: 부분 수정 (PATCH)](#11-products-부분-수정-patch)
+12. [Products: 전체 교체 (PUT)](#12-products-전체-교체-put)
+13. [Products: 삭제 (DELETE)](#13-products-삭제-delete)
+14. [Categories: 목록 조회](#14-categories-목록-조회)
+15. [Categories: 네비게이션 프로퍼티 (/$count, /Products)](#15-categories-네비게이션-프로퍼티)
 16. [복합 쿼리 조합 예시](#16-복합-쿼리-조합-예시)
 17. [에러 케이스 모음](#17-에러-케이스-모음)
 
@@ -86,7 +86,7 @@ curl http://localhost:3003/health
 
 ---
 
-## 3. Products — 목록 조회 ($filter)
+## 3. Products: 목록 조회 ($filter)
 
 ### 3-1. 전체 목록
 
@@ -147,19 +147,19 @@ curl "http://localhost:3003/Products?\$filter=stock%20gt%200%20and%20discontinue
 }
 ```
 
-### 3-6. contains — 이름에 'Pro' 포함
+### 3-6. contains: 이름에 'Pro' 포함
 
 ```bash
 curl "http://localhost:3003/Products?\$filter=contains(name,'Pro')"
 ```
 
-### 3-7. startswith — 이름이 'Wire'로 시작
+### 3-7. startswith: 이름이 'Wire'로 시작
 
 ```bash
 curl "http://localhost:3003/Products?\$filter=startswith(name,'Wire')"
 ```
 
-### 3-8. OR 조건 — Electronics 또는 Books
+### 3-8. OR 조건: Electronics 또는 Books
 
 ```bash
 curl "http://localhost:3003/Products?\$filter=categoryId%20eq%201%20or%20categoryId%20eq%202"
@@ -184,7 +184,7 @@ curl "http://localhost:3003/Products?\$filter=rating%20gt%204.5"
 
 ---
 
-## 4. Products — $orderby 정렬
+## 4. Products: $orderby 정렬
 
 ### 4-1. 가격 오름차순
 
@@ -217,7 +217,7 @@ curl "http://localhost:3003/Products?\$orderby=rating%20desc,name%20asc"
 
 ---
 
-## 5. Products — $top / $skip 페이징
+## 5. Products: $top / $skip 페이징
 
 ### 5-1. 첫 번째 페이지 (5개씩)
 
@@ -261,7 +261,7 @@ curl "http://localhost:3003/Products?\$top=5&\$skip=5&\$count=true"
 
 ---
 
-## 6. Products — $select 필드 선택
+## 6. Products: $select 필드 선택
 
 ### 6-1. id, name, price 만 반환
 
@@ -297,7 +297,7 @@ curl "http://localhost:3003/Products?\$filter=categoryId%20eq%202&\$select=id,na
 
 ---
 
-## 7. Products — $expand 카테고리 인라인
+## 7. Products: $expand 카테고리 인라인
 
 ### 7-1. 전체 목록 + Category 인라인
 
@@ -349,7 +349,7 @@ curl "http://localhost:3003/Products/4?\$expand=Category"
 
 ---
 
-## 8. Products — $count
+## 8. Products: $count
 
 ### 8-1. 전체 제품 수
 
@@ -371,7 +371,7 @@ curl "http://localhost:3003/Products/\$count?\$filter=categoryId%20eq%201"
 4
 ```
 
-### 8-3. $count=true — 응답 본문 내 포함
+### 8-3. $count=true: 응답 본문 내 포함
 
 ```bash
 curl "http://localhost:3003/Products?\$filter=discontinued%20eq%20false&\$count=true&\$top=3"
@@ -387,7 +387,7 @@ curl "http://localhost:3003/Products?\$filter=discontinued%20eq%20false&\$count=
 
 ---
 
-## 9. Products — 단건 조회
+## 9. Products: 단건 조회
 
 ### 기본 조회
 
@@ -413,7 +413,7 @@ curl http://localhost:3003/Products/1
 
 ---
 
-## 10. Products — 생성 (POST)
+## 10. Products: 생성 (POST)
 
 ```bash
 curl -X POST http://localhost:3003/Products \
@@ -449,7 +449,7 @@ curl -X POST http://localhost:3003/Products \
 
 ---
 
-## 11. Products — 부분 수정 (PATCH)
+## 11. Products: 부분 수정 (PATCH)
 
 ### 가격 변경
 
@@ -483,7 +483,7 @@ curl -X PATCH http://localhost:3003/Products/3 \
 
 ---
 
-## 12. Products — 전체 교체 (PUT)
+## 12. Products: 전체 교체 (PUT)
 
 ```bash
 curl -X PUT http://localhost:3003/Products/10 \
@@ -503,7 +503,7 @@ curl -X PUT http://localhost:3003/Products/10 \
 
 ---
 
-## 13. Products — 삭제 (DELETE)
+## 13. Products: 삭제 (DELETE)
 
 ```bash
 curl -X DELETE http://localhost:3003/Products/11
@@ -513,7 +513,7 @@ curl -X DELETE http://localhost:3003/Products/11
 
 ---
 
-## 14. Categories — 목록 조회
+## 14. Categories: 목록 조회
 
 ### 전체 카테고리
 
@@ -534,7 +534,7 @@ curl http://localhost:3003/Categories
 }
 ```
 
-### $expand=Products — 제품 목록 인라인
+### $expand=Products: 제품 목록 인라인
 
 ```bash
 curl "http://localhost:3003/Categories?\$expand=Products"
@@ -559,7 +559,7 @@ curl "http://localhost:3003/Categories?\$expand=Products"
 
 ---
 
-## 15. Categories — 네비게이션 프로퍼티
+## 15. Categories: 네비게이션 프로퍼티
 
 ### 카테고리별 제품 목록
 
@@ -608,7 +608,7 @@ curl "http://localhost:3003/Products?\$filter=categoryId%20eq%201%20and%20price%
 }
 ```
 
-### 재고 있는 Sports 제품 — 이름과 가격만, 가격 오름차순
+### 재고 있는 Sports 제품: 이름과 가격만, 가격 오름차순
 
 ```bash
 curl "http://localhost:3003/Products?\$filter=categoryId%20eq%205%20and%20stock%20gt%200&\$orderby=price%20asc&\$select=id,name,price,stock"
@@ -624,7 +624,7 @@ curl "http://localhost:3003/Products?\$filter=categoryId%20eq%205%20and%20stock%
 }
 ```
 
-### 2페이지 (3개씩) — 총 건수 포함 + Category 확장
+### 2페이지 (3개씩): 총 건수 포함 + Category 확장
 
 ```bash
 curl "http://localhost:3003/Products?\$top=3&\$skip=3&\$count=true&\$expand=Category&\$orderby=id%20asc"
@@ -655,7 +655,7 @@ curl "http://localhost:3003/Products?\$top=3&\$skip=3&\$count=true&\$expand=Cate
 
 ## 17. 에러 케이스 모음
 
-### 존재하지 않는 제품 조회
+### 없는 제품 조회
 
 ```bash
 curl http://localhost:3003/Products/999
@@ -688,7 +688,7 @@ curl -X POST http://localhost:3003/Products \
 }
 ```
 
-### 존재하지 않는 카테고리로 제품 생성
+### 없는 카테고리로 제품 생성
 
 ```bash
 curl -X POST http://localhost:3003/Products \

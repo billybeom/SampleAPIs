@@ -1,5 +1,5 @@
 # .spectral.yaml
-# Spectral OpenAPI Lint 룰셋 — SampleAPIs 프로젝트
+# Spectral OpenAPI Lint 룰셋: SampleAPIs 프로젝트
 #
 # 기본 oas 룰셋 + 커스텀 규칙
 # 참고: https://docs.stoplight.io/docs/spectral/674b27b261c3c-overview
@@ -36,7 +36,7 @@ rules:
 
   # 모든 오퍼레이션에 summary 필수
   operation-summary-required:
-    description: "모든 오퍼레이션은 summary를 가져야 합니다."
+    description: "모든 오퍼레이션에 summary가 있어야 합니다."
     severity: warn
     given: "$.paths[*][get,post,put,patch,delete]"
     then:
@@ -45,7 +45,7 @@ rules:
 
   # 모든 오퍼레이션에 operationId 필수
   operation-id-required:
-    description: "모든 오퍼레이션은 operationId를 가져야 합니다."
+    description: "모든 오퍼레이션에 operationId가 있어야 합니다."
     severity: error
     given: "$.paths[*][get,post,put,patch,delete]"
     then:

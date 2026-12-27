@@ -1,5 +1,5 @@
 // In-memory data store — Tours GraphQL API (api4-graphql)
-// api3-tours와 동일한 데이터 세트를 공유합니다.
+// api3-tours와 같은 데이터 세트를 사용합니다.
 // Product/Plan 카탈로그 관리 도메인도 함께 포함합니다.
 
 const { v4: uuidv4 } = require("uuid");
@@ -176,14 +176,14 @@ function deleteBooking(id) {
 }
 
 // ── Products ──────────────────────────────────────────────────────────────────
-// Product는 하나 이상의 Plan을 포함하는 API 상품 묶음입니다.
+// Product는 Plan을 하나 이상 포함하는 API 상품 묶음입니다.
 // 상태 흐름: draft → review → published / rejected
 let products = [
   {
     productID: "PROD-001",
     name: "Library API Product",
     title: "Library Management API Product",
-    description: "도서관 도서/대출 관리 API를 포함하는 기본 상품입니다.",
+    description: "도서관 도서/대출 관리 API가 들어 있는 기본 상품입니다.",
     version: "1.0.0",
     status: "published",     // draft | review | published | rejected | deprecated
     visibility: "public",    // public | authenticated | custom
@@ -198,7 +198,7 @@ let products = [
     productID: "PROD-002",
     name: "Tours GraphQL Product",
     title: "Tours & Cruise Management GraphQL Product",
-    description: "크루즈 여행 예약 관리 GraphQL API를 포함하는 상품입니다.",
+    description: "크루즈 여행 예약 관리 GraphQL API가 들어 있는 상품입니다.",
     version: "1.0.0",
     status: "published",
     visibility: "public",
@@ -213,7 +213,7 @@ let products = [
     productID: "PROD-003",
     name: "Salary API Product",
     title: "Salary Management API Product (Draft)",
-    description: "직원 연봉 관리 API를 포함하는 기업 내부용 상품입니다.",
+    description: "직원 연봉 관리 API가 들어 있는 기업 내부용 상품입니다.",
     version: "1.0.0",
     status: "draft",
     visibility: "authenticated",
@@ -235,7 +235,7 @@ let plans = [
     productID: "PROD-001",   // 연결된 Product
     name: "free",
     title: "무료 체험 플랜",
-    description: "분당 10회 호출 제한의 무료 플랜입니다. 개발·테스트 용도에 적합합니다.",
+    description: "분당 10회까지 호출할 수 있는 무료 플랜입니다. 개발과 테스트에 알맞습니다.",
     rateLimit: { count: 10, interval: 1, unit: "minute" },
     burstLimit: null,
     price: { amount: 0, currency: "KRW", billingPeriod: null },
@@ -250,7 +250,7 @@ let plans = [
     productID: "PROD-001",
     name: "standard",
     title: "표준 플랜",
-    description: "분당 100회 호출 가능한 표준 플랜입니다. 소규모 서비스에 적합합니다.",
+    description: "분당 100회까지 호출할 수 있는 표준 플랜입니다. 소규모 서비스에 알맞습니다.",
     rateLimit: { count: 100, interval: 1, unit: "minute" },
     burstLimit: { count: 150, interval: 1, unit: "minute" },
     price: { amount: 29000, currency: "KRW", billingPeriod: "monthly" },
@@ -265,7 +265,7 @@ let plans = [
     productID: "PROD-002",
     name: "graphql-basic",
     title: "GraphQL 기본 플랜",
-    description: "시간당 500회 쿼리 가능한 기본 GraphQL 플랜입니다.",
+    description: "시간당 500회까지 쿼리할 수 있는 기본 GraphQL 플랜입니다.",
     rateLimit: { count: 500, interval: 1, unit: "hour" },
     burstLimit: null,
     price: { amount: 0, currency: "KRW", billingPeriod: null },
@@ -280,7 +280,7 @@ let plans = [
     productID: "PROD-003",
     name: "enterprise",
     title: "기업 전용 플랜 (초안)",
-    description: "무제한 호출, 전용 SLA 보장, 24/7 지원을 포함한 기업 플랜입니다.",
+    description: "무제한 호출, 전용 SLA 보장, 24/7 지원이 들어 있는 기업 플랜입니다.",
     rateLimit: { count: 10000, interval: 1, unit: "hour" },
     burstLimit: { count: 15000, interval: 1, unit: "hour" },
     price: { amount: 990000, currency: "KRW", billingPeriod: "monthly" },

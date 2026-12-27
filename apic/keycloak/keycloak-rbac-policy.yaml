@@ -1,10 +1,10 @@
 # =============================================================================
-# IBM API Connect 12.1.1.2 — DataPower API Gateway
+# IBM API Connect 12.1.1.5 — DataPower API Gateway
 # Keycloak RBAC 역할 기반 접근 제어 정책 모음
 #
 # 파일 목적:
 #   각 샘플 API(api1~api5)에 적용 가능한 RBAC 정책 패턴을 정의합니다.
-#   Keycloak JWT의 realm_access.roles 클레임을 기반으로 API 경로별
+#   Keycloak JWT의 realm_access.roles 클레임을 기준으로 API 경로별
 #   접근 권한을 DataPower GatewayScript로 제어합니다.
 #
 # 포함 정책:
@@ -14,8 +14,9 @@
 #   rbac-universal: 범용 RBAC 정책 (required-roles 속성 기반 동적 검사)
 #
 # 사용 전 확인 사항:
-#   - jwt-validate 또는 oauth 인트로스펙션 정책 실행 완료 후 삽입
-#   - decoded.jwt 또는 oauth.* context 변수에 클레임이 저장된 상태
+#   - jwt-validate 정책 다음에 삽입 (decoded.jwt 변수에 클레임이 저장된 상태)
+#   - Third-party OAuth Provider로 검증했다면 decoded.jwt 대신
+#     oauth.third_party.response.* 변수에서 클레임을 읽도록 수정
 # =============================================================================
 
 ---
@@ -127,7 +128,7 @@ x-rbac-salary:
       } else if (method === 'GET' && !isSalariesMe) {
         // 전체 목록 / 특정 직원 조회: manager 이상
         if (effectiveRole === 'employee') {
-          // employee는 본인 연봉만 허용 — /salaries/me 로 리다이렉트 안내
+          // employee는 본인 연봉만 허용: /salaries/me 로 리다이렉트 안내
           denied = true;
           denyReason = '연봉 목록 조회는 manager 또는 hr_system 역할이 필요합니다. 본인 연봉은 /salaries/me 를 사용하세요.';
         }
@@ -146,7 +147,7 @@ x-rbac-salary:
         return;
       }
 
-      // 권한 통과 — 헤더 설정
+      // 권한 통과: 헤더 설정
       context.set('message.headers.X-User-Sub',      sub);
       context.set('message.headers.X-User-Role',     effectiveRole);
       context.set('message.headers.X-All-Roles',     allRoles.join(','));
@@ -311,7 +312,7 @@ x-rbac-tours:
 #
 # 사용법:
 #   API 레벨 또는 오퍼레이션 레벨 x-required-roles 배열을 지정하면
-#   이 스크립트가 동적으로 역할 충족 여부를 검사합니다.
+#   이 스크립트가 실행할 때 역할을 충족하는지 검사합니다.
 #
 # 예시 (API YAML):
 #   x-required-roles: [manager, hr_system]

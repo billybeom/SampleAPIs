@@ -2,8 +2,8 @@
 """
 OBO (On-Behalf-Of) Token Exchange 엔드포인트 테스트
 
-- GET  /obo/info  — 설정 확인 (인증 불필요)
-- POST /obo/token — Keycloak Token Exchange (Keycloak mock 필요)
+- GET  /obo/info    설정 확인 (인증 불필요)
+- POST /obo/token   Keycloak Token Exchange (Keycloak mock 필요)
 """
 
 import pytest
@@ -22,7 +22,7 @@ def mock_verify(payload: dict):
 
 
 class TestOboInfo:
-    """GET /obo/info — 인증 없이 설정 확인"""
+    """GET /obo/info: 인증 없이 설정 확인"""
 
     def test_obo_info_returns_config(self, client):
         resp = client.get("/obo/info")

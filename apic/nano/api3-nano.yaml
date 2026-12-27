@@ -1,68 +1,23 @@
 # =============================================================================
-# IBM API Connect — DataPower Nano Gateway
-# API 3: Tours Management API / API 4: GraphQL API / API 5: OData API
-# ⚠️  OAS 3.0 전용
+# IBM API Connect DataPower Nano Gateway
+# API 3: Tours Management API (여행 상품/고객/예약 관리)
+# Specification: OpenAPI 3.0 (OAS 3.0.3)
+#
+# Nano Gateway는 OpenAPI 3.0만 지원하고 x-ibm-configuration 확장을 쓰지 않는다.
+# 게이트웨이 정책은 api3-nano-project.yaml에 있다.
 # =============================================================================
 
-# ╔═══════════════════════════════════════════════════════════════════╗
-# ║ API 3: Tours Management API                                     ║
-# ╚═══════════════════════════════════════════════════════════════════╝
 openapi: "3.0.3"
 info:
   title: Tours Management API
   description: |
-    여행 상품(크루즈) / 고객 / 예약 관리 REST API — Nano Gateway 샘플
+    여행 상품(크루즈) / 고객 / 예약 관리 REST API: Nano Gateway 샘플
     주의: /customers/:id 의 id는 emailAddress
   version: "1.0.0"
   x-ibm-name: tours-management-api-nano
 
 servers:
   - url: https://nano-gateway.example.com/tours/v1
-
-x-ibm-configuration:
-  testable: true
-  enforced: true
-  phase: realized
-  gateway: datapower-nano-gateway
-
-  assembly:
-    execute:
-      - RateLimit:
-          version: 2.0.0
-          title: Rate Limit
-          count: 200
-          interval: 60
-          unit: second
-          hard-limit: true
-          reject-message: 요청 한도를 초과했습니다.
-      - Cors:
-          version: 2.0.0
-          title: CORS Policy
-          allow-origins: ["*"]
-          allow-methods: [GET, POST, PUT, DELETE, OPTIONS]
-          allow-headers: [Content-Type, X-Request-ID]
-          max-age: 3600
-      - Set:
-          version: 2.0.0
-          title: Set Headers
-          headers:
-            X-API-Gateway: "IBM-Nano-Gateway"
-            X-Request-ID: "$request.headers.\"x-request-id\""
-      - Invoke:
-          version: 2.0.0
-          title: Invoke Tours Backend
-          url: "http://tours-api:3002{$request.path}{$request.queryString ? '?' & $request.queryString : ''}"
-          verb: keep
-          timeout: 30
-          redirect-policy: follow
-    catch:
-      - errors: [ConnectionError]
-        execute:
-          - Set:
-              version: 2.0.0
-              title: Error Response
-              status-code: 503
-              body: '{"error":"백엔드 서비스에 연결할 수 없습니다."}'
 
 paths:
   /cruises:

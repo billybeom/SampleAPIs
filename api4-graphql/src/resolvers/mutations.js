@@ -216,8 +216,8 @@ const Mutation = {
   // ── Product Mutations ────────────────────────────────────────────────────────
 
   /**
-   * createProduct — 새 Product 생성 (draft 상태)
-   * 동일 name이 이미 존재하면 에러 반환
+   * createProduct: 새 Product 생성 (draft 상태)
+   * name이 같은 항목이 이미 있으면 에러 반환
    */
   createProduct: (_parent, { input }) => {
     // 필수 필드 검사
@@ -233,7 +233,7 @@ const Mutation = {
     if (!/^[a-z0-9-]+$/.test(input.name)) {
       return {
         success: false,
-        message: "name은 영문 소문자, 숫자, 하이픈(-)만 포함된 URL-safe 형식이어야 합니다.",
+        message: "name은 영문 소문자, 숫자, 하이픈(-)만 쓰는 URL-safe 형식이어야 합니다.",
         product: null,
       };
     }
@@ -243,7 +243,7 @@ const Mutation = {
     if (duplicate) {
       return {
         success: false,
-        message: `'${input.name}' 이름의 Product가 이미 존재합니다.`,
+        message: `'${input.name}' 이름의 Product가 이미 있습니다.`,
         product: null,
       };
     }
@@ -259,13 +259,13 @@ const Mutation = {
 
     return {
       success: true,
-      message: `Product '${product.productID}' 가 초안(DRAFT) 상태로 생성되었습니다.`,
+      message: `Product '${product.productID}' 가 초안(DRAFT) 상태로 만들어졌습니다.`,
       product,
     };
   },
 
   /**
-   * updateProduct — 기존 Product 수정
+   * updateProduct: 기존 Product 수정
    * DRAFT 또는 REJECTED 상태에서만 수정 가능
    */
   updateProduct: (_parent, { productID, input }) => {
@@ -281,7 +281,7 @@ const Mutation = {
     if (product.status !== "draft" && product.status !== "rejected") {
       return {
         success: false,
-        message: `'${product.status}' 상태의 Product는 수정할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 수정이 가능합니다.`,
+        message: `'${product.status}' 상태의 Product는 수정할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 수정할 수 있습니다.`,
         product,
       };
     }
@@ -313,7 +313,7 @@ const Mutation = {
   },
 
   /**
-   * submitProductForReview — Product를 REVIEW 상태로 제출
+   * submitProductForReview: Product를 REVIEW 상태로 제출
    * DRAFT 상태에서만 가능
    */
   submitProductForReview: (_parent, { productID, note }) => {
@@ -327,13 +327,13 @@ const Mutation = {
     }
     return {
       success: true,
-      message: `Product '${productID}'가 검토 요청(REVIEW) 상태로 전환되었습니다.`,
+      message: `Product '${productID}'가 검토 요청(REVIEW) 상태로 바뀌었습니다.`,
       product: store.getProduct(productID),
     };
   },
 
   /**
-   * publishProduct — Product를 PUBLISHED 상태로 배포
+   * publishProduct: Product를 PUBLISHED 상태로 배포
    * REVIEW 상태에서만 가능
    */
   publishProduct: (_parent, { productID }) => {
@@ -347,20 +347,20 @@ const Mutation = {
     }
     return {
       success: true,
-      message: `Product '${productID}'가 성공적으로 게시(PUBLISHED)되었습니다.`,
+      message: `Product '${productID}'가 게시(PUBLISHED)되었습니다.`,
       product: store.getProduct(productID),
     };
   },
 
   /**
-   * rejectProduct — Product를 REJECTED 상태로 전환
+   * rejectProduct: Product를 REJECTED 상태로 전환
    * REVIEW 상태에서만 가능
    */
   rejectProduct: (_parent, { productID, reason }) => {
     if (!reason || !reason.trim()) {
       return {
         success: false,
-        message: "거절 사유(reason)는 필수 입력 항목입니다.",
+        message: "거절 사유(reason)를 입력해야 합니다.",
         product: store.getProduct(productID),
       };
     }
@@ -380,7 +380,7 @@ const Mutation = {
   },
 
   /**
-   * deprecateProduct — Product를 DEPRECATED 상태로 전환
+   * deprecateProduct: Product를 DEPRECATED 상태로 전환
    * PUBLISHED 상태에서만 가능
    */
   deprecateProduct: (_parent, { productID }) => {
@@ -394,13 +394,13 @@ const Mutation = {
     }
     return {
       success: true,
-      message: `Product '${productID}'가 사용 중단(DEPRECATED) 처리되었습니다.`,
+      message: `Product '${productID}'가 사용 중단(DEPRECATED) 상태로 바뀌었습니다.`,
       product: store.getProduct(productID),
     };
   },
 
   /**
-   * deleteProduct — Product 삭제
+   * deleteProduct: Product 삭제
    * DRAFT 또는 REJECTED 상태에서만 삭제 가능 (PUBLISHED 보호)
    * 연결된 Plan이 있으면 함께 삭제
    */
@@ -417,7 +417,7 @@ const Mutation = {
     if (product.status !== "draft" && product.status !== "rejected") {
       return {
         success: false,
-        message: `'${product.status}' 상태의 Product는 삭제할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 삭제가 가능합니다.`,
+        message: `'${product.status}' 상태의 Product는 삭제할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 삭제할 수 있습니다.`,
         deletedId: productID,
       };
     }
@@ -437,7 +437,7 @@ const Mutation = {
   // ── Plan Mutations ───────────────────────────────────────────────────────────
 
   /**
-   * createPlan — 새 Plan 생성 (draft 상태)
+   * createPlan: 새 Plan 생성 (draft 상태)
    * 연결된 Product가 존재해야 하며, 동일 name이 같은 Product 내에 없어야 함
    */
   createPlan: (_parent, { input }) => {
@@ -464,7 +464,7 @@ const Mutation = {
     if (!/^[a-z0-9-]+$/.test(input.name)) {
       return {
         success: false,
-        message: "name은 영문 소문자, 숫자, 하이픈(-)만 포함된 URL-safe 형식이어야 합니다.",
+        message: "name은 영문 소문자, 숫자, 하이픈(-)만 쓰는 URL-safe 형식이어야 합니다.",
         plan: null,
       };
     }
@@ -502,7 +502,7 @@ const Mutation = {
     if (duplicate) {
       return {
         success: false,
-        message: `Product '${input.productID}' 내에 '${input.name}' 이름의 Plan이 이미 존재합니다.`,
+        message: `Product '${input.productID}' 내에 '${input.name}' 이름의 Plan이 이미 있습니다.`,
         plan: null,
       };
     }
@@ -523,13 +523,13 @@ const Mutation = {
 
     return {
       success: true,
-      message: `Plan '${plan.planID}'가 초안(DRAFT) 상태로 생성되었습니다.`,
+      message: `Plan '${plan.planID}'가 초안(DRAFT) 상태로 만들어졌습니다.`,
       plan,
     };
   },
 
   /**
-   * updatePlan — 기존 Plan 수정
+   * updatePlan: 기존 Plan 수정
    * DRAFT 또는 REJECTED 상태에서만 수정 가능
    */
   updatePlan: (_parent, { planID, input }) => {
@@ -545,7 +545,7 @@ const Mutation = {
     if (plan.status !== "draft" && plan.status !== "rejected") {
       return {
         success: false,
-        message: `'${plan.status}' 상태의 Plan은 수정할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 수정이 가능합니다.`,
+        message: `'${plan.status}' 상태의 Plan은 수정할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 수정할 수 있습니다.`,
         plan,
       };
     }
@@ -609,7 +609,7 @@ const Mutation = {
   },
 
   /**
-   * submitPlanForReview — Plan을 REVIEW 상태로 제출
+   * submitPlanForReview: Plan을 REVIEW 상태로 제출
    */
   submitPlanForReview: (_parent, { planID }) => {
     const result = store.transitionPlanStatus(planID, "review");
@@ -622,13 +622,13 @@ const Mutation = {
     }
     return {
       success: true,
-      message: `Plan '${planID}'가 검토 요청(REVIEW) 상태로 전환되었습니다.`,
+      message: `Plan '${planID}'가 검토 요청(REVIEW) 상태로 바뀌었습니다.`,
       plan: store.getPlan(planID),
     };
   },
 
   /**
-   * publishPlan — Plan을 PUBLISHED 상태로 배포
+   * publishPlan: Plan을 PUBLISHED 상태로 배포
    */
   publishPlan: (_parent, { planID }) => {
     const result = store.transitionPlanStatus(planID, "published");
@@ -641,19 +641,19 @@ const Mutation = {
     }
     return {
       success: true,
-      message: `Plan '${planID}'가 성공적으로 게시(PUBLISHED)되었습니다.`,
+      message: `Plan '${planID}'가 게시(PUBLISHED)되었습니다.`,
       plan: store.getPlan(planID),
     };
   },
 
   /**
-   * rejectPlan — Plan을 REJECTED 상태로 전환
+   * rejectPlan: Plan을 REJECTED 상태로 전환
    */
   rejectPlan: (_parent, { planID, reason }) => {
     if (!reason || !reason.trim()) {
       return {
         success: false,
-        message: "거절 사유(reason)는 필수 입력 항목입니다.",
+        message: "거절 사유(reason)를 입력해야 합니다.",
         plan: store.getPlan(planID),
       };
     }
@@ -673,7 +673,7 @@ const Mutation = {
   },
 
   /**
-   * deprecatePlan — Plan을 DEPRECATED 상태로 전환
+   * deprecatePlan: Plan을 DEPRECATED 상태로 전환
    */
   deprecatePlan: (_parent, { planID }) => {
     const result = store.transitionPlanStatus(planID, "deprecated");
@@ -686,13 +686,13 @@ const Mutation = {
     }
     return {
       success: true,
-      message: `Plan '${planID}'가 사용 중단(DEPRECATED) 처리되었습니다.`,
+      message: `Plan '${planID}'가 사용 중단(DEPRECATED) 상태로 바뀌었습니다.`,
       plan: store.getPlan(planID),
     };
   },
 
   /**
-   * deletePlan — Plan 삭제
+   * deletePlan: Plan 삭제
    * DRAFT 또는 REJECTED 상태에서만 가능
    */
   deletePlan: (_parent, { planID }) => {
@@ -708,7 +708,7 @@ const Mutation = {
     if (plan.status !== "draft" && plan.status !== "rejected") {
       return {
         success: false,
-        message: `'${plan.status}' 상태의 Plan은 삭제할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 삭제가 가능합니다.`,
+        message: `'${plan.status}' 상태의 Plan은 삭제할 수 없습니다. DRAFT 또는 REJECTED 상태에서만 삭제할 수 있습니다.`,
         deletedId: planID,
       };
     }

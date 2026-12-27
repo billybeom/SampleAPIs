@@ -19,7 +19,7 @@ User=svcapi
 Group=svcapi
 WorkingDirectory=/opt/sample-apis/api2-salary
 
-# 환경변수 파일 (JWT_SECRET_KEY 등 민감 정보 포함)
+# 환경변수 파일 (Keycloak 연동 설정)
 EnvironmentFile=/etc/sample-apis/salary-api.env
 
 # Python 가상환경의 uvicorn 실행
@@ -33,7 +33,7 @@ ExecStart=/opt/sample-apis/api2-salary/venv/bin/uvicorn \
 Restart=on-failure
 RestartSec=5s
 
-# 로깅 — journald로 수집 (journalctl -u salary-api -f)
+# 로깅: journald로 수집 (journalctl -u salary-api -f)
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=salary-api

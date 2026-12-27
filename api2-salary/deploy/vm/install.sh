@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# install.sh — Salary Management API (api2-salary) Linux VM 설치 스크립트
+# install.sh: Salary Management API (api2-salary) Linux VM 설치 스크립트
 # 대상 OS : RHEL 8/9, Rocky Linux 8/9, Ubuntu 22.04 LTS
 # 실행 권한: sudo 또는 root
 # =============================================================================
@@ -57,7 +57,7 @@ mkdir -p "${APP_DIR}"
 cp -r "${REPO_ROOT}/app"              "${APP_DIR}/"
 cp    "${REPO_ROOT}/requirements.txt" "${APP_DIR}/"
 
-echo "▶ [4/7] Python 가상환경 생성 및 의존성 설치"
+echo "▶ [4/7] Python 가상환경 생성과 의존성 설치"
 "${PYTHON_BIN}" -m venv "${APP_DIR}/venv"
 "${APP_DIR}/venv/bin/pip" install --upgrade pip --quiet
 "${APP_DIR}/venv/bin/pip" install -r "${APP_DIR}/requirements.txt" --quiet
@@ -73,9 +73,8 @@ if [ ! -f "${ENV_DIR}/${APP_NAME}.env" ]; then
   chmod 640 "${ENV_DIR}/${APP_NAME}.env"
   echo "  환경변수 파일 생성: ${ENV_DIR}/${APP_NAME}.env"
   echo ""
-  echo "  ⚠️  JWT_SECRET_KEY 를 반드시 변경하세요:"
+  echo "  ⚠️  KEYCLOAK_URL과 KEYCLOAK_REALM을 실제 Keycloak 환경에 맞게 변경하세요:"
   echo "     sudo vi ${ENV_DIR}/${APP_NAME}.env"
-  echo "     JWT_SECRET_KEY=\$(openssl rand -hex 32)"
   echo ""
 else
   echo "  환경변수 파일 이미 존재 (덮어쓰지 않음): ${ENV_DIR}/${APP_NAME}.env"
