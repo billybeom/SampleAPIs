@@ -134,10 +134,10 @@ async def root():
 
 @app.get("/health", tags=["Health"])
 async def health():
-    from datetime import datetime, timezone
+    from datetime import UTC, datetime
 
     return {
         "status": "ok",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "keycloak_issuer": KEYCLOAK_ISSUER,
     }

@@ -83,6 +83,8 @@ jobs:
           spectral lint api1-library/openapi.yaml \
             --ruleset .spectral-owasp.yaml \
             --fail-severity warn
+        # 규칙셋과 파일별 예외가 저장소 루트 기준이므로 루트에서 실행한다
+        working-directory: .
 
   # ── 3. Docker Build Test ───────────────────────────────────────────────────
   docker-build:
