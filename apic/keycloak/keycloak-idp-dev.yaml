@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect 12.1.1.2 — Keycloak 3rd Party IdP 연동 구성 (개발 환경)
+# IBM API Connect 12.1.1.5 — Keycloak 3rd Party IdP 연동 구성 (개발 환경)
 #
 # 파일 목적:
 #   - OIDC User Registry: API Manager UI 로그인에 Keycloak 계정 사용
@@ -11,13 +11,16 @@
 #
 # 사전 조건:
 #   1. Keycloak Admin Console에서 'apic-dev' Client 생성 (keycloak-setup-guide.md 참조)
-#   2. ${KEYCLOAK_CLIENT_SECRET} 환경 변수를 API Manager ConfigMap/Secret에 설정
+#   2. ${KEYCLOAK_CLIENT_SECRET_DEV} 환경 변수를 API Manager ConfigMap/Secret에 설정
 #   3. TLS Profile 'keycloak-dev-tls' 사전 생성 필요 (개발 환경은 insecure 허용)
 #
-# 적용 방법:
-#   apic login --server mgmt.dev.example.com --username admin --password ${ADMIN_PASSWORD} --realm admin/default-idp-1
-#   apic user-registries:create --server mgmt.dev.example.com --org admin --yaml keycloak-idp-dev.yaml
-#   apic oauth-providers:create   --server mgmt.dev.example.com --org admin --yaml keycloak-idp-dev.yaml
+# 적용 방법 (자세한 설명은 keycloak-setup-guide.md 8-3 참고):
+#   1. 아래 두 문서(User Registry, OAuth Provider)를 각각 파일로 나누고 시크릿 변수를 치환한다.
+#   2. apic user-registries:create --server mgmt.dev.example.com --org admin user-registry.yaml
+#      apic oauth-providers:create --server mgmt.dev.example.com --org admin oauth-provider.yaml
+#
+# 필드 이름은 API Connect 버전에 따라 다를 수 있다. 적용하기 전에 UI로 하나를 먼저 등록하고
+# apic oauth-providers:get, apic user-registries:get 출력과 비교한다.
 # =============================================================================
 
 ---

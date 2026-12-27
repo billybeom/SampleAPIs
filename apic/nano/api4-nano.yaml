@@ -1,12 +1,10 @@
 # =============================================================================
 # IBM API Connect — DataPower Nano Gateway
 # API 4: GraphQL Product API (Apollo Server v4, 포트 4000)
-# ⚠️  OAS 3.0 전용
+# Specification: OpenAPI 3.0 (OAS 3.0.3)
 #
-# Nano Gateway의 GraphQL 처리:
-#   - DataPower의 GatewayScript 대신 LuaScript 사용
-#   - 쿼리 깊이 검증은 LuaScript로 구현
-#   - CircuitBreaker 정책으로 장애 격리 (Nano 전용)
+# Nano Gateway는 OpenAPI 3.0만 지원하고 x-ibm-configuration 확장을 쓰지 않는다.
+# 게이트웨이 정책은 api4-nano-project.yaml에 있다.
 # =============================================================================
 
 openapi: "3.0.3"
@@ -22,104 +20,6 @@ info:
 servers:
   - url: https://nano-gateway.example.com/graphql/v1
 
-x-ibm-configuration:
-  testable: true
-  enforced: true
-  phase: realized
-  gateway: datapower-nano-gateway
-
-  assembly:
-    execute:
-      # ── 1단계: RateLimit ──────────────────────────────────────────────
-      - RateLimit:
-          version: 2.0.0
-          title: Rate Limit
-          count: 100
-          interval: 60
-          unit: second
-          hard-limit: true
-          reject-message: 요청 한도를 초과했습니다.
-
-      # ── 2단계: Parse ──────────────────────────────────────────────────
-      - Parse:
-          version: 2.0.0
-          title: Parse GraphQL Request
-
-      # ── 3단계: Cors ─────────────────────────────────────────────────
-      - Cors:
-          version: 2.0.0
-          title: CORS Policy
-          allow-origins: ["*"]
-          allow-methods: [POST, OPTIONS]
-          allow-headers: [Content-Type, X-Request-ID]
-          max-age: 3600
-
-      # ── 4단계: LuaScript — GraphQL 쿼리 깊이 검증 ────────────────────
-      # DataPower의 GatewayScript에 해당하는 Nano 전용 스크립팅 정책
-      - LuaScript:
-          version: 2.0.0
-          title: Validate GraphQL Query Depth
-          source: |
-            -- Nano LuaScript: GraphQL 쿼리 깊이 검증
-            local body = context.request.body
-            if body and body.query then
-              local depth = 0
-              local max_depth = 0
-              for char in body.query:gmatch(".") do
-                if char == "{" then
-                  depth = depth + 1
-                  if depth > max_depth then max_depth = depth end
-                elseif char == "}" then
-                  depth = depth - 1
-                end
-              end
-              if max_depth > 5 then
-                context.response.status_code = 400
-                context.response.body = '{"errors":[{"message":"GraphQL 쿼리 깊이가 최대치(5)를 초과합니다."}]}'
-                context.flow.abort()
-              end
-            end
-
-      # ── 5단계: CircuitBreaker (Nano 전용 — DataPower에 없음) ─────────
-      # 백엔드 장애 감지 시 자동으로 fallback 응답 반환
-      - CircuitBreaker:
-          version: 2.0.0
-          title: Backend Circuit Breaker
-          threshold: 5             # 5회 실패 시 회로 개방
-          timeout: 30              # 30초 후 half-open 전환
-          fallback:
-            - Set:
-                version: 2.0.0
-                title: Circuit Open Response
-                status-code: 503
-                body: '{"errors":[{"message":"GraphQL 서비스가 일시적으로 사용 불가능합니다."}]}'
-
-      # ── 6단계: Set (헤더 주입) ─────────────────────────────────────
-      - Set:
-          version: 2.0.0
-          title: Set GraphQL Headers
-          headers:
-            X-API-Gateway: "IBM-Nano-Gateway"
-            Content-Type: "application/json"
-
-      # ── 7단계: Invoke ─────────────────────────────────────────────────
-      - Invoke:
-          version: 2.0.0
-          title: Invoke GraphQL Backend
-          url: "http://graphql-api:4000/graphql"
-          verb: POST
-          timeout: 30
-          redirect-policy: follow
-
-    catch:
-      - errors: [ConnectionError]
-        execute:
-          - Set:
-              version: 2.0.0
-              title: Error Response
-              status-code: 503
-              body: '{"errors":[{"message":"백엔드 GraphQL 서비스에 연결할 수 없습니다."}]}'
-
 paths:
   /graphql:
     post:
@@ -134,12 +34,12 @@ paths:
               listProducts:
                 summary: 제품 목록
                 value:
-                  query: "{ products { id name price } }"
+                  query: "{ products { items { productID title } } }"
               getProduct:
                 summary: 단건 조회
                 value:
-                  query: "query($id: ID!) { product(id: $id) { id name price } }"
-                  variables: {id: "1"}
+                  query: "query($productID: ID!) { product(productID: $productID) { productID title version } }"
+                  variables: {productID: "PROD-001"}
       responses:
         "200":
           description: GraphQL 실행 결과

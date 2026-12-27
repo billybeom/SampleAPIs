@@ -317,7 +317,7 @@ curl -X DELETE http://localhost:8000/salaries/s001 \
 curl http://localhost:8000/openapi.json -o salary-api-openapi.json
 ```
 
-이 파일을 IBM API Connect의 **Import API** 기능으로 바로 가져올 수 있습니다.
+추출한 파일이나 저장소의 `openapi.yaml`을 IBM API Connect 12.1.1.5의 API Studio에서 가져올 수 있습니다 (**Quick start** → **Create** → **API**). 게이트웨이 정책까지 포함된 파일은 [`apic/`](../apic/README.md) 폴더에 있습니다.
 
 ### API Connect — Keycloak OAuth2 Provider 설정
 
@@ -325,14 +325,16 @@ curl http://localhost:8000/openapi.json -o salary-api-openapi.json
 
 ```
 API Connect Assembly 구성:
-  1. Security Definition: OAuth2 (External IdP — Keycloak)
+  1. Security Scheme: OAuth2 (Third-party OAuth Provider — Keycloak)
+       x-ibm-oauth-provider: API Manager에 등록한 Provider 이름
        Token URL : http://keycloak.example.com/realms/corp/protocol/openid-connect/token
        JWKS URL  : http://keycloak.example.com/realms/corp/protocol/openid-connect/certs
        Issuer    : http://keycloak.example.com/realms/corp
 
   2. Invoke 정책 설정:
-       URL: http://<salary-api-host>:8000$(request.path)
-       헤더 전달: Authorization 헤더 그대로 전달 (기본 동작)
+       URL: http://<salary-api-host>:8000$(api.operation.path)
+       헤더 전달: Authorization 헤더 그대로 전달
+                  (OAuth Provider의 "Authorization header pass through" 켜기)
 ```
 
 #### 시나리오: API Connect가 커스텀 헤더로 토큰 전달 (Set-Variable 정책)
@@ -342,9 +344,11 @@ API Connect Assembly에서 Set-Variable 정책으로 토큰을 별도 헤더에 
 ```yaml
 # API Connect Assembly — Set-Variable 정책 예시
 - set-variable:
+    version: 2.0.0
     actions:
       - set: message.headers.X-Forwarded-Access-Token
-        value: $(request.headers.Authorization)
+        value: $(request.headers.authorization)
+        type: string
 ```
 
 이 경우 Salary API 환경변수 설정:

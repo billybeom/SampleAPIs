@@ -1224,7 +1224,7 @@ type Mutation {
 # Subscription — 실시간 이벤트
 
 WebSocket을 통해 예약 변경 이벤트를 실시간으로 구독합니다.
-IBM API Connect의 AsyncAPI/WebSocket 지원과 연동 가능합니다.
+IBM API Connect의 AsyncAPI 기능은 Event Endpoint Management의 이벤트를 다루므로 이 WebSocket 연결에는 쓰지 않습니다.
 
 > **참고**: 이 서버는 in-memory PubSub으로 구현되어 있습니다.
 > 프로덕션 환경에서는 Redis PubSub 또는 Apache Kafka 연동을 권장합니다.

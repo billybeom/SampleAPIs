@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect 12.1.1.2 — DataPower API Gateway
+# IBM API Connect 12.1.1.5 — DataPower API Gateway
 # Keycloak RBAC 역할 기반 접근 제어 정책 모음
 #
 # 파일 목적:
@@ -14,8 +14,9 @@
 #   rbac-universal: 범용 RBAC 정책 (required-roles 속성 기반 동적 검사)
 #
 # 사용 전 확인 사항:
-#   - jwt-validate 또는 oauth 인트로스펙션 정책 실행 완료 후 삽입
-#   - decoded.jwt 또는 oauth.* context 변수에 클레임이 저장된 상태
+#   - jwt-validate 정책 다음에 삽입 (decoded.jwt 변수에 클레임이 저장된 상태)
+#   - Third-party OAuth Provider로 검증했다면 decoded.jwt 대신
+#     oauth.third_party.response.* 변수에서 클레임을 읽도록 수정
 # =============================================================================
 
 ---

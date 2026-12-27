@@ -1,5 +1,5 @@
 # =============================================================================
-# IBM API Connect 12.1.1.2 — DataPower API Gateway
+# IBM API Connect 12.1.1.5 — DataPower API Gateway
 # Keycloak JWT/OAuth2 검증 Assembly 정책 모음
 #
 # 파일 목적:
@@ -14,8 +14,8 @@
 #   Pattern D — 전체 통합 흐름 (Pattern A + C 조합, api2-salary 수준)
 #
 # 사용 전 확인 사항:
-#   - DataPower Gateway Service > OAuth > Third-Party OAuth Provider 등록 완료
-#   - TLS Profile 'keycloak-prod-tls' (또는 환경별 이름) 생성 완료
+#   - API Manager > Resources > OAuth Providers에 Third-party Provider 등록 완료 (Pattern B)
+#   - TLS Client Profile 'keycloak-prod-tls' (또는 환경별 이름) 생성 완료
 #   - JWKS URL 접근 가능 여부 확인
 # =============================================================================
 
@@ -36,37 +36,41 @@ x-pattern-a-jwt-local-validate:
     JWT 로컬 검증 패턴 — 아래 execute 블록을 API YAML의
     x-ibm-configuration.assembly.execute 에 붙여넣기
   execute:
-    # ── 1단계: Rate Limit ────────────────────────────────────────────────────
-    - rate-limit:
-        version: 2.0.0
-        title: "Rate Limit — Keycloak JWT API"
-        source: plan                   # API Plan에서 limit 상속
-        weight: 1
+    # ── 1단계: 호출 한도 ─────────────────────────────────────────────────────
+    # API를 담은 Plan의 한도가 assembly 실행 전에 자동으로 적용되므로 정책을 넣지 않습니다.
 
-    # ── 2단계: JWT 검증 ──────────────────────────────────────────────────────
+    # ── 2단계: JWKS 조회와 JWT 검증 ──────────────────────────────────────────
+    # jwt-validate는 JWKS URL을 직접 호출하지 않으므로 invoke로 먼저 가져옵니다.
+    - invoke:
+        version: 2.2.0
+        title: "Keycloak JWKS 조회"
+        target-url: "https://auth.example.com/realms/corp/protocol/openid-connect/certs"   # 환경에 맞게 수정
+        verb: GET
+        timeout: 10
+        tls-profile: "keycloak-prod-tls:1.0.0"      # TLS Client Profile의 이름:버전
+        cache-response: time-to-live
+        cache-ttl: 900                              # 공개키를 15분 동안 캐시
+        header-control:                             # 클라이언트 헤더(토큰 포함)를 넘기지 않음
+          type: allowlist
+          values: []
+        output: jwks
     - jwt-validate:
         version: 2.0.0
         title: "Keycloak JWT 서명 검증 (RS256)"
         description: |
-          Keycloak이 발급한 Access Token의 RS256 서명을 JWKS URI로 검증합니다.
-          검증 성공 시 페이로드 클레임이 context.message.jwt 에 저장됩니다.
+          Keycloak이 발급한 Access Token의 RS256 서명을 JWKS의 공개키로 검증합니다.
+          검증에 성공하면 클레임이 decoded.jwt 변수에 저장됩니다.
 
         # JWT 소스: Authorization: Bearer <token> 헤더
         jwt: request.headers.authorization
         output-claims: decoded.jwt     # 검증된 클레임을 decoded.jwt 변수에 저장
 
-        # 서명 검증 설정
-        iss-claim: "https://auth.example.com/realms/corp"   # 환경에 맞게 수정
-        aud-claim: "apic-prod"                               # Keycloak Client ID
+        # 발급자와 대상 검증 — 값은 정규식(PCRE)으로 해석되므로 점(.)을 이스케이프
+        iss-claim: '^https://auth\.example\.com/realms/corp$'   # 환경에 맞게 수정
+        aud-claim: '^apic-prod$'                                # Keycloak Client ID
 
-        # Keycloak JWKS URI (DataPower가 공개키를 동적으로 가져옴)
-        jwk-url: "https://auth.example.com/realms/corp/protocol/openid-connect/certs"
-
-        # 만료 시간 클레임 검증
-        exp-claim: true
-
-        # TLS 프로파일 (JWKS URL 호출 시 사용)
-        tls-profile: "keycloak-prod-tls"
+        # 앞 단계에서 받은 JWKS(jwks.body)의 공개키로 서명 검증
+        jws-jwk: jwks.body
 
     # ── 3단계: 클레임 추출 및 백엔드 헤더 주입 ───────────────────────────────
     - set-variable:
@@ -103,15 +107,16 @@ x-pattern-a-jwt-local-validate:
 
     # ── 4단계: 백엔드 호출 ──────────────────────────────────────────────────
     - invoke:
-        version: 2.0.0
+        version: 2.2.0
         title: "백엔드 서비스 호출"
-        target-url: "$(target-url)"
+        target-url: "$(target-url)$(api.operation.path)"
+        parameter-control:             # 쿼리 파라미터를 백엔드로 모두 전달
+          type: blocklist
+          values: []
         follow-redirects: false
         timeout: 60
         verb: keep                     # 원본 HTTP 메서드 유지
-        cache-response: protocol
-        cache-ttl: 900
-        tls-profile: ""               # 백엔드가 내부망이면 TLS 불필요
+        cache-response: no-cache       # 사용자마다 응답이 다르므로 캐시하지 않음
         stop-on-error:
           - ConnectionError
           - OperationError
@@ -164,12 +169,8 @@ x-pattern-b-oauth-introspect:
         email: "이메일"
 
   execute:
-    # ── 1단계: Rate Limit ────────────────────────────────────────────────────
-    - rate-limit:
-        version: 2.0.0
-        title: "Rate Limit"
-        source: plan
-        weight: 1
+    # ── 1단계: 호출 한도 ─────────────────────────────────────────────────────
+    # API를 담은 Plan의 한도가 assembly 실행 전에 자동으로 적용되므로 정책을 넣지 않습니다.
 
     # ── 2단계: 페이로드 파싱 및 위협 탐지 ────────────────────────────────────
     - parse:
@@ -178,32 +179,30 @@ x-pattern-b-oauth-introspect:
         parse-settings-reference:
           default: apic-default-parsesettings
         input: request
-        output: parsed-request
 
     # ── 3단계: OAuth2 검증 (Third-Party Provider → 인트로스펙션 호출) ────────
     # ※ API security 섹션에 keycloak-oauth2 scheme 지정 시 DataPower가
-    #   자동으로 Third-Party OAuth Provider의 introspect_url을 호출합니다.
+    #   자동으로 Third-Party OAuth Provider의 Introspect URL을 호출합니다.
     #   아래 set-variable은 인트로스펙션 성공 후 클레임을 헤더로 매핑합니다.
     - set-variable:
         version: 2.0.0
         title: "OAuth2 인트로스펙션 클레임 → 백엔드 헤더 매핑"
         description: |
-          인트로스펙션 성공 시 DataPower는 아래 context 변수에 클레임을 저장합니다:
-            oauth.verified       : true (검증 성공)
-            oauth.resource-owner : Keycloak sub 클레임
-            oauth.client-id      : Client ID
-            oauth.scopes         : 승인된 스코프 목록
+          인트로스펙션에 성공하면 Keycloak의 응답이 oauth.third_party.response에 저장됩니다:
+            oauth.third_party.response.sub       : Keycloak sub 클레임
+            oauth.third_party.response.client_id : Client ID
+            oauth.third_party.response.scope     : 승인된 스코프 목록
         actions:
           - set: message.headers.X-User-Sub
-            value: "$(oauth.resource-owner)"
+            value: "$(oauth.third_party.response.sub)"
             type: string
 
           - set: message.headers.X-Authenticated-Client
-            value: "$(oauth.client-id)"
+            value: "$(oauth.third_party.response.client_id)"
             type: string
 
           - set: message.headers.X-Oauth-Scopes
-            value: "$(oauth.scopes)"
+            value: "$(oauth.third_party.response.scope)"
             type: string
 
           - set: message.headers.Authorization
@@ -212,14 +211,16 @@ x-pattern-b-oauth-introspect:
 
     # ── 4단계: 백엔드 호출 ──────────────────────────────────────────────────
     - invoke:
-        version: 2.0.0
+        version: 2.2.0
         title: "백엔드 서비스 호출"
-        target-url: "$(target-url)"
+        target-url: "$(target-url)$(api.operation.path)"
+        parameter-control:             # 쿼리 파라미터를 백엔드로 모두 전달
+          type: blocklist
+          values: []
         follow-redirects: false
         timeout: 60
         verb: keep
-        cache-response: protocol
-        cache-ttl: 900
+        cache-response: no-cache       # 사용자마다 응답이 다르므로 캐시하지 않음
         stop-on-error:
           - ConnectionError
           - OperationError
@@ -371,9 +372,9 @@ x-pattern-c-rbac-gatewayscript:
 # 실제 API YAML의 x-ibm-configuration.assembly 섹션에 그대로 적용 가능합니다.
 #
 # 흐름:
-#   1. rate-limit   → 분당 60회 제한
+#   1. Plan 한도    → 분당 60회 제한 (Plan에서 설정)
 #   2. parse        → 요청 파싱 및 위협 탐지
-#   3. jwt-validate → Keycloak RS256 JWT 서명 검증
+#   3. invoke + jwt-validate → JWKS 조회 후 RS256 JWT 서명 검증
 #   4. gatewayscript→ RBAC 역할 검증 (Keycloak realm_access.roles)
 #   5. set-variable → 클레임 → 백엔드 헤더 매핑
 #   6. invoke       → 백엔드 Salary API 호출
@@ -385,12 +386,8 @@ x-pattern-d-full-integration:
 
   assembly:
     execute:
-      # ── 1단계: Rate Limit ────────────────────────────────────────────────
-      - rate-limit:
-          version: 2.0.0
-          title: "Rate Limit — Salary API"
-          source: plan
-          weight: 1
+      # ── 1단계: 호출 한도 ─────────────────────────────────────────────────────
+      # API를 담은 Plan의 한도가 assembly 실행 전에 자동으로 적용되므로 정책을 넣지 않습니다.
 
       # ── 2단계: 페이로드 파싱 ─────────────────────────────────────────────
       - parse:
@@ -399,19 +396,29 @@ x-pattern-d-full-integration:
           parse-settings-reference:
             default: apic-default-parsesettings
           input: request
-          output: parsed-request
 
-      # ── 3단계: JWT 서명 검증 ─────────────────────────────────────────────
+      # ── 3단계: JWKS 조회와 JWT 서명 검증 ─────────────────────────────────
+      - invoke:
+          version: 2.2.0
+          title: "Keycloak JWKS 조회"
+          target-url: "https://auth.example.com/realms/corp/protocol/openid-connect/certs"   # 환경에 맞게 수정
+          verb: GET
+          timeout: 10
+          tls-profile: "keycloak-prod-tls:1.0.0"      # TLS Client Profile의 이름:버전
+          cache-response: time-to-live
+          cache-ttl: 900                              # 공개키를 15분 동안 캐시
+          header-control:                             # 클라이언트 헤더(토큰 포함)를 넘기지 않음
+            type: allowlist
+            values: []
+          output: jwks
       - jwt-validate:
           version: 2.0.0
           title: "Keycloak JWT 서명 검증 (RS256)"
           jwt: request.headers.authorization
           output-claims: decoded.jwt
-          iss-claim: "https://auth.example.com/realms/corp"   # 환경에 맞게 수정
-          aud-claim: "apic-prod"
-          jwk-url: "https://auth.example.com/realms/corp/protocol/openid-connect/certs"
-          exp-claim: true
-          tls-profile: "keycloak-prod-tls"
+          iss-claim: '^https://auth\.example\.com/realms/corp$'   # 정규식, 환경에 맞게 수정
+          aud-claim: '^apic-prod$'
+          jws-jwk: jwks.body
 
       # ── 4단계: RBAC 역할 검증 ────────────────────────────────────────────
       - gatewayscript:
@@ -474,14 +481,16 @@ x-pattern-d-full-integration:
 
       # ── 6단계: 백엔드 Salary API 호출 ────────────────────────────────────
       - invoke:
-          version: 2.0.0
+          version: 2.2.0
           title: "백엔드 Salary API 호출"
-          target-url: "http://salary-api:8001$(request.path)"
+          target-url: "$(target-url)$(api.operation.path)"    # 카탈로그 속성: http://salary-api:8001
+          parameter-control:             # 쿼리 파라미터를 백엔드로 모두 전달
+            type: blocklist
+            values: []
           follow-redirects: false
           timeout: 60
           verb: keep
-          cache-response: protocol
-          cache-ttl: 900
+          cache-response: no-cache       # 사용자마다 응답이 다르므로 캐시하지 않음
           stop-on-error:
             - ConnectionError
             - OperationError

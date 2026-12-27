@@ -1,0 +1,265 @@
+# =============================================================================
+# IBM API Studio 프로젝트 — webMethods API Gateway
+# API 4: GraphQL Product API (Apollo Server v4, 포트 4000)
+#
+# API 명세(api4-webmethods.yaml)와 게이트웨이 정책을 연결한다. $ref는 namespace:name:version 형식이다.
+# API Studio에서 이 파일과 명세 파일을 함께 가져온 뒤 게시한다. 방법은 README.md를 참고한다.
+#
+# 파일 끝의 "선택 정책"은 정책 흐름에 연결하지 않았다. 요청 처리와 오류 처리 단계는 IBM 문서에
+# 코드 예시가 없으므로, API Studio의 정책 흐름 편집 화면에서 해당 단계에 직접 추가한다.
+# =============================================================================
+
+# ── API 정의 — 명세, CORS, 정책 흐름을 하나로 묶는다
+kind: API
+apiVersion: api.ibm.com/v1
+metadata:
+  name: graphql-api
+  namespace: graphql
+  version: '1.0.0'          # 명세의 info.version과 같아야 한다
+  tags: []
+  type: REST
+spec:
+  api-spec:
+    $path: ./api4-webmethods.yaml      # Swagger 2.0을 쓰려면 api4-webmethods-swagger2.0.yaml로 변경
+  cors:
+    $ref: graphql:cors:1.0.0
+  policy-sequence:
+    - $ref: graphql:policy-sequence:1.0.0
+---
+# ── 정책 흐름 — 단계(transport, security, monitoring, routing)별로 정책을 나열한다
+kind: StagedPolicySequence
+apiVersion: api.ibm.com/v1
+metadata:
+  name: policy-sequence
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  transport:
+    - $ref: graphql:allow-https:1.0.0
+  monitoring:
+    - $ref: graphql:enforce-rate-limit:1.0.0
+    - $ref: graphql:log-traffic:1.0.0
+  routing:
+    - $ref: graphql:set-gateway-header:1.0.0
+    - $ref: graphql:set-content-type:1.0.0
+    - $ref: graphql:invoke-backend:1.0.0
+---
+# ── CORS — API의 spec.cors에서 참조한다
+kind: CORS
+apiVersion: api.ibm.com/v1
+metadata:
+  name: cors
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  rules:
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경 (프로토콜 포함)
+      allowMethods: [POST, OPTIONS]
+      allowHeaders: [Content-Type, X-Request-ID]
+      maxAge: 3600
+---
+# ── 전송 — HTTPS 요청만 받는다
+kind: URISchemes
+apiVersion: api.ibm.com/v1
+metadata:
+  name: allow-https
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  uriSchemes:
+    - https
+---
+# ── 호출 한도 — 분당 100회, 순간 폭주는 초당 10회로 막는다
+kind: RateLimit
+apiVersion: api.ibm.com/v2
+metadata:
+  name: enforce-rate-limit
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  target: All
+  limits:
+    - limitDef:
+        name: per-minute
+        definition:
+          $ref: graphql:per-minute-limit:1.0.0
+        operation: consume
+    - limitDef:
+        name: per-second
+        definition:
+          $ref: graphql:per-second-limit:1.0.0
+        operation: consume
+  extensions:
+    webm-gateway:
+      apiVersion: api.ibm.com/v2
+      spec:
+        destination:
+          - api_gateway
+---
+kind: RateLimitDef
+apiVersion: api.ibm.com/v2
+metadata:
+  name: per-minute-limit
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  consumerSpecific: false
+  max: 100
+  intervalLen: 1
+  intervalUnit: minute
+  extensions:
+    webm-gateway:
+      apiVersion: api.ibm.com/v2
+      spec:
+        alertMessage: 요청 한도를 초과했습니다.
+        alertFrequency: once
+---
+kind: RateLimitDef
+apiVersion: api.ibm.com/v2
+metadata:
+  name: per-second-limit
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  consumerSpecific: false
+  max: 10
+  intervalLen: 1
+  intervalUnit: second
+  extensions:
+    webm-gateway:
+      apiVersion: api.ibm.com/v2
+      spec:
+        alertMessage: 요청 한도를 초과했습니다.
+        alertFrequency: once
+---
+# ── 로그 — 요청/응답 헤더를 기록한다
+kind: Log
+apiVersion: api.ibm.com/v1
+metadata:
+  name: log-traffic
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  logRequestHeaders: true
+  logResponseHeaders: true
+  logRequestPayload: false
+  logResponsePayload: false
+  logGenerationFrequency: always
+  destination:
+    - api_gateway
+---
+# ── 요청 헤더 추가 — 클라이언트가 보낸 X-Request-ID는 따로 설정하지 않는다
+kind: Set
+apiVersion: api.ibm.com/v1
+metadata:
+  name: set-gateway-header
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  messageHeader:
+    action: set
+    headerName: X-API-Gateway
+    value: IBM-webMethods-API-Gateway
+    messageName: request
+  valueType: plain
+---
+kind: Set
+apiVersion: api.ibm.com/v1
+metadata:
+  name: set-content-type
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  messageHeader:
+    action: set
+    headerName: Content-Type
+    value: application/json
+    messageName: request
+  valueType: plain
+---
+# ── 백엔드 호출
+kind: Invoke
+apiVersion: apim.ibm.com/v1
+metadata:
+  name: invoke-backend
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  endpoint:
+    http:
+      verb: POST
+      target:
+        url: http://graphql-api:4000/graphql
+        urlType: plain
+        timeout: 30
+  extensions:
+    webm-gateway:
+      apiVersion: api.ibm.com/v1
+      spec:
+        endpoint:
+          http:
+            target:
+              connectionTimeout: 30
+              nativeServiceTimeout: 30
+---
+# ── 선택 정책: ErrorProcessing (오류 처리 단계) — 백엔드에 연결하지 못하면 503 응답 본문을 바꾼다
+kind: ErrorProcessing
+apiVersion: api.ibm.com/v1
+metadata:
+  name: return-service-unavailable
+  namespace: graphql
+  version: '1.0.0'
+  tags: []
+  labels:
+    gatewayTypes:
+      - webMethods
+spec:
+  condition: ${response.statusCode} equals 503
+  transformations:
+    setPayload:
+      content-types:
+        - application/json: |
+            {"errors":[{"message":"백엔드 GraphQL 서비스에 연결할 수 없습니다."}]}
+      defaultContentType: application/json

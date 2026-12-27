@@ -1,0 +1,132 @@
+# =============================================================================
+# IBM API Connect — webMethods API Gateway
+# API 2: Salary Management API (Keycloak OAuth2 + RBAC)
+# Specification: Swagger 2.0
+#
+# 게이트웨이 정책은 api2-webmethods-project.yaml에 있다.
+# OpenAPI 3.0 명세는 api2-webmethods.yaml을 사용한다.
+# =============================================================================
+
+swagger: "2.0"
+info:
+  title: Salary Management API
+  description: |
+    연봉 관리 API — Keycloak OAuth2/OIDC + webMethods API Gateway RBAC 샘플
+    백엔드: http://salary-api:8001
+    역할: employee / manager / hr_system
+  version: "2.0.0"
+  x-ibm-name: salary-management-api-wm
+
+basePath: /salary/v2
+schemes:
+  - https
+consumes:
+  - application/json
+produces:
+  - application/json
+
+securityDefinitions:
+  keycloak-oauth2:
+    type: oauth2
+    description: Keycloak OAuth 2.0 (corp realm) — webMethods identify-and-authorize 연동
+    flow: application
+    tokenUrl: https://keycloak.example.com/realms/corp/protocol/openid-connect/token
+    scopes:
+      openid:  OpenID 기본 스코프
+      profile: 사용자 프로필
+      email:   이메일 주소
+
+security:
+  - keycloak-oauth2: [openid, profile]
+
+paths:
+  /health:
+    get:
+      summary: 헬스 체크
+      operationId: health
+      security: []
+      responses:
+        "200": {description: 정상}
+
+  /auth/me:
+    get:
+      summary: 현재 인증된 사용자 정보
+      operationId: getMe
+      responses:
+        "200": {description: 사용자 정보}
+        "401": {description: 인증 실패}
+
+  /salaries/me:
+    get:
+      summary: 내 연봉 조회
+      operationId: getMySalary
+      responses:
+        "200": {description: 내 연봉 정보}
+        "401": {description: 인증 실패}
+        "404": {description: 연봉 정보 없음}
+    put:
+      summary: 내 연봉 수정
+      operationId: updateMySalary
+      parameters:
+        - {in: body, name: body, schema: {$ref: "#/definitions/SalaryUpdate"}}
+      responses:
+        "200": {description: 수정된 연봉}
+        "403": {description: 권한 없음}
+
+  /salaries/team:
+    get:
+      summary: 팀 연봉 목록 (manager/hr_system)
+      operationId: getTeamSalaries
+      responses:
+        "200": {description: 팀 연봉 목록}
+        "403": {description: 권한 없음}
+
+  /salaries:
+    get:
+      summary: 전체 연봉 목록 (hr_system)
+      operationId: getAllSalaries
+      responses:
+        "200": {description: 전체 연봉 목록}
+        "403": {description: 권한 없음}
+
+  /salaries/{employee_id}:
+    parameters:
+      - {name: employee_id, in: path, required: true, type: string}
+    get:
+      summary: 특정 직원 연봉 조회
+      operationId: getSalary
+      responses:
+        "200": {description: 연봉 정보}
+        "403": {description: 권한 없음}
+        "404": {description: 연봉 정보 없음}
+    put:
+      summary: 특정 직원 연봉 수정
+      operationId: updateSalary
+      parameters:
+        - {in: body, name: body, schema: {$ref: "#/definitions/SalaryUpdate"}}
+      responses:
+        "200": {description: 수정된 연봉}
+        "403": {description: 권한 없음}
+    delete:
+      summary: 연봉 레코드 삭제 (hr_system)
+      operationId: deleteSalary
+      responses:
+        "204": {description: 삭제 완료}
+        "403": {description: 권한 없음}
+
+definitions:
+  SalaryUpdate:
+    type: object
+    properties:
+      base_salary: {type: integer}
+      bonus:       {type: integer}
+  SalaryRecord:
+    type: object
+    properties:
+      employee_id: {type: string}
+      name:        {type: string}
+      team:        {type: string}
+      base_salary: {type: integer}
+      bonus:       {type: integer}
+      currency:    {type: string}
+      updated_at:  {type: string, format: date-time}

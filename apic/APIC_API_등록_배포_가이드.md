@@ -1,7 +1,7 @@
 # IBM API Connect API 등록 및 배포 가이드
 
-> **버전**: IBM API Connect 12.1.x  
-> **최종 업데이트**: 2025년  
+> **버전**: IBM API Connect 12.1.1.5  
+> **최종 업데이트**: 2026년 12월  
 > **대상 독자**: IBM API Connect를 처음 접하거나 익숙하지 않은 사용자
 
 ---
@@ -11,7 +11,7 @@
 1. [문서 소개 및 사전 지식](#1-문서-소개-및-사전-지식)
 2. [전체 프로세스 개요](#2-전체-프로세스-개요)
 3. [핵심 용어 정리](#3-핵심-용어-정리)
-4. [방법 1: API Manager GUI를 통한 API 등록 및 배포](#4-방법-1-api-manager-gui를-통한-api-등록-및-배포)
+4. [방법 1: API Studio GUI를 통한 API 등록 및 배포](#4-방법-1-api-studio-gui를-통한-api-등록-및-배포)
 5. [방법 2: apic CLI를 통한 API 등록 및 배포](#5-방법-2-apic-cli를-통한-api-등록-및-배포)
 6. [두 방법 비교](#6-두-방법-비교)
 7. [자주 묻는 질문(FAQ)](#7-자주-묻는-질문faq)
@@ -24,8 +24,16 @@
 
 IBM API Connect는 API를 설계, 보안, 관리, 사회화(Socialize)하는 통합 플랫폼입니다. 이 문서는 API를 API Connect에 등록하고 개발자들이 사용할 수 있도록 배포(게시)하는 **두 가지 방법**을 단계별로 안내합니다.
 
-- **방법 1**: 웹 브라우저 기반의 **API Manager GUI** 사용 (마우스 클릭 중심, 초보자 친화적)
+- **방법 1**: 웹 브라우저에서 **API Studio와 API Manager GUI** 사용 (마우스 클릭 중심, 초보자 친화적)
 - **방법 2**: **apic CLI(커맨드라인 도구)** 사용 (자동화·반복 배포에 적합)
+
+### 12.1.1.5에서 알아둘 변경 사항
+
+- **API를 만들고 게시하는 화면이 IBM API Studio로 바뀌었습니다.** 예전의 **Develop** 화면과 API Designer는 지원 종료 예정이며, 관리자가 기능 플래그를 켜야만 나타납니다.
+- **게시한 뒤의 관리는 그대로 API Manager에서 합니다.** Catalog, 구독, 승인, 라이프사이클은 **Manage** 메뉴에서 다룹니다.
+- **Toolkit(`apic` CLI) 12는 서버의 TLS 인증서를 검증합니다.** 사설 CA를 쓰는 서버에 연결하려면 CA 인증서를 지정해야 합니다. 방법은 [5.1.5](#515-tls-인증서-설정)에 있습니다.
+- **보안 수정이 포함된 릴리스입니다.** 12.1.0.0 ~ 12.1.1.4에서 SSRF(CVE-2026-17127, CVSS 8.5) 등 4건이 발견되어 12.1.1.5에서 수정되었습니다. 이전 버전을 쓰고 있다면 업그레이드하세요. ([보안 공지](https://www.ibm.com/support/pages/node/7302243))
+- **Nano Gateway에 vanity endpoint(사용자 지정 도메인)를 설정할 수 있고**, Porting Advisor가 webMethods API Gateway의 Product도 분석합니다. ([출시 공지](https://www.ibm.com/support/pages/node/7301478))
 
 ### 사전 요구사항
 
@@ -38,7 +46,7 @@ IBM API Connect는 API를 설계, 보안, 관리, 사회화(Socialize)하는 통
 | API 정의 파일 | OpenAPI(Swagger) 형식의 YAML 또는 JSON 파일 (방법 2의 경우) |
 | 네트워크 접근 | API Connect 관리 서버에 HTTPS(443포트)로 접근 가능한 환경 |
 
-> 💡 **초보자 팁**: 아직 API 정의 파일이 없어도 괜찮습니다. API Manager GUI에서 직접 API를 만들 수 있습니다. API 정의 파일이란 API의 엔드포인트(경로), 요청/응답 형식, 인증 방식 등을 규격화된 문서로 기술한 파일입니다.
+> 💡 **초보자 팁**: 아직 API 정의 파일이 없어도 괜찮습니다. API Studio에서 직접 API를 만들 수 있습니다. API 정의 파일이란 API의 엔드포인트(경로), 요청/응답 형식, 인증 방식 등을 규격화된 문서로 기술한 파일입니다.
 
 ---
 
@@ -75,9 +83,9 @@ IBM API Connect는 API를 설계, 보안, 관리, 사회화(Socialize)하는 통
 |------|------|-----|-----|
 | 1 | Provider Org 확인 | Cloud Manager | `apic orgs:list` |
 | 2 | Catalog 생성 | API Manager → Manage | `apic catalogs:create` |
-| 3 | API 정의 생성/가져오기 | API Manager → Develop | `apic create:api` / `apic draft-apis:create` |
-| 4 | Product 생성 및 API 포함 | API Manager → Develop | `apic create:product` / `apic draft-products:create` |
-| 5 | Product 게시 | API Manager → Manage | `apic products:publish` |
+| 3 | API 정의 생성/가져오기 | API Studio → Import / Create | `apic create:api` / `apic draft-apis:create` |
+| 4 | Product 생성 및 API 포함 | API Studio → Create → Product | `apic create:product` / `apic draft-products:create` |
+| 5 | Product 게시 | API Studio → Publish | `apic products:publish` |
 | 6 | 결과 확인 | API Manager → Manage | `apic products:list-all` |
 
 ---
@@ -89,14 +97,17 @@ IBM API Connect는 API를 설계, 보안, 관리, 사회화(Socialize)하는 통
 | 용어 | 설명 |
 |------|------|
 | **Cloud Manager** | API Connect 플랫폼 전체를 관리하는 최상위 관리 콘솔. 인프라, Provider Org, 게이트웨이 등을 설정합니다. |
-| **API Manager** | API 개발자와 관리자가 API를 설계·관리·배포하는 주요 작업 공간. GUI로 접근합니다. |
+| **API Manager** | 게시한 API와 Catalog, 구독, 승인을 관리하는 작업 공간. GUI로 접근합니다. |
+| **IBM API Studio** | API, 정책, Product, Plan을 만들고 게시하는 개발 도구. API Manager에서 열거나 데스크톱 앱으로 설치합니다. |
+| **프로젝트(Project)** | API Studio에서 API 명세, 정책, Product 파일을 묶어 관리하는 단위. |
 | **Provider Organization (Provider Org)** | API를 소유하고 게시하는 팀 또는 조직 단위. 예: "결제팀", "고객서비스팀". |
 | **Catalog** | API가 배포되는 논리적 환경. 개발(Sandbox), 스테이징, 운영(Production) 등으로 구분합니다. API Connect 설치 시 Sandbox Catalog가 기본 생성됩니다. |
 | **Space** | Catalog 내부를 다시 나누는 단위. 여러 팀이 하나의 Catalog를 독립적으로 관리할 때 사용합니다. |
 | **API** | API Connect에 등록된 개별 API 정의. OpenAPI(Swagger) 스펙 기반입니다. |
 | **Product** | 하나 이상의 API를 묶어 배포 단위로 구성한 것. Plan(요금제/할당량)을 포함합니다. **API는 반드시 Product에 포함되어야 Catalog에 게시됩니다.** |
 | **Plan** | Product 내에서 API 사용 조건을 정의하는 단위. 예: "무제한", "시간당 100회 호출". |
-| **Developer Portal (CMS Portal)** | 외부 개발자(Consumer)가 API를 검색하고 구독 신청하는 웹 포털. |
+| **Developer Portal** | 외부 개발자(Consumer)가 API를 검색하고 구독 신청하는 웹 포털. 12.1에서 새로 추가되었습니다. |
+| **CMS Portal** | Drupal 기반의 기존 포털. 이전 버전에서 "Developer Portal"로 부르던 포털입니다. |
 | **Consumer Organization** | API를 사용(소비)하는 개발자 조직. Developer Portal에서 구독을 통해 API에 접근합니다. |
 | **Staged** | Product가 Catalog에 등록되었지만 아직 공개되지 않은 상태. |
 | **Published** | Product가 Catalog에 게시되어 지정된 개발자 조직에서 접근 가능한 상태. |
@@ -104,9 +115,9 @@ IBM API Connect는 API를 설계, 보안, 관리, 사회화(Socialize)하는 통
 
 ---
 
-## 4. 방법 1: API Manager GUI를 통한 API 등록 및 배포
+## 4. 방법 1: API Studio GUI를 통한 API 등록 및 배포
 
-GUI 방식은 웹 브라우저에서 클릭과 폼 입력만으로 API를 등록하고 배포할 수 있어 처음 사용자에게 적합합니다.
+GUI 방식은 웹 브라우저에서 클릭과 폼 입력만으로 API를 등록하고 배포할 수 있어 처음 사용자에게 적합합니다. API를 만들고 게시하는 작업은 **API Studio**에서, Catalog를 준비하고 결과를 확인하는 작업은 **API Manager**에서 합니다.
 
 ### 4.1 API Manager 접속 및 로그인
 
@@ -171,39 +182,48 @@ GUI 방식은 웹 브라우저에서 클릭과 폼 입력만으로 API를 등록
 
 **이 단계의 목적**: API Connect에 등록할 API의 명세(스펙)를 정의합니다. 이미 OpenAPI 파일이 있다면 가져오고(Import), 없다면 GUI에서 직접 만들 수 있습니다.
 
-**경로**: 좌측 내비게이션 메뉴 → **Develop** 클릭 → **APIs** 탭
+**경로**: API Manager 홈 화면 → **API Studio** 열기
 
-#### 옵션 A: OpenAPI 파일 가져오기 (Import)
+#### 옵션 A: 정책이 포함된 DataPower용 YAML 가져오기
 
-이미 작성된 OpenAPI YAML/JSON 파일이 있는 경우:
+`apic/datapower/` 폴더의 파일처럼 `x-ibm-configuration`과 assembly가 들어 있는 경우:
 
-1. **Develop** 메뉴를 클릭합니다.
-2. **APIs** 탭이 선택된 상태에서 **Add** 버튼을 클릭합니다.
-3. 드롭다운에서 **Import from file or URL**을 선택합니다.
-4. 가져오기 방법을 선택합니다:
-   - **파일 업로드**: **Browse files** 버튼으로 로컬 YAML/JSON 파일 선택
-   - **URL**: OpenAPI 파일의 URL 입력 (예: `https://example.com/api/openapi.yaml`)
-5. 파일을 선택한 후 **Next** 버튼을 클릭합니다.
-6. 가져온 API 정보가 미리 보기로 표시됩니다. 내용을 확인한 후 **Edit API** 버튼을 클릭하면 편집 화면으로 이동합니다.
+1. API Studio 홈 화면에서 **Quick start** → **Import** → **Import API**를 선택합니다.
+2. YAML, JSON 또는 ZIP 파일을 올립니다.
+3. **API name**, **Namespace**, **API version**을 입력하고 **Next**를 클릭합니다.
+4. 정책 흐름을 새로 붙이지 않는다면 **Attach a policy sequence**는 끈 상태로 둡니다.
+5. **Import**를 클릭하면 API가 프로젝트에 추가됩니다.
 
-#### 옵션 B: GUI에서 새 API 직접 만들기
+#### 옵션 B: 명세와 정책 파일을 함께 가져오기 (webMethods / Nano)
 
-1. **Develop** → **APIs** 탭에서 **Add** 버튼을 클릭합니다.
-2. **New API**를 선택합니다.
-3. 다음 필드를 입력합니다:
+`apic/webmethods/`, `apic/nano/` 폴더의 파일처럼 명세와 정책이 나뉘어 있는 경우:
+
+1. **Quick start** → **Import** → **Project with existing files**를 선택합니다.
+2. **Project name**을 입력하고, 명세 파일과 `*-project.yaml` 파일을 함께 올립니다.
+3. 저장 위치(**Native storage**, **Repository**, **Local storage**)를 선택합니다.
+4. **Add**를 클릭하면 프로젝트가 만들어집니다.
+
+#### 옵션 C: OpenAPI 명세만으로 만들기
+
+정책이 없는 OpenAPI 파일이나 URL이 있는 경우:
+
+1. **Quick start** → **Create** → **API**를 선택합니다.
+2. **Create a REST API from an OpenAPI definition or an existing HTTP endpoint**를 클릭합니다.
+3. **Create from file**을 선택해 파일을 올리거나, URL에서 가져오는 옵션을 선택합니다.
+4. 다음 필드를 입력합니다:
 
    | 필드 | 설명 | 예시 |
    |------|------|------|
-   | **Title** | API의 표시 이름 | `고객 정보 API` |
-   | **Name** | URL에 사용되는 식별자 (자동 생성) | `customer-info-api` |
-   | **Version** | API 버전 | `1.0.0` |
-   | **Base Path** | API의 기본 URL 경로 | `/customers` |
+   | **API name** | API 이름 | `customer-info-api` |
+   | **Namespace** | 다른 API와 이름이 겹치지 않도록 구분하는 값 | `customer` |
+   | **API version** | API 버전 | `1.0.0` |
 
-4. **Create API** 버튼을 클릭합니다.
-5. API 편집기 화면이 열립니다. 여기서 엔드포인트(Path), 파라미터, 응답 코드 등을 추가로 정의할 수 있습니다.
-6. 모든 설정을 완료한 후 **Save** 버튼을 클릭합니다.
+5. 필요하면 **Attach a policy sequence**를 켜고 게이트웨이와 정책 흐름을 선택합니다.
+6. API를 추가할 프로젝트를 고르고 **Create**를 클릭합니다.
 
-> 💡 **팁**: API 편집기에서 **Assemble** 탭을 클릭하면 정책(Policy)을 추가할 수 있습니다. 예를 들어 인증 정책, 속도 제한 정책 등을 드래그 앤 드롭으로 설정할 수 있습니다.
+> 💡 **팁**: API를 게시하기 전에 오른쪽 위의 **Tryout**으로 명세에 적힌 서버에 요청을 보내 볼 수 있습니다.
+
+> ⚠️ **주의**: webMethods API Gateway와 Nano Gateway용 API는 API Studio에서만 만들 수 있습니다. Nano Gateway는 OpenAPI 3.0 REST API만 지원합니다.
 
 ---
 
@@ -211,43 +231,35 @@ GUI 방식은 웹 브라우저에서 클릭과 폼 입력만으로 API를 등록
 
 **이 단계의 목적**: API는 단독으로 Catalog에 배포될 수 없습니다. 반드시 **Product**에 포함시켜야 합니다. Product는 API를 묶어 배포 단위로 만들고, 사용 Plan(할당량, 가격 등)을 정의합니다.
 
-**경로**: 좌측 내비게이션 메뉴 → **Develop** 클릭 → **Products** 탭
-
 #### 새 Product 생성
 
-1. **Develop** 메뉴에서 **Products** 탭을 클릭합니다.
-2. **Add** 버튼을 클릭하고 **New Product**를 선택합니다.
-3. 다음 필드를 입력합니다:
+1. API Studio에서 프로젝트를 열고 **Create** → **Product**를 선택합니다.
+2. 다음 필드를 입력합니다:
 
    | 필드 | 설명 | 예시 |
    |------|------|------|
-   | **Title** | Product 표시 이름 | `고객 API 패키지` |
-   | **Name** | 식별자 (자동 생성) | `customer-api-package` |
+   | **Product name** | Product 이름 | `customer-api-package` |
+   | **Namespace** | 구분용 이름 | `customer` |
    | **Version** | Product 버전 | `1.0.0` |
 
-4. **Create Product** 버튼을 클릭합니다.
+3. Product를 추가할 프로젝트를 고르고 **Create**를 클릭합니다.
 
 #### API를 Product에 추가
 
-Product 편집 화면이 열리면:
-
-1. 좌측 메뉴에서 **APIs** 섹션을 클릭합니다.
-2. **Add API** 버튼을 클릭합니다.
-3. 앞서 생성한 API를 목록에서 찾아 체크박스를 선택합니다.
-4. **Add** 버튼을 클릭합니다.
-5. 선택한 API가 Product에 포함된 것을 확인합니다.
+1. Product 화면의 **APIs** 섹션에서 **Add API**를 클릭합니다.
+2. 앞서 만든 API를 목록에서 선택하고 **Add**를 클릭합니다.
 
 #### Plan 설정
 
-Product에는 최소 하나의 Plan이 있어야 합니다. 기본 Plan이 자동으로 생성되어 있으며, 필요에 따라 수정할 수 있습니다.
+Product에는 최소 하나의 Plan이 있어야 합니다.
 
-1. 좌측 메뉴에서 **Plans** 섹션을 클릭합니다.
-2. 기본 **Default Plan**이 표시됩니다.
-3. Plan 이름 옆의 **편집(연필)** 아이콘을 클릭하여 다음을 설정할 수 있습니다:
-   - **Title**: Plan 이름 (예: `무료 플랜`)
-   - **Rate limits**: 시간당/일당 API 호출 제한 (예: 시간당 100회)
-   - **Approval required**: 구독 신청 시 승인 필요 여부
-4. **Save** 버튼을 클릭합니다.
+1. **Plans** 섹션에서 **Create new plan**을 선택합니다. 이미 만든 Plan이 있다면 **Refer to existing plan**을 선택합니다.
+2. Plan 이름, Namespace, 버전을 입력합니다.
+3. **Quota**에서 호출 한도를 정합니다:
+   - **Limit quota**: 최대 요청 수(**Maximum requests**)와 기간(**Time interval**, **Interval unit**)을 지정합니다. (예: 1시간에 100회)
+   - **Unlimited**: 한도를 두지 않습니다.
+4. 게이트웨이별 **Extensions**에서 한도를 넘었을 때의 동작을 정합니다. DataPower API Gateway는 **On limit reach**, Nano Gateway는 **Exceed action**(`return 429` 등)입니다.
+5. 저장합니다.
 
 > 💡 **팁**: 여러 Plan을 만들어 사용자 등급별로 다른 호출 제한을 설정할 수 있습니다. 예를 들어 "무료 플랜(시간당 100회)"과 "프리미엄 플랜(무제한)"을 만들 수 있습니다.
 
@@ -257,18 +269,22 @@ Product에는 최소 하나의 Plan이 있어야 합니다. 기본 Plan이 자�
 
 **이 단계의 목적**: Product를 특정 Catalog 환경에 올려 개발자들이 접근할 수 있도록 공개합니다.
 
-#### 방법 A: Develop 메뉴에서 직접 게시
+#### 방법 A: API Studio에서 게시
 
-1. **Develop** → **Products** 탭에서 게시할 Product 옆의 **⋮(더보기)** 아이콘을 클릭합니다.
-2. **Publish** 메뉴를 선택합니다.
-3. 게시할 **Catalog**를 선택합니다. (예: `Sandbox`, `Production`)
-4. **Publish** 버튼을 클릭합니다.
+1. 프로젝트를 열고 오른쪽 위의 **Publish**를 클릭합니다.
+2. **Not ready to publish**로 표시된 항목이 있으면 **Check what's wrong**을 눌러 문제를 고칩니다. (DataPower API Gateway의 assembly는 이 검사 대상이 아닙니다.)
+3. **Next**를 클릭하고 **Publish project to a catalog**를 선택합니다.
+4. 게시할 **Catalog**와 게이트웨이를 선택합니다. (예: `Sandbox`)
+5. 이미 구독자가 있는 Product를 다시 게시한다면 **Preserve subscriptions**를 켭니다.
+6. 게시할 항목을 고르고 **Publish**를 클릭합니다.
 
-#### 방법 B: Manage 메뉴에서 Staged Product를 게시
+> ⚠️ **주의**: 선택한 게이트웨이와 맞지 않는 API는 게시에서 빠집니다. Product에 여러 게이트웨이용 API가 섞여 있다면 결과를 꼭 확인하세요.
+
+#### 방법 B: API Manager에서 Staged Product를 게시
 
 이미 Staged 상태의 Product를 게시하는 경우:
 
-1. 좌측 내비게이션의 **Manage** 아이콘을 클릭합니다.
+1. API Manager 좌측 내비게이션의 **Manage** 아이콘을 클릭합니다.
 2. 게시할 **Catalog**를 선택합니다.
 3. **Products** 탭을 클릭합니다.
 4. 게시할 Product 버전 옆의 **⋮(옵션)** 아이콘을 클릭합니다.
@@ -276,16 +292,16 @@ Product에는 최소 하나의 Plan이 있어야 합니다. 기본 Plan이 자�
 
 #### 가시성(Visibility) 설정
 
-게시 확인 화면(**Confirm Visibility Settings**)에서:
+API Studio에서는 **Enable visibility and subscription settings**를 켜서 정하고, API Manager에서는 게시 확인 화면(**Confirm Visibility Settings**)에서 정합니다:
 
 | 항목 | 옵션 | 설명 |
 |------|------|------|
 | **Visible to** | Public users | 누구나 포털에서 볼 수 있음 |
 | **Visible to** | Authenticated users | 포털에 로그인한 사용자만 볼 수 있음 |
 | **Visible to** | Custom | 특정 Consumer Organization 또는 그룹만 볼 수 있음 |
-| **Subscribable by** | Public users / Authenticated / Custom | 구독 가능한 대상 범위 설정 |
+| **Subscribable by** | Authenticated / Custom | 구독 가능한 대상 범위 설정 |
 
-6. 원하는 설정을 선택한 후 **Next** → **Confirm** 버튼을 순서대로 클릭합니다.
+원하는 설정을 선택한 후 화면 안내에 따라 게시를 마칩니다.
 
 > ⚠️ **주의**: Catalog에서 승인(Approval) 기능이 활성화된 경우, **Pending** 상태로 전환되며 관리자의 승인 후 Published 상태가 됩니다.
 
@@ -310,9 +326,11 @@ Product에는 최소 하나의 Plan이 있어야 합니다. 기본 Plan이 자�
 
 #### 게이트웨이에서 API 호출 가능 여부 확인 (선택 사항)
 
-1. **Manage** → Catalog → **Products** → 해당 Product → **APIs** 탭을 클릭합니다.
-2. API 옆의 **⋮** 아이콘 → **Explorer**를 클릭하면 API 테스트 도구가 열립니다.
-3. 테스트 요청을 보내 응답이 정상 반환되는지 확인합니다.
+1. API Studio에서 게시한 API의 명세를 엽니다.
+2. 오른쪽 위의 **Tryout**을 클릭하고, **Base URL**에서 게이트웨이 URL을 선택합니다.
+3. HTTP 메서드와 경로, 필요한 헤더를 입력하고 **Run**을 클릭해 응답을 확인합니다.
+
+> ℹ️ SOAP API는 아직 **Tryout**과 **Test**를 지원하지 않습니다.
 
 > 💡 **팁**: Developer Portal URL은 **Manage** → Catalog → **Portal** 탭에서 확인할 수 있습니다. 포털 URL로 접속하면 실제 개발자가 보는 화면을 미리 볼 수 있습니다.
 
@@ -387,14 +405,34 @@ Credentials set for server: https://mgmt.mycompany.com
 #### 5.1.4 설치 확인
 
 ```bash
-apic --version
+apic version
 ```
 
 **예상 출력**:
 ```
 API Connect Developer Toolkit
-Version: 12.1.0.4
+Version: 12.1.1.5
 ```
+
+> ℹ️ 처음 실행하면 라이선스 동의를 요구합니다. 스크립트에서 쓰려면 `apic --accept-license`를 먼저 한 번 실행하세요. 관리 서버와 같은 버전의 Toolkit을 사용하는 것이 안전합니다.
+
+#### 5.1.5 TLS 인증서 설정
+
+Toolkit 12는 서버 인증서를 검증합니다. 공인 CA가 발급한 인증서를 쓰는 서버라면 따로 할 일이 없습니다. 사설 CA라면 CA 인증서를 받아 등록하세요.
+
+```bash
+# Kubernetes / OpenShift에 설치한 경우 CA 인증서 추출
+kubectl get secret ingress-ca -n <네임스페이스> \
+  -o jsonpath='{.data.tls\.crt}' | base64 --decode > ca.crt
+
+# OVA로 설치한 경우 (프로젝트 폴더에서 실행)
+./apicup certs get <관리 서브시스템 이름> root-ca > ca.crt
+
+# 기본 CA로 등록 (명령마다 --certificate-authority ca.crt를 붙여도 됨)
+apic config:set ca_file="/path/to/ca.crt"
+```
+
+> ⚠️ **주의**: `--insecure-skip-tls-verify`는 인증서 검증을 건너뛰므로 권장하지 않습니다.
 
 ---
 
@@ -558,7 +596,9 @@ x-ibm-configuration:
   enforced: true
   testable: true
   cors:
-    enabled: true
+    - action: allow
+      originList:
+        - https://app.example.com
 ```
 
 #### 5.4.3 API 정의 파일 검증
@@ -767,7 +807,7 @@ ORG="myorg"
 CATALOG="sandbox"
 REALM="provider/default-idp-2"
 USERNAME="alice@mycompany.com"
-PASSWORD="MyP@ssw0rd"
+PASSWORD="${APIC_PASSWORD:?APIC_PASSWORD 환경 변수를 설정하세요}"
 
 # 1. 로그인
 echo "[1/5] API Connect 로그인 중..."
@@ -808,7 +848,7 @@ apic logout --server $SERVER
 
 ## 6. 두 방법 비교
 
-| 비교 항목 | 방법 1: GUI (API Manager) | 방법 2: apic CLI |
+| 비교 항목 | 방법 1: GUI (API Studio) | 방법 2: apic CLI |
 |-----------|--------------------------|-----------------|
 | **사용 편의성** | ⭐⭐⭐⭐⭐ 직관적, 마우스 클릭 | ⭐⭐⭐ 명령어 숙지 필요 |
 | **초보자 적합성** | ✅ 매우 적합 | ⚠️ 사전 학습 필요 |
@@ -866,7 +906,25 @@ apic logout --server $SERVER
 
 ---
 
-### Q6. 배포한 API를 수정하려면 어떻게 해야 하나요?
+### Q6. API Studio 프로젝트도 CLI로 게시할 수 있나요?
+
+**A**: 네, 가능합니다. 프로젝트를 ZIP으로 빌드한 뒤 게시합니다.
+
+```bash
+apic lint <프로젝트> --localDir <폴더>
+apic build <프로젝트> -l <폴더> -o project.zip
+apic projects:publish -s mgmt.mycompany.com -o myorg -c sandbox project.zip
+```
+
+---
+
+### Q7. 화면에 Develop 메뉴가 보이지 않습니다.
+
+**A**: 정상입니다. 12.1부터 API를 만드는 화면은 API Studio입니다. AsyncAPI를 가져올 때처럼 예전 Develop 화면이 꼭 필요하다면 관리자에게 기능 플래그를 켜 달라고 요청하세요. 이 화면은 DataPower 게이트웨이용 API만 다룰 수 있고 지원 종료 예정입니다.
+
+---
+
+### Q8. 배포한 API를 수정하려면 어떻게 해야 하나요?
 
 **A**: 이미 Published된 Product/API는 직접 수정이 권장되지 않습니다. 공식 권장 방법은 다음과 같습니다:
 1. 새 버전(예: `1.0.1` 또는 `2.0.0`)의 API/Product를 생성합니다.
@@ -876,5 +934,5 @@ apic logout --server $SERVER
 
 ---
 
-*이 문서는 IBM API Connect 12.1.x 공식 문서를 기반으로 작성되었습니다.  
+*이 문서는 IBM API Connect 12.1.1.5 공식 문서를 기반으로 작성되었습니다.  
 최신 정보는 [IBM API Connect 공식 문서](https://www.ibm.com/docs/en/api-connect/software/12.1.1)를 참조하세요.*

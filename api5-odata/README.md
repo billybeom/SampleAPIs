@@ -234,9 +234,9 @@ curl "http://localhost:3003/Products?\$top=3&\$skip=0&\$count=true"
 2. `GET /$metadata` 로 OData CSDL XML 스키마 확인
 3. **Gateway 등록 방식**:
    - **webMethods API Gateway**: 네이티브 OData 지원을 통해 `/$metadata` URL 또는 EDMX 파일 직접 임포트
-   - **DataPower API Gateway / Nano Gateway**: `openapi.yaml` 파일을 통해 REST 프록시 API로 등록 및 어셈블리 정책 연동
+   - **DataPower API Gateway / Nano Gateway**: REST 프록시 API로 등록. 게이트웨이별 정책이 포함된 파일은 [`apic/`](../apic/README.md) 폴더 참고
 4. `$` 가 포함된 OData 쿼리 파라미터는 URL 인코딩 필요: `%24filter`, `%24select` 등
-5. API Connect의 Assembly에서 `invoke` 정책으로 이 API를 백엔드로 연결 가능
+5. DataPower의 `invoke` 정책에서는 **Parameter control**을 빈 blocklist로 설정해야 `$filter` 같은 쿼리 파라미터가 백엔드로 전달됨
 
 ---
 

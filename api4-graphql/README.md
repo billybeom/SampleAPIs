@@ -167,27 +167,37 @@ bash deploy/vm/service.sh
 
 ## IBM API Connect 연동
 
-### 1. API 임포트
+IBM API Connect 12.1.1.5 기준입니다.
 
-`apic/api4-graphql-apic.yaml` 파일을 IBM API Connect Manager에서 임포트합니다.
+### 1. API 등록
 
-### 2. GraphQL 프록시 정책
+두 가지 방법 중 하나를 선택합니다.
+
+- **REST 방식으로 중계:** [`apic/datapower/api4-datapower.yaml`](../apic/datapower/api4-datapower.yaml)을 API Studio에서 가져옵니다. `POST /graphql` 하나를 그대로 백엔드로 전달하고, GatewayScript로 쿼리 깊이를 검사합니다. webMethods와 Nano용 파일은 [`apic/`](../apic/README.md) 폴더에 있습니다.
+- **GraphQL API로 등록:** DataPower API Gateway나 webMethods API Gateway를 쓴다면 [`src/schema/schema.graphql`](./src/schema/schema.graphql)을 가져와 GraphQL API로 만들 수 있습니다. Nano Gateway는 GraphQL API를 지원하지 않습니다.
+
+### 2. 백엔드 호출 정책
 
 ```yaml
-# API Connect Assembly (GraphQL Proxy)
+# DataPower Assembly (POST /graphql 중계)
 execute:
-  - gatewayscript:
-      title: forward-graphql
-      source: |
-        context.message.header.set('Content-Type', 'application/json');
-  - proxy:
+  - set-variable:
+      version: 2.0.0
+      title: set-content-type
+      actions:
+        - set: message.headers.Content-Type
+          value: application/json
+          type: string
+  - invoke:
+      version: 2.2.0
       title: graphql-backend
       target-url: http://tours-graphql-api:4000/graphql
+      verb: POST
 ```
 
 ### 3. 역할 기반 접근 제어 (API Connect OAuth)
 
-API Connect에서 OAuth2 정책을 추가하면 다음과 같이 역할을 구분할 수 있습니다:
+API Connect에 OAuth Provider를 등록하고 security scheme에 연결하면 다음과 같이 역할을 구분할 수 있습니다:
 
 | 역할 | 허용 작업 |
 |------|----------|

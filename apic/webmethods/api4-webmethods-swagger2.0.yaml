@@ -1,0 +1,56 @@
+# =============================================================================
+# IBM API Connect — webMethods API Gateway
+# API 4: GraphQL Product API (Apollo Server v4, 포트 4000)
+# Specification: Swagger 2.0
+#
+# 게이트웨이 정책은 api4-webmethods-project.yaml에 있다.
+# OpenAPI 3.0 명세는 api4-webmethods.yaml을 사용한다.
+# =============================================================================
+
+swagger: "2.0"
+info:
+  title: GraphQL Product API
+  description: |
+    GraphQL 기반 제품 카탈로그 API — webMethods API Gateway 샘플
+    백엔드: http://graphql-api:4000
+    단일 엔드포인트: POST /graphql
+  version: "1.0.0"
+  x-ibm-name: graphql-product-api-wm
+
+basePath: /graphql/v1
+schemes: [https]
+consumes: [application/json]
+produces: [application/json]
+security: []
+securityDefinitions: {}
+
+paths:
+  /graphql:
+    post:
+      summary: GraphQL 쿼리/뮤테이션 실행
+      operationId: executeGraphQL
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/GraphQLRequest"
+      responses:
+        "200":
+          description: GraphQL 실행 결과
+          schema: {$ref: "#/definitions/GraphQLResponse"}
+        "400": {description: GraphQL 쿼리 오류}
+
+definitions:
+  GraphQLRequest:
+    type: object
+    required: [query]
+    properties:
+      query:         {type: string}
+      variables:     {type: object}
+      operationName: {type: string}
+  GraphQLResponse:
+    type: object
+    properties:
+      data:   {type: object}
+      errors: {type: array, items: {type: object}}

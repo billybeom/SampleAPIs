@@ -1,6 +1,6 @@
 # Keycloak Admin Console 설정 가이드
 
-IBM API Connect 12.1.1.2 + Keycloak 21.x 연동을 위한 단계별 설정 가이드입니다.
+IBM API Connect 12.1.1.5 + Keycloak 21.x 연동을 위한 단계별 설정 가이드입니다.
 
 ---
 
@@ -277,7 +277,7 @@ curl https://keycloak.prod.example.com/realms/corp/.well-known/openid-configurat
 - `token_endpoint`
 - `introspection_endpoint`
 - `jwks_uri`
-- `issuer` → `keycloak-oauth-policy.yaml`의 `iss-claim`과 일치해야 함
+- `issuer` → `keycloak-oauth-policy.yaml`의 `iss-claim` 정규식과 일치해야 함
 
 ### 8-2. 토큰 인트로스펙션 테스트
 
@@ -313,26 +313,37 @@ apic login \
   --password "${ADMIN_PASSWORD}" \
   --realm admin/default-idp-1
 
+# 시크릿 변수를 치환하고(envsubst, gettext 패키지) User Registry와 OAuth Provider 문서를 나눔
+envsubst < apic/keycloak/keycloak-idp-prod.yaml \
+  | awk '/^---$/{n++; next} n==1{print > "user-registry.yaml"} n==2{print > "oauth-provider.yaml"}'
+
 # OIDC User Registry 등록
 apic user-registries:create \
   --server mgmt.prod.example.com \
   --org admin \
-  --yaml apic/keycloak/keycloak-idp-prod.yaml
+  user-registry.yaml
 
-# Third-Party OAuth Provider 등록
+# Third-party OAuth Provider 등록
 apic oauth-providers:create \
   --server mgmt.prod.example.com \
   --org admin \
-  --yaml apic/keycloak/keycloak-idp-prod.yaml
+  oauth-provider.yaml
+
+# 치환한 파일에는 시크릿이 들어 있으므로 삭제
+rm user-registry.yaml oauth-provider.yaml
 
 # 등록 확인
 apic user-registries:list --server mgmt.prod.example.com --org admin
 apic oauth-providers:list  --server mgmt.prod.example.com --org admin
 ```
 
+> **참고:** 매니페스트의 필드 이름은 API Connect 버전에 따라 다를 수 있습니다. 적용하기 전에 UI에서 Provider를 하나 등록하고 `apic oauth-providers:get` 출력과 비교하세요. UI 경로는 **API Manager > Resources > OAuth Providers > Add > Third party OAuth provider**입니다. 백엔드에 토큰을 그대로 전달하려면 **Authorization header pass through**를 켜야 합니다.
+>
+> Toolkit 12는 서버 인증서를 검증합니다. 사설 CA를 쓰는 서버라면 `apic login`에 `--certificate-authority ca.crt`를 추가하세요.
+
 ### 8-4. DataPower Gateway 배포 YAML에 OAuth Provider 참조
 
-각 API의 `x-ibm-configuration.security`에 등록된 OAuth Provider를 참조합니다:
+각 API의 security scheme에 `x-ibm-oauth-provider`로 등록한 OAuth Provider를 지정합니다. 게이트웨이가 assembly를 실행하기 전에 토큰을 검증합니다.
 
 ```yaml
 # API YAML 예시 (api2-salary-apic.yaml)
@@ -391,11 +402,11 @@ securityDefinitions:
 
 **해결**:
 1. API assembly에 `jwt-validate` 정책이 포함되어 있는지 확인
-2. `jwk-url` 값이 Keycloak JWKS URI와 일치하는지 확인:
+2. JWKS를 조회하는 `invoke`의 `target-url`이 Keycloak JWKS URI와 일치하고, `jws-jwk`가 그 결과(`jwks.body`)를 가리키는지 확인:
    ```
    https://keycloak.example.com/realms/corp/protocol/openid-connect/certs
    ```
-3. `iss-claim` 값이 Keycloak issuer와 일치하는지 확인:
+3. `iss-claim` 정규식이 Keycloak issuer와 일치하는지 확인:
    ```bash
    curl https://keycloak.example.com/realms/corp/.well-known/openid-configuration | jq .issuer
    ```
@@ -441,4 +452,4 @@ securityDefinitions:
    echo "${ACCESS_TOKEN}" | cut -d. -f2 | base64 -d | jq '.aud'
    ```
 2. Keycloak Client → Settings → **Audiences** 탭에서 audience 확인
-3. `keycloak-oauth-policy.yaml`의 `aud-claim` 값을 실제 `aud`와 맞춤
+3. `keycloak-oauth-policy.yaml`의 `aud-claim` 정규식을 실제 `aud`와 맞춤

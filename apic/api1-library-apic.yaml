@@ -68,12 +68,14 @@ x-ibm-configuration:
           version: 2.2.0
           title: Invoke Library Backend
           # 환경별 백엔드 URL — API Connect Catalog Properties로 관리
-          target-url: $(target-url)$(request.path)$(request.search)
+          target-url: $(target-url)$(api.operation.path)
           verb: keep                # 클라이언트 HTTP 메서드 유지
           follow-redirects: false
           timeout: 30
           compression: false
-          output: message
+          parameter-control:          # 쿼리 파라미터를 백엔드로 모두 전달
+            type: blocklist
+            values: []
 
   # ── Catalog Properties (환경별 백엔드 URL 관리) ─────────────────────────
   # API Connect 관리 콘솔 > 카탈로그 > 속성에서 재정의 가능
@@ -85,7 +87,9 @@ x-ibm-configuration:
 
   # ── CORS ────────────────────────────────────────────────────────────────
   cors:
-    enabled: true
+    - action: allow
+      originList:
+        - https://app.example.com      # 허용할 웹 앱 주소로 변경
 
 paths:
   /books:

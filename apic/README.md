@@ -3,6 +3,27 @@
 이 폴더는 `api1` ~ `api5` 5개 샘플 API를 **IBM API Connect**의 각 Gateway 유형에 등록·배포하는 YAML 파일 모음입니다.  
 각 Gateway의 정책 설정 방식과 Swagger 2.0 / OpenAPI 3.0 명세 방식을 비교하는 것이 주요 목적입니다.
 
+**기준 버전: IBM API Connect 12.1.1.5** (2026년 12월 17일 출시)
+
+---
+
+## 12.1.1.5에서 달라진 점
+
+| 구분 | 내용 | 이 레파지토리에 미치는 영향 |
+|------|------|-----------------------------|
+| 새 기능 | DataPower Nano Gateway에서 vanity endpoint(사용자 지정 도메인) 지원 | `nano/` 명세의 `servers` 주소를 카탈로그의 사용자 지정 도메인으로 바꿀 수 있음 |
+| 새 기능 | Porting Advisor가 webMethods API Gateway의 Product도 분석 | `webmethods/` API를 Nano로 옮길 때 호환 여부를 먼저 확인 가능 |
+| 보안 수정 | CVE-2026-17127(SSRF, CVSS 8.5), CVE-2026-17224(SSRF), CVE-2026-150022(CMS Portal HTML 삽입), CVE-2026-17364(CSRF) | 12.1.0.0 ~ 12.1.1.4를 쓰고 있다면 12.1.1.5로 업그레이드 권장 |
+
+12.1.x에서 함께 알아둘 변경 사항은 다음과 같습니다.
+
+- **IBM API Studio가 기본 개발 도구입니다(12.1.0.0부터).** API Designer는 지원 종료 예정이고, API Manager의 기존 Develop 화면은 12.1.1.3부터 기능 플래그를 켜야만 나타납니다(기본값 꺼짐, DataPower 전용).
+- **webMethods와 Nano용 API는 명세와 정책을 나누어 관리합니다.** 그래서 두 폴더에는 명세 파일과 API Studio 자산 파일(`*-project.yaml`)이 따로 있습니다.
+- **Toolkit(`apic` CLI) 12는 서버의 TLS 인증서를 검증합니다.** 사설 CA를 쓰는 서버라면 `--certificate-authority`로 CA 인증서를 지정해야 합니다.
+- **DataPower Gateway(v5 호환)와 AI Gateway는 지원 종료 예정입니다.** AI Gateway의 후속 제품은 IBM DataPower Interact Gateway입니다.
+
+출처: [12.1.1.5 출시 공지](https://www.ibm.com/support/pages/node/7301478), [12.1.1.5 보안 공지](https://www.ibm.com/support/pages/node/7302243)
+
 ---
 
 ## 폴더 구조
@@ -24,19 +45,14 @@ apic/
 │
 ├── webmethods/                   ← webMethods API Gateway 배포 파일
 │   ├── README.md
-│   ├── api1-webmethods.yaml      ← Library API    (Swagger 2.0 + OAS 3.0)
-│   ├── api2-webmethods.yaml      ← Salary API     (Swagger 2.0 + OAS 3.0)
-│   ├── api3-webmethods.yaml      ← Tours API      (Swagger 2.0 + OAS 3.0)
-│   ├── api4-webmethods.yaml      ← GraphQL API    (Swagger 2.0 + OAS 3.0)
-│   └── api5-webmethods.yaml      ← OData API      (Swagger 2.0 + OAS 3.0)
+│   ├── api{1~5}-webmethods.yaml             ← OpenAPI 3.0 명세
+│   ├── api{1~5}-webmethods-swagger2.0.yaml  ← Swagger 2.0 명세
+│   └── api{1~5}-webmethods-project.yaml     ← API Studio 자산 (API 정의 + 정책 흐름 + 정책)
 │
 ├── nano/                         ← DataPower Nano Gateway 배포 파일
 │   ├── README.md
-│   ├── api1-nano.yaml            ← Library API    (OAS 3.0 전용)
-│   ├── api2-nano.yaml            ← Salary API     (OAS 3.0 전용)
-│   ├── api3-nano.yaml            ← Tours API      (OAS 3.0 전용)
-│   ├── api4-nano.yaml            ← GraphQL API    (OAS 3.0 전용)
-│   └── api5-nano.yaml            ← OData API      (OAS 3.0 전용)
+│   ├── api{1~5}-nano.yaml            ← OpenAPI 3.0 명세
+│   └── api{1~5}-nano-project.yaml    ← API Studio 자산 (API 정의 + 정책 흐름 + 정책)
 │
 ├── keycloak/                     ← Keycloak 3rd Party IdP 연동 구성
 │   ├── README.md
@@ -70,24 +86,25 @@ apic/
 | 기능 | DataPower API GW | webMethods API GW | Nano Gateway |
 |------|-----------------|-------------------|--------------|
 | **OAS 버전** | Swagger 2.0 + OAS 3.0 | Swagger 2.0 + OAS 3.0 | **OAS 3.0 전용** |
-| **설정 키워드** | `datapower-api-gateway` | `webmethods-api-gateway` | `datapower-nano-gateway` |
-| **정책 이름 형식** | `kebab-case` | `kebab-case` | **PascalCase** |
-| **Rate Limit** | `rate-limit` (plan) | `rate-limiter` (count/interval) | `RateLimit` (count/interval/unit) |
-| **변수 설정** | `set-variable` | `set-context-variable` | `Set` |
-| **헤더 주입** | `set-variable (actions)` | `request-transformation` | `Set (headers)` |
-| **백엔드 호출** | `invoke` (target-url) | `invoke` (url 직접) | `Invoke` (JSONata URL) |
-| **스크립팅** | `gatewayscript` (JS) | 미지원 (external-endpoint) | `LuaScript` (Lua) |
-| **인증** | `oauth` (provider) | `identify-and-authorize` | `ExtractIdentity` → `Authenticate` → `Authorize` |
-| **Outbound 인증** | `set-variable` | `set-authorization` | `Invoke (forward-headers)` |
-| **CORS** | `cors: enabled: true` (설정 섹션) | `cors: enabled: true` (설정 섹션) | `Cors` (assembly 정책) |
-| **에러 처리** | `catch` 블록 | `conditional-error-processing` | `catch` 블록 |
-| **조건 분기** | `switch` / `if` | `content-based-routing` | `If` (JSONata) |
-| **Circuit Breaker** | 미지원 | 미지원 | `CircuitBreaker` (Nano 전용) |
-| **캐싱** | (별도 정책) | `service-result-cache` | `Cache` |
-| **로깅** | Activity Log (설계 탭) | `log` 정책 | OpenTelemetry |
-| **변수 참조 문법** | `$(variable)` | `$(variable)` | JSONata: `$variable` |
+| **정책을 두는 곳** | 명세의 `x-ibm-configuration.assembly` | API Studio 자산 | API Studio 자산 |
+| **게이트웨이 지정** | `gateway: datapower-api-gateway` | `gatewayTypes: [webMethods]` | `gatewayTypes: [nano]` |
+| **정책 흐름** | `assembly.execute` | `StagedPolicySequence` (단계별) | `FreeFlowPolicySequence` (순서대로) |
+| **Rate Limit** | Plan 한도 (추가 한도는 `ratelimit`) | `RateLimit` + `RateLimitDef` | `RateLimit` + `RateLimitDef` |
+| **헤더 주입** | `set-variable` | `Set` (Custom HTTP Header) | `Set` |
+| **백엔드 호출** | `invoke` | `Invoke` | `Invoke` |
+| **스크립팅** | `gatewayscript` (JS) | 미지원 | `LuaScript` (Lua) |
+| **인증** | security scheme + OAuth Provider, `jwt-validate` | `IAM` | `ExtractIdentity` → `Authenticate` → `Authorize` |
+| **네이티브 OAuth Provider** | ✅ 지원 (`oauth` 정책) | (게이트웨이의 인가 서버 사용) | ❌ 미지원 (외부 OAuth만) |
+| **Outbound 인증** | `set-variable` | `SetAuthorization` | `Set`, `SetAuthorization` |
+| **CORS** | `cors` 규칙 배열 (설정 섹션) | `CORS` (API 정의의 `spec.cors`) | `cors` (API 정의의 `spec.cors`) |
+| **에러 처리** | `catch` 블록 | `ErrorProcessing` | `try` / `Throw` |
+| **조건 분기** | `switch` / `if` | `Route` | `if` / `switch` (JSONata) |
+| **Circuit Breaker** | 미지원 | 미지원 | `EnforceCircuitBreaker` (Nano 전용) |
+| **캐싱** | `invoke`의 `cache-response` | `CacheServiceResult` | `Invoke`의 `cache` |
+| **로깅** | Activity Log | `Log` 정책 | OpenTelemetry |
+| **변수 참조 문법** | `$(variable)` | `${variable}` | JSONata: `$variable('name')` |
 | **GraphQL SDL 직접 등록** | ✅ **완전 지원** (`graphql-execute`, `graphql-introspect` 등) | ✅ **지원** (v16.2 스펙, Query/Mutation 지원) | ❌ **미지원** (OpenAPI REST Pass-through만 가능) |
-| **OData 4.0 등록 방식** | ✅ **지원** (OpenAPI 3.0/3.1 REST Proxy로 등록) | ✅ **네이티브 지원** (EDMX `$metadata` 직접 임포트) | ✅ **지원** (OpenAPI 3.0/3.1 경량 REST Proxy로 등록) |
+| **OData 4.0 등록 방식** | ✅ **지원** (OpenAPI 3.0 REST Proxy로 등록) | ✅ **네이티브 지원** (EDMX `$metadata` 직접 임포트) | ✅ **지원** (OpenAPI 3.0 경량 REST Proxy로 등록) |
 
 ---
 
@@ -102,7 +119,7 @@ apic/
   - GraphQL SDL 파일 또는 URL 직접 임포트 지원 (GraphQL v16.2 준수).
   - Query, Mutation 오퍼레이션 및 스키마 검증 지원 (Subscription 미지원).
 - **DataPower Nano Gateway**:
-  - GraphQL SDL 직접 임포트 및 전용 정책 미지원 (OpenAPI 3.0/3.1 REST 전용).
+  - GraphQL SDL 직접 임포트 및 전용 정책 미지원 (OpenAPI 3.0 REST 전용).
   - `/graphql` 엔드포인트를 일반 REST POST/GET Pass-through로 구성하여 백엔드로 단순 중계 가능.
 
 ### 2. OData 4.0 API 지원 현황
@@ -113,59 +130,67 @@ apic/
   - OData 엔드포인트를 기술한 `openapi.yaml`을 통해 REST API 프록시로 등록 및 관리.
   - OData 시스템 쿼리 파라미터(`$filter`, `$select` 등)를 완벽하게 유효성 검증 및 GatewayScript/XSLT로 제어 가능.
 - **DataPower Nano Gateway**:
-  - `openapi.yaml` (OpenAPI 3.0/3.1) 기반의 초경량 REST 프록시로 등록하여 고성능 저지연 라우팅 제공.
+  - `openapi.yaml` (OpenAPI 3.0) 기반의 초경량 REST 프록시로 등록하여 고성능 저지연 라우팅 제공.
 
 ---
 
 ## Gateway별 Assembly 정책 비교 — 상세
 
+아래는 핵심만 추린 예시입니다. 전체 내용은 각 폴더의 파일을 참고하세요.
+
 ### 인증 없는 API (api1, api3, api5) — 기본 프록시 패턴
 
 ```yaml
-# ── DataPower API Gateway ────────────────────────────────────────
+# ── DataPower API Gateway ── 호출 한도는 Plan에서 자동 적용 ──────────
 assembly:
   execute:
-    - rate-limit:           # plan 기반
-        source: plan
     - set-variable:         # 헤더 주입
+        version: 2.0.0
         actions:
           - set: message.headers.X-API-Gateway
             value: IBM-DataPower-API-Gateway
+            type: string
     - invoke:               # target-url 변수 참조
-        target-url: $(target-url)$(request.path)$(request.search)
+        version: 2.2.0
+        target-url: $(target-url)$(api.operation.path)
         verb: keep
+        parameter-control:  # 쿼리 파라미터를 모두 전달
+          type: blocklist
+          values: []
+```
 
-# ── webMethods API Gateway ───────────────────────────────────────
-assembly:
-  execute:
-    - rate-limiter:         # count/interval 직접 지정
-        rate:
-          count: 100
-          interval: 60
-    - request-transformation:  # 헤더 주입 (별도 정책)
-        transformations:
-          - type: set-header
-            name: X-API-Gateway
-            value: IBM-webMethods-API-Gateway
-    - invoke:               # url 직접 기재
-        url: http://backend:port$(request.path)$(request.search)
-        verb: keep
+```yaml
+# ── webMethods API Gateway ── 단계별 정책 흐름 ──────────────────────
+kind: StagedPolicySequence
+spec:
+  transport:  [{$ref: library:allow-https:1.0.0}]
+  monitoring: [{$ref: library:enforce-rate-limit:1.0.0}, {$ref: library:log-traffic:1.0.0}]
+  routing:    [{$ref: library:set-gateway-header:1.0.0}, {$ref: library:invoke-backend:1.0.0}]
+---
+kind: Invoke
+spec:
+  endpoint:
+    http:
+      target:
+        url: http://library-api:3000/${sys:resource_path}
+        urlType: plain
+```
 
-# ── Nano Gateway ────────────────────────────────────────────────
-assembly:
-  execute:
-    - RateLimit:            # PascalCase, count/interval/unit
-        count: 100
-        interval: 60
-        unit: second
-    - Cors:                 # CORS를 정책으로 추가 (DataPower/webMethods와 차이)
-        allow-origins: ["*"]
-    - Set:                  # 헤더 설정
-        headers:
-          X-API-Gateway: "IBM-Nano-Gateway"
-    - Invoke:               # JSONata URL 표현식
-        url: "http://backend:port{$request.path}{$request.queryString ? '?' & $request.queryString : ''}"
-        verb: keep
+```yaml
+# ── Nano Gateway ── 순서대로 실행하는 정책 흐름 ─────────────────────
+kind: FreeFlowPolicySequence
+spec:
+  main:
+    - $ref: library:enforce-rate-limit:1.0.0
+    - $ref: library:call-backend:1.0.0        # try: 헤더 추가 → 백엔드 호출
+---
+kind: Invoke
+spec:
+  endpoint:
+    http:
+      target:
+        url: "'http://library-api:3000' & $relativeUrl('request')"
+        urlType: jsonata
 ```
 
 ### Keycloak 연동 구성 (`keycloak/` 폴더)
@@ -187,48 +212,53 @@ assembly:
 ### OAuth2 인증 API (api2) — Keycloak 연동 패턴
 
 ```yaml
-# ── DataPower API Gateway ────────────────────────────────────────
-assembly:
-  execute:
-    # 방법 A: API Connect oauth 정책 (주석 해제 시 활성화)
-    # - oauth:
-    #     provider: keycloak-corp
-    #     output: decoded-token
-    - set-variable:
-        actions:
-          - set: message.headers.Authorization    # Outbound Token 전달
-            value: $(request.headers.authorization)
+# ── DataPower API Gateway ── security scheme에서 OAuth Provider 지정 ──
+securityDefinitions:
+  keycloak-oauth2:
+    type: oauth2
+    x-ibm-oauth-provider: keycloak-corp        # API Manager에 등록한 Provider 이름
+x-ibm-configuration:
+  assembly:
+    execute:
+      - set-variable:
+          actions:
+            - set: message.headers.Authorization    # Outbound Token 전달
+              value: $(request.headers.authorization)
+              type: string
+```
 
-# ── webMethods API Gateway ───────────────────────────────────────
-assembly:
-  execute:
-    - identify-and-authorize:   # 단일 정책으로 인증+인가
-        auth-type: oauth2
-        provider: keycloak-corp
-        validation-method: introspect
-        extract-claims:
-          - claim: sub
-            variable: user-sub
-    - set-authorization:        # Outbound 인증 설정
-        type: pass-through
+```yaml
+# ── webMethods API Gateway ── 단일 정책으로 인증 + 인가 ───────────────
+kind: IAM
+spec:
+  accessControl:
+    - - oauth:
+          applicationSecurity: {mode: authorize}
+          providers: [keycloak-corp]
+          requiredScopes: [{provider: keycloak-corp, scopes: [openid, profile]}]
+---
+kind: SetAuthorization          # 클라이언트 토큰을 백엔드로 전달
+spec:
+  oAuth2: {useIncoming: {}}
+  message: request
+```
 
-# ── Nano Gateway ────────────────────────────────────────────────
-assembly:
-  execute:
-    - ExtractIdentity:          # 1단계: 토큰 추출
-        source: header
-        header-name: Authorization
-    - Authenticate:             # 2단계: JWKS 서명 검증
-        auth-type: jwt
-        jwt-validation:
-          jwks-uri: http://keycloak:8080/realms/corp/...
-    - Authorize:                # 3단계: 클레임 확인
-        claims:
-          - name: sub
-            required: true
-    - Invoke:                   # 토큰 포워딩
-        forward-headers:
-          - Authorization
+```yaml
+# ── Nano Gateway ── 세 단계로 나눈 인증 ──────────────────────────────
+kind: ExtractIdentity           # 1단계: 토큰 추출
+spec:
+  namespace: user
+  credentialType: {jwt: {httpHeader: {name: Authorization}}}
+---
+kind: Authenticate              # 2단계: 서명 검증 (JWT Provider의 JWK set 사용)
+spec:
+  namespace: user
+  operation: {jwt: {providers: [keycloak-corp], audClaim: [salary-api]}}
+---
+kind: Authorize                 # 3단계: 발급자 확인
+spec:
+  namespace: user
+  operation: {jwt: {issClaim: http://keycloak:8080/realms/corp}}
 ```
 
 ---
@@ -311,54 +341,68 @@ components:
 
 ## 배포 방법
 
-### DataPower / webMethods — API Connect 관리 콘솔 (UI)
+세 Gateway 모두 **IBM API Studio**에서 가져와 게시합니다. API Studio는 API Manager에서 열거나 데스크톱 앱으로 설치해 사용합니다.
 
-1. API Connect Manager UI 접속
-2. **Develop** → **Add** → **Import API or Smart Document**
-3. YAML 파일 업로드  
-   - 파일 내 `---` 구분자 앞(Swagger 2.0) 또는 뒤(OAS 3.0) 부분 중 하나를 선택
-4. **Edit API** → Assembly 탭에서 정책 흐름 확인
-5. **Activate** → Catalog에 배포
+### DataPower — API Studio
 
-### DataPower / webMethods — apic CLI
+1. API Studio 홈 → **Quick start** → **Import** → **Import API**
+2. YAML 파일 업로드  
+   - api4, api5는 한 파일에 두 명세가 있으므로 `---` 앞(Swagger 2.0) 또는 뒤(OAS 3.0)만 별도 파일로 저장해 사용
+3. Product와 Plan을 만들고 API 추가 (호출 한도는 Plan에 설정)
+4. **Publish** → Catalog와 게이트웨이 선택
+
+### webMethods / Nano — API Studio
+
+1. API Studio 홈 → **Quick start** → **Import** → **Project with existing files**
+2. 명세 파일과 `*-project.yaml` 파일을 함께 업로드
+3. 백엔드 URL, CORS 주소, 인증 Provider 이름을 환경에 맞게 수정
+4. **Publish** → Catalog와 게이트웨이 선택
+
+webMethods API Gateway는 API Manager를 거치지 않고 바로 배포할 수도 있습니다. 방법은 [`webmethods/README.md`](webmethods/README.md)를 참고하세요.
+
+### DataPower — apic CLI
 
 ```bash
-# CLI 로그인
+# 최초 1회: 라이선스 동의
+apic --accept-license
+
+# CLI 로그인 (사설 CA를 쓰는 서버라면 --certificate-authority 필요)
 apic login \
   --server management.example.com \
   --username admin \
   --password <password> \
-  --realm admin/default-idp-1
+  --realm provider/default-idp-2 \
+  --certificate-authority ca.crt
 
-# API 초안 생성
-apic drafts:create datapower/api1-datapower.yaml \
+# API 초안 등록
+apic draft-apis:create datapower/api1-datapower-oas3.0.yaml \
   --server management.example.com \
-  --organization my-org
+  --org my-org
 
-# Catalog에 Publish
-apic publish datapower/api1-datapower.yaml \
+# Product 파일을 만들어 Catalog에 게시
+apic create:product --title "Library Product" \
+  --apis datapower/api1-datapower-oas3.0.yaml \
+  --filename library-product.yaml
+apic products:publish library-product.yaml \
   --server management.example.com \
-  --organization my-org \
+  --org my-org \
   --catalog sandbox
 ```
 
-### Nano Gateway — IBM API Studio
+사설 CA 인증서는 관리 서버의 `ingress-ca` 시크릿에서 꺼냅니다.
 
-Nano Gateway는 IBM API Studio를 통해서만 배포할 수 있습니다.
+```bash
+kubectl get secret ingress-ca -n <네임스페이스> \
+  -o jsonpath='{.data.tls\.crt}' | base64 --decode > ca.crt
+```
 
-```
-1. IBM API Studio 실행
-2. Settings → Gateways에서 Nano Gateway 연결 설정
-3. 대상 YAML 파일 열기 (nano/ 폴더의 파일)
-4. x-ibm-configuration.gateway: datapower-nano-gateway 확인
-5. Deploy 버튼으로 Nano Gateway에 배포
-```
+> `--insecure-skip-tls-verify`를 쓰면 인증서 검증을 건너뛰지만 권장하지 않습니다.
 
 ---
 
 ## Catalog Properties 환경별 설정
 
-DataPower / webMethods API Connect 관리 콘솔 → **Manage** → 카탈로그 → **Settings** → **Properties**
+API Manager → **Manage** → 카탈로그 → **Catalog settings** → **Properties** (DataPower 전용. webMethods와 Nano는 `Invoke` 정책의 `url`을 수정)
 
 | API | Property | Dev | Staging | Prod |
 |-----|----------|-----|---------|------|
@@ -368,6 +412,8 @@ DataPower / webMethods API Connect 관리 콘솔 → **Manage** → 카탈로그
 | api3 | `target-url` | `http://tours-api:3002` | `http://tours-api.staging:3002` | `https://tours-api.corp.com` |
 | api4 | `target-url` | `http://graphql-api:4000` | `http://graphql-api.staging:4000` | `https://graphql-api.corp.com` |
 | api5 | `target-url` | `http://odata-api:3003` | `http://odata-api.staging:3003` | `https://odata-api.corp.com` |
+
+> api2의 `8001`은 로컬 Docker Compose 기준입니다. 이 저장소의 Kubernetes, OpenShift, VM 배포 파일은 `8000` 포트를 사용하므로 그 환경에서는 `target-url`의 포트를 `8000`으로 바꾸세요.
 
 ---
 
@@ -392,7 +438,7 @@ curl https://gateway.example.com/my-org/sandbox/tours/v1/cruises
 # api4 — GraphQL 쿼리
 curl -X POST https://gateway.example.com/my-org/sandbox/graphql/v1/graphql \
   -H "Content-Type: application/json" \
-  -d '{"query": "{ products { id name price } }"}'
+  -d '{"query": "{ products { items { productID title } } }"}'
 
 # api5 — OData 제품 목록 (필터 + 정렬)
 curl "https://gateway.example.com/my-org/sandbox/odata/v1/Products?\$filter=categoryId%20eq%201&\$orderby=price%20asc"
@@ -404,12 +450,14 @@ curl "https://gateway.example.com/my-org/sandbox/odata/v1/Products?\$filter=cate
 
 | 문서 | URL |
 |------|-----|
-| IBM API Connect 공식 문서 | https://www.ibm.com/docs/en/api-connect |
+| IBM API Connect 12.1.1 공식 문서 | https://www.ibm.com/docs/en/api-connect/software/12.1.1 |
+| 12.1.1.5 출시 공지 | https://www.ibm.com/support/pages/node/7301478 |
+| 12.1.1.5 보안 공지 | https://www.ibm.com/support/pages/node/7302243 |
 | DataPower API Gateway 정책 | https://www.ibm.com/docs/en/api-connect/software/12.1.1?topic=cli-datapower-api-policies-logic-constructs |
-| webMethods API Gateway 정책 | https://www.ibm.com/docs/en/apiconnect-ipaas/12.1.1_saas?topic=policies-webmethods-api-gateway |
+| webMethods API Gateway 정책 | https://www.ibm.com/docs/en/api-connect/software/12.1.1?topic=policies-webmethods-api-gateway |
 | Nano Gateway 정책 | https://www.ibm.com/docs/en/api-connect/software/12.1.1?topic=gateway-datapower-nano-api-assembly-policies |
 | Keycloak OIDC 공식 문서 | https://www.keycloak.org/docs/latest/server_admin/#sso-protocols |
 | Keycloak Token Introspection | https://www.keycloak.org/docs/latest/authorization_services/#_token_introspection_endpoint |
-| IBM APIC Third-Party OAuth Provider | https://www.ibm.com/docs/en/api-connect/software/12.1.1?topic=securing-third-party-oauth-providers |
+| IBM APIC Third-Party OAuth Provider | https://www.ibm.com/docs/en/api-connect/software/12.1.1?topic=overview-configuring-third-party-oauth-provider |
 | Swagger 2.0 스펙 | https://swagger.io/specification/v2/ |
 | OpenAPI 3.0 스펙 | https://spec.openapis.org/oas/v3.0.3 |

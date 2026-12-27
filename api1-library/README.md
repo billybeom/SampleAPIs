@@ -136,9 +136,10 @@ curl -X PATCH http://localhost:3000/loans/l001/return
 ## IBM API Connect 등록 가이드
 
 1. `GET /` 또는 `GET /health` 로 API 연결 확인
-2. OpenAPI 스펙은 서버 실행 후 자동 생성이 필요하다면 `swagger-jsdoc` 패키지 추가
-3. 포트 `3000` 으로 Catalog에 등록 (또는 환경변수 `PORT` 변경)
-4. 인증이 필요한 경우 `X-IBM-Client-Id` 헤더를 미들웨어에서 검증하도록 확장 가능
+2. API Studio 홈 → **Quick start** → **Create** → **API**에서 `openapi.yaml`를 올리면 바로 등록할 수 있습니다. 게이트웨이 정책까지 포함된 파일은 [`apic/`](../apic/README.md) 폴더에 있습니다.
+3. 백엔드 URL을 `http://<호스트>:3000`으로 지정 (포트는 환경변수 `PORT`로 변경 가능)
+4. OpenAPI 스펙을 코드에서 자동 생성해야 한다면 `swagger-jsdoc` 패키지 추가
+5. 인증이 필요한 경우 `X-IBM-Client-Id` 헤더를 미들웨어에서 검증하도록 확장 가능
 
 ---
 

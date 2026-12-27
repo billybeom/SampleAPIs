@@ -269,7 +269,7 @@ type DeletePayload {
 ## Subscription
 
 > Subscription은 개념적으로 선언되어 있으며, WebSocket 트랜스포트 설정 시 활성화됩니다.
-> IBM API Connect AsyncAPI 정책과 연동 가능합니다.
+> IBM API Connect의 AsyncAPI 기능은 Event Endpoint Management의 이벤트를 다루므로 이 WebSocket 연결에는 쓰지 않습니다.
 
 | 이벤트 | 인자 | 반환 타입 |
 |--------|------|-----------|
