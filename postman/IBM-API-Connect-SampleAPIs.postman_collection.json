@@ -261,12 +261,12 @@
               }
             },
             {
-              "name": "전체 조회 → 본인만 반환 (/salaries/) ✅",
+              "name": "전체 조회 → 본인만 반환 (/salaries) ✅",
               "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('only own record', () => pm.expect(pm.response.json().total).to.eql(1));"], "type": "text/javascript" } }],
               "request": {
                 "method": "GET",
                 "header": [{ "key": "Authorization", "value": "Bearer {{alice_token}}" }],
-                "url": "{{SALARY_URL}}/salaries/"
+                "url": "{{SALARY_URL}}/salaries"
               }
             },
             {
@@ -303,12 +303,12 @@
               }
             },
             {
-              "name": "팀 연봉 목록 조회 (/salaries/) ✅",
+              "name": "팀 연봉 목록 조회 (/salaries) ✅",
               "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('all engineering', () => { pm.response.json().data.forEach(r => pm.expect(r.team).to.eql('engineering')); });"], "type": "text/javascript" } }],
               "request": {
                 "method": "GET",
                 "header": [{ "key": "Authorization", "value": "Bearer {{carol_token}}" }],
-                "url": "{{SALARY_URL}}/salaries/"
+                "url": "{{SALARY_URL}}/salaries"
               }
             },
             {
@@ -369,7 +369,7 @@
               "request": {
                 "method": "GET",
                 "header": [{ "key": "Authorization", "value": "Bearer {{hr_token}}" }],
-                "url": "{{SALARY_URL}}/salaries/"
+                "url": "{{SALARY_URL}}/salaries"
               }
             },
             {
